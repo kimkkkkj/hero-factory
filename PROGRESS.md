@@ -49,3 +49,14 @@ demo/icon/clear(.png/_active), eraser(_active), home(_active), i, info, instargr
 - [x] 3. db: init.sql, schema.sql(= Flyway V1), seed.sql, erd.md
 - [x] 4. backend: 회원/JWT/관리자·데모 시드, 생성(비동기)·사용량 제한·파일 저장, 상점·장바구니·주문(모의 결제)·구독·판매 등록, 공지·문의·알림, 관리자 API. `gradlew build` 테스트 14개 통과(H2, 가짜 AiClient)
 - [x] 5. ai 서버: FastAPI + MockProvider(Pillow) + GeminiProvider(google-genai) + 모드별 프롬프트 템플릿 + 내부 키. pytest 20개 통과
+- [x] 6. frontend 전체(생성 페이지·가이드 9단계·홈 눈동자·상점·모의결제·구독·판매 등록·마이페이지·관리자·공유). `npm run lint`, `npm run build` 통과
+- [x] 7. Playwright E2E(로컬 H2 + ai mock): 38/39 PASS, 화면 캡처는 docs/screenshots/
+
+## 남은 일 (사용량 한도로 중단)
+- [ ] 마이페이지 구매내역 "다운로드" E2E 실패 원인 확인(API 테스트는 통과, 브라우저 다운로드 이벤트만 실패)
+- [ ] 콘솔의 ERR_FILE_NOT_FOUND 4건 확인
+- [ ] MySQL 로컬 검증: root 비밀번호를 몰라 `db/init.sql` 미실행 → `mysql -u root -p < db/init.sql` 후 bootRun 필요
+- [ ] Dockerfile 3개, deploy/(docker-compose.yml, nginx-snippet.conf, .env.example), 루트 .env.example
+- [ ] README(아키텍처 변경, 실행 방법, 환경변수 표, 배포 순서), docs 아키텍처 그림
+- [ ] 원본 분석 표 상태 "예정" → "완료" 갱신
+- [ ] Docker 미설치라 compose 로컬 검증 불가

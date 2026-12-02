@@ -1,0 +1,383 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-16);
+  line-height: 1.5;
+  color: var(--c-text-1);
+  background: var(--c-bg-light);
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-blue);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 var(--sp-6);
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 var(--sp-4);
+  }
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  height: 44px;
+  padding: 0 var(--sp-5);
+  border-radius: var(--r-md);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-14);
+  transition:
+    background var(--t-fast),
+    color var(--t-fast),
+    border-color var(--t-fast),
+    transform var(--t-fast),
+    box-shadow var(--t-fast);
+  white-space: nowrap;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+}
+
+.btn-sm {
+  height: 34px;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-13);
+}
+
+.btn-lg {
+  height: 52px;
+  padding: 0 var(--sp-6);
+  font-size: var(--fs-16);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-primary {
+  background: var(--c-blue);
+  color: var(--c-white);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--c-blue-600);
+}
+
+.btn-dark {
+  background: var(--c-black);
+  color: var(--c-white);
+}
+
+.btn-dark:hover:not(:disabled) {
+  background: #222;
+}
+
+.btn-outline {
+  border: 1px solid var(--c-line);
+  background: var(--c-white);
+  color: var(--c-text-1);
+}
+
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--c-text-1);
+}
+
+.btn-ghost-dark {
+  color: var(--c-text-dark-1);
+  border: 1px solid var(--c-panel-line);
+  background: transparent;
+}
+
+.btn-ghost-dark:hover:not(:disabled) {
+  background: var(--c-panel-2);
+}
+
+.btn-purple {
+  background: var(--c-purple);
+  color: var(--c-white);
+}
+
+.btn-purple:hover:not(:disabled) {
+  background: var(--c-purple-600);
+}
+
+.btn-danger {
+  background: var(--c-red);
+  color: var(--c-white);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--c-red-600);
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-md);
+  transition: background var(--t-fast);
+}
+
+/* ---------- form ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.field label {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semibold);
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  height: 46px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  background: var(--c-white);
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.textarea {
+  height: auto;
+  min-height: 120px;
+  padding: var(--sp-3) var(--sp-4);
+  resize: vertical;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--c-blue);
+  box-shadow: 0 0 0 3px var(--c-blue-100);
+}
+
+.field-hint {
+  font-size: var(--fs-12);
+  color: var(--c-text-3);
+}
+
+.field-error {
+  font-size: var(--fs-13);
+  color: var(--c-red);
+}
+
+/* ---------- badges ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-sm);
+  font-size: 11px;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.02em;
+  background: var(--c-bg-soft);
+  color: var(--c-text-2);
+}
+
+.badge-BEST {
+  background: #111;
+  color: #fff;
+}
+
+.badge-NEW {
+  background: var(--c-blue);
+  color: #fff;
+}
+
+.badge-SALE {
+  background: var(--c-red);
+  color: #fff;
+}
+
+.badge-PREMIUM {
+  background: var(--c-purple);
+  color: #fff;
+}
+
+/* ---------- states ---------- */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-12) var(--sp-4);
+  text-align: center;
+  color: var(--c-text-3);
+}
+
+.state-title {
+  font-weight: var(--fw-bold);
+  color: var(--c-text-1);
+}
+
+.state.dark .state-title {
+  color: var(--c-text-dark-1);
+}
+
+.state.dark {
+  color: var(--c-text-dark-3);
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+  opacity: 0.6;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #eef0f3 25%, #f6f7f9 50%, #eef0f3 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+  border-radius: var(--r-md);
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.demo-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background: #fff7e0;
+  color: #8a5a00;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semibold);
+}
+
+.checker {
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #e8e8ee 25%, transparent 25%),
+    linear-gradient(-45deg, #e8e8ee 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e8e8ee 75%),
+    linear-gradient(-45deg, transparent 75%, #e8e8ee 75%);
+  background-size: 20px 20px;
+  background-position:
+    0 0,
+    0 10px,
+    10px -10px,
+    -10px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

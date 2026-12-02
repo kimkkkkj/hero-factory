@@ -1,0 +1,107 @@
+/*
+ * HERO FACTORY design tokens — 모든 화면은 이 변수만 쓴다.
+ * 브랜드: 상상력블랙 #000, 창의적화이트 #FFF, 포인트 일렉트릭 블루 #0066FF(원본 service.css의 강조색),
+ * 구독/멤버십 보라 #7873F5(원본 그라데이션), 가이드 강조 분홍 #FF6EC4(원본 그라데이션).
+ */
+:root {
+  /* brand */
+  --c-black: #000000;
+  --c-white: #ffffff;
+  --c-blue: #0066ff;
+  --c-blue-600: #0052cc;
+  --c-blue-100: #e6f0ff;
+  --c-blue-glow: rgba(0, 102, 255, 0.45);
+  --c-purple: #7873f5;
+  --c-purple-600: #5b4be0;
+  --c-purple-100: #efeeff;
+  --c-pink: #ff6ec4;
+  --c-red: #f55758;
+  --c-red-600: #e03b3c;
+  --c-green: #20c997;
+  --c-yellow: #ffc83d;
+
+  /* dark surfaces (생성 페이지) */
+  --c-bg-dark: #050608;
+  --c-panel: #141414;
+  --c-panel-2: #1c1d21;
+  --c-panel-line: #2a2b31;
+  --c-canvas-grid: #e9ecf3;
+  --c-text-dark-1: #ffffff;
+  --c-text-dark-2: #b4b8c5;
+  --c-text-dark-3: #6f7380;
+
+  /* light surfaces (상점) */
+  --c-bg-light: #ffffff;
+  --c-bg-soft: #f5f6f8;
+  --c-line: #e4e6eb;
+  --c-text-1: #111214;
+  --c-text-2: #4a4f59;
+  --c-text-3: #8b909b;
+
+  /* gradients */
+  --g-shine: linear-gradient(-45deg, #ffa63d, #ff3d77, #338aff, #3cf0c5);
+  --g-blue: linear-gradient(135deg, #0066ff 0%, #3a8bff 50%, #7873f5 100%);
+  --g-purple: linear-gradient(135deg, #7873f5 0%, #5b4be0 60%, #3d2fb8 100%);
+
+  /* typography */
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo',
+    'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --font-display: 'Pretendard Variable', Pretendard, 'Arial Black', system-ui, sans-serif;
+  --fs-12: 0.75rem;
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-18: 1.125rem;
+  --fs-20: 1.25rem;
+  --fs-24: 1.5rem;
+  --fs-32: 2rem;
+  --fs-40: 2.5rem;
+  --fs-56: 3.5rem;
+  --fs-display: clamp(3rem, 13vw, 12rem);
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-black: 900;
+
+  /* spacing (4px scale) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-20: 80px;
+  --sp-24: 96px;
+
+  /* radius */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+
+  /* shadow */
+  --sh-sm: 0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.08);
+  --sh-md: 0 4px 8px rgba(0, 0, 0, 0.1), 0 6px 20px rgba(0, 0, 0, 0.1);
+  --sh-lg: 0 20px 60px rgba(0, 0, 0, 0.25);
+  --sh-glow: 0 0 0 1px rgba(0, 102, 255, 0.4), 0 8px 32px rgba(0, 102, 255, 0.35);
+
+  /* layout */
+  --container: 1240px;
+  --header-h: 64px;
+  --z-header: 50;
+  --z-dropdown: 80;
+  --z-modal: 100;
+  --z-guide: 120;
+  --z-toast: 140;
+
+  /* motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 0.15s;
+  --t-base: 0.25s;
+}

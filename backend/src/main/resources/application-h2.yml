@@ -1,0 +1,8 @@
+# MySQL 없이 빠르게 실행해 보는 프로필: .\gradlew bootRun --args='--spring.profiles.active=h2'
+# 데이터는 backend/data/ 아래 H2 파일 DB(MySQL 호환 모드)에 저장됩니다.
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/herofactory;MODE=MySQL;DATABASE_TO_LOWER=TRUE;NON_KEYWORDS=VALUE,MODE;AUTO_SERVER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver

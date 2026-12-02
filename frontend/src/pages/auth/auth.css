@@ -1,0 +1,125 @@
+.auth-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.auth-aside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--sp-4);
+  padding: var(--sp-12);
+  overflow: hidden;
+  background: var(--c-black);
+  color: var(--c-white);
+}
+
+.auth-aside::before {
+  content: '';
+  position: absolute;
+  inset: auto -20% -30% -20%;
+  height: 80%;
+  background: radial-gradient(closest-side, rgba(0, 102, 255, 0.55), transparent);
+  filter: blur(20px);
+}
+
+.auth-logo {
+  position: absolute;
+  top: var(--sp-10);
+  left: var(--sp-12);
+}
+
+.auth-slogan {
+  position: relative;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: var(--fw-black);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.auth-desc {
+  position: relative;
+  color: var(--c-text-dark-2);
+}
+
+.auth-main {
+  display: grid;
+  place-items: center;
+  padding: var(--sp-8) var(--sp-6);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+}
+
+.auth-mobile-logo {
+  display: none;
+  margin-bottom: var(--sp-8);
+}
+
+.auth-card h1 {
+  font-size: var(--fs-32);
+  font-weight: var(--fw-black);
+}
+
+.auth-sub {
+  margin: var(--sp-2) 0 var(--sp-8);
+  color: var(--c-text-2);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: var(--sp-6) 0;
+  color: var(--c-text-3);
+  font-size: var(--fs-13);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--c-line);
+}
+
+.auth-demo-hint {
+  margin-top: var(--sp-2);
+  text-align: center;
+}
+
+.auth-switch {
+  margin-top: var(--sp-8);
+  text-align: center;
+  font-size: var(--fs-14);
+  color: var(--c-text-2);
+}
+
+.auth-switch a {
+  color: var(--c-blue);
+  font-weight: var(--fw-semibold);
+}
+
+@media (max-width: 768px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-aside {
+    display: none;
+  }
+
+  .auth-mobile-logo {
+    display: inline-flex;
+  }
+}

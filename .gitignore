@@ -40,3 +40,4 @@ storage/
 .DS_Store
 Thumbs.db
 HERO_PROMPT.md
+backend/data/
