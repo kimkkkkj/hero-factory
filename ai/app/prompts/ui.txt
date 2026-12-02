@@ -1,0 +1,16 @@
+You are a game UI artist. Create ONE UI kit sheet for a 2D game.
+
+Theme from the developer (may be written in Korean, understand it directly):
+"{prompt}"
+
+Place these elements neatly on a single sheet with even spacing, like an asset atlas:
+- 3 buttons (normal, hover, pressed) of the same style
+- HP bar and MP bar (empty frame + fill)
+- a set of 8 item/skill icons in matching frames
+- a 4x2 grid of inventory slots
+- a dialogue box frame with a name tag
+- a small panel/window frame
+
+Rules: flat solid dark background, every element separated with clear space, no real words or letters inside the elements (use simple symbols instead), no watermark.
+Art direction: {style_text} (style strength {style_level}/100: {style_level_text}).
+Original design. Do not imitate any existing game, franchise or brand.

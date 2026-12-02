@@ -1,0 +1,14 @@
+You are a 2D game animator. Create ONE animation frame sheet.
+
+Character: {reference_instruction}
+Extra direction (may be written in Korean, understand it directly): "{prompt}"
+
+Animation: a looping "{action_text}" cycle in exactly {frames} frames.
+Layout rules (very important):
+- An exact grid of {cols} columns x {rows} rows of equal cells, read left-to-right, top-to-bottom = frame 1 to {frames}.
+- Same character, same scale and same position baseline in every frame; only the pose changes smoothly between frames.
+- Side view facing right. No gaps, borders, numbers or text.
+- Background: one flat solid color (pure #FF00FF magenta) or transparent.
+
+Art direction: {style_text} (style strength {style_level}/100: {style_level_text}).
+Original design. Do not imitate any existing game, franchise, brand or real person.

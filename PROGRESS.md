@@ -48,3 +48,4 @@ demo/icon/clear(.png/_active), eraser(_active), home(_active), i, info, instargr
 - [x] 2. 저장소 뼈대(.gitignore, .gitattributes, 문서)
 - [x] 3. db: init.sql, schema.sql(= Flyway V1), seed.sql, erd.md
 - [x] 4. backend: 회원/JWT/관리자·데모 시드, 생성(비동기)·사용량 제한·파일 저장, 상점·장바구니·주문(모의 결제)·구독·판매 등록, 공지·문의·알림, 관리자 API. `gradlew build` 테스트 14개 통과(H2, 가짜 AiClient)
+- [x] 5. ai 서버: FastAPI + MockProvider(Pillow) + GeminiProvider(google-genai) + 모드별 프롬프트 템플릿 + 내부 키. pytest 20개 통과

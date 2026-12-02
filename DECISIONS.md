@@ -44,3 +44,8 @@
 - 상품 썸네일은 첫 요청 때 WebP로 만들어 `cache/thumbs/`에 저장해 재사용(`?thumb=1`). WebP 인코더는 webp-imageio(네이티브)를 쓰고, 못 쓰는 환경이면 PNG로 자동 대체.
 - 데모 계정은 비밀번호를 공개하지 않고 `POST /api/auth/demo`로만 로그인된다(일반회원과 같은 상한).
 - 실 서비스용 `UserDetailsServiceAutoConfiguration`은 JWT만 쓰므로 제외.
+- ai 서버 응답은 PNG 바이트 대신 JSON(`image_base64`, provider, model, 크기)으로 정했다. backend가 provider·모델 이름을 생성 기록에 함께 남길 수 있다.
+- Gemini 호출은 SDK의 `client.models.generate_content`(response_modalities=["IMAGE"], image_config.aspect_ratio, seed)를 쓴다. 문서가 새로 소개한 Interactions API 대신 SDK에서 안정적으로 지원되는 방식을 택했고, 요청 형식은 pytest에서 가짜 클라이언트로 검증.
+- 스프라이트/애니메이션 시트는 칸 구조를 프롬프트로 강하게 지시하고, 배경은 단색(#FF00FF) 또는 투명으로 요청. 프론트는 옵션의 cols/rows로 균등 분할한다.
+- Mock 결과의 한글 문구를 그리기 위해 Docker 이미지에 fonts-nanum을 설치(없으면 ASCII만 표시). MOCK_FONT_PATH로 지정 가능.
+- /health는 내부 키 없이 열어 두되 compose 내부 네트워크에서만 접근 가능(외부 포트 없음). /generate, /recommend는 X-Internal-Key 필수.

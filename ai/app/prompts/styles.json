@@ -1,0 +1,25 @@
+{
+  "styles": {
+    "pixel": "crisp pixel art with a limited palette and hard pixel edges",
+    "cartoon": "bright cartoon style with bold outlines and simple shading",
+    "dark_fantasy": "dark fantasy painting with moody desaturated colors and dramatic rim light",
+    "chibi": "cute chibi proportions (big head, small body) with soft colors",
+    "watercolor": "soft watercolor illustration with gentle paper texture",
+    "cel_shading": "cel-shaded look with flat color areas and sharp two-tone shadows"
+  },
+  "default_style": "clean modern 2D game art",
+  "actions": {
+    "walk": "walking",
+    "run": "running",
+    "attack": "melee attack swing",
+    "jump": "jump (crouch, rise, peak, fall, land)",
+    "idle": "idle breathing"
+  },
+  "sprite_rows": ["walking", "running", "jumping", "attacking", "idle", "hurt"],
+  "modes": {
+    "object": "캐릭터·오브젝트 일러스트",
+    "sprite": "스프라이트 시트(같은 캐릭터의 여러 동작)",
+    "ui": "게임 UI 요소(버튼, HP/MP 바, 아이콘, 인벤토리, 대화창)",
+    "animation": "캐릭터 애니메이션 프레임"
+  }
+}

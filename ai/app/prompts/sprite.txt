@@ -1,0 +1,14 @@
+You are a 2D game sprite artist. Create ONE sprite sheet image.
+
+Character description (may be written in Korean, understand it directly):
+"{prompt}"
+
+Sheet layout rules (very important):
+- An exact grid of {cols} columns x {rows} rows of equally sized cells, no gaps, no borders, no labels.
+- The SAME character in every cell, same size, same colors, same facing direction (side view facing right).
+- Rows from top to bottom show these poses in order: {row_actions}. Each row is a short sequence of consecutive frames.
+- Each character is centered in its cell with the feet on the same baseline.
+- Background: one flat solid color (pure #FF00FF magenta) or transparent. No scenery, no shadows on the background, no text.
+
+Art direction: {style_text} (style strength {style_level}/100: {style_level_text}).
+Original design. Do not imitate any existing game, franchise, brand or real person.
