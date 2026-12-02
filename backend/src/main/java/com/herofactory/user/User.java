@@ -17,8 +17,6 @@ public class User {
 
     public enum Role { USER, ADMIN }
 
-    public enum Tier { FREE, SUBSCRIBER }
-
     public enum Status { ACTIVE, SUSPENDED }
 
     @Id
@@ -37,10 +35,6 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
     private Role role = Role.USER;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 16)
-    private Tier tier = Tier.FREE;
 
     @Column(name = "guide_done", nullable = false)
     private boolean guideDone;
@@ -62,9 +56,5 @@ public class User {
 
     public boolean isAdmin() {
         return role == Role.ADMIN;
-    }
-
-    public boolean isSubscriber() {
-        return tier == Tier.SUBSCRIBER;
     }
 }

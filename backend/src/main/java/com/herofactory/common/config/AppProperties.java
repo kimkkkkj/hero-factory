@@ -23,7 +23,7 @@ public record AppProperties(
     public record Ai(String url, String internalKey, int timeoutSeconds) {}
 
     /** 생성 비용 보호용 하루 상한. 관리자는 적용하지 않는다. */
-    public record Limits(int freeDaily, int subscriberDaily, int globalDaily, int ipDaily, int recommendDaily) {}
+    public record Limits(int userDaily, int globalDaily, int ipDaily, int recommendDaily) {}
 
     public record Storage(String dir, int tempRetentionHours, int failedRetentionDays) {}
 

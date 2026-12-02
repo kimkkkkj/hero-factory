@@ -63,8 +63,7 @@ app:
     internal-key: ${AI_INTERNAL_KEY:local-internal-key}
     timeout-seconds: ${AI_TIMEOUT_SECONDS:120}
   limits:
-    free-daily: ${LIMIT_FREE_DAILY:5}
-    subscriber-daily: ${LIMIT_SUBSCRIBER_DAILY:30}
+    user-daily: ${LIMIT_USER_DAILY:5}
     global-daily: ${LIMIT_GLOBAL_DAILY:200}
     ip-daily: ${LIMIT_IP_DAILY:20}
     recommend-daily: ${LIMIT_RECOMMEND_DAILY:50}

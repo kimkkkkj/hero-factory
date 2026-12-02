@@ -13,7 +13,6 @@ app:
   seed:
     enabled: true
   limits:
-    free-daily: 2
-    subscriber-daily: 4
+    user-daily: 2
     global-daily: 100
     ip-daily: 100

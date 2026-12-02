@@ -13,7 +13,7 @@ import java.time.ZoneId;
 
 /**
  * 생성 비용 보호. 모든 상한은 여기(backend)에서만 검사하고, 통과한 요청만 ai 서버로 보낸다.
- * 회원 등급별 하루 상한 → IP당 하루 상한 → 사이트 전체 하루 상한 순으로 검사하며,
+ * 회원당 하루 상한 → IP당 하루 상한 → 사이트 전체 하루 상한 순으로 검사하며,
  * 하나라도 넘으면 예외로 트랜잭션 전체(앞서 올린 카운트 포함)가 롤백된다. 관리자는 검사하지 않는다.
  */
 @Service
@@ -33,7 +33,7 @@ public class UsageLimitService {
 
     public int limitFor(User user) {
         if (user.isAdmin()) return -1;
-        return user.isSubscriber() ? props.limits().subscriberDaily() : props.limits().freeDaily();
+        return props.limits().userDaily();
     }
 
     public UsageDto usageOf(User user) {
@@ -57,10 +57,7 @@ public class UsageLimitService {
         if (user.isAdmin()) return;
         LocalDate date = today();
         take(DailyUsage.Scope.USER, String.valueOf(user.getId()), date, limitFor(user), "LIMIT_USER",
-                user.isSubscriber()
-                        ? "오늘 생성 횟수(%d회)를 모두 사용했어요. 내일 다시 만들 수 있어요.".formatted(limitFor(user))
-                        : "오늘 생성 횟수(%d회)를 모두 사용했어요. 구독하면 하루 %d회까지 만들 수 있어요."
-                        .formatted(limitFor(user), props.limits().subscriberDaily()));
+                "오늘 생성 횟수(%d회)를 모두 사용했어요. 내일 다시 만들 수 있어요.".formatted(limitFor(user)));
         take(DailyUsage.Scope.IP, ip, date, props.limits().ipDaily(), "LIMIT_IP",
                 "같은 네트워크에서 오늘 만들 수 있는 횟수를 모두 사용했어요. 내일 다시 시도해 주세요.");
         take(DailyUsage.Scope.GLOBAL, GLOBAL_KEY, date, props.limits().globalDaily(), "LIMIT_GLOBAL",

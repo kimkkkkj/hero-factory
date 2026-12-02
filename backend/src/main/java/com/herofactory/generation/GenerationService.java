@@ -10,7 +10,6 @@ import com.herofactory.common.exception.ApiException;
 import com.herofactory.common.response.PageResponse;
 import com.herofactory.common.storage.ImageUtil;
 import com.herofactory.common.storage.StorageService;
-import com.herofactory.product.ProductRepository;
 import com.herofactory.user.User;
 import com.herofactory.user.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -40,7 +39,6 @@ public class GenerationService {
     private final StorageService storage;
     private final AiClient aiClient;
     private final ObjectMapper objectMapper;
-    private final ProductRepository productRepository;
 
     public record CreateCommand(
             String mode, String prompt, String style, Integer styleLevel, Long seed,
@@ -120,7 +118,6 @@ public class GenerationService {
         if (g.getStatus() == Generation.Status.QUEUED || g.getStatus() == Generation.Status.RUNNING) {
             throw ApiException.conflict("생성 중인 작업은 끝난 뒤에 삭제할 수 있어요.");
         }
-        productRepository.detachGeneration(g.getId());
         storage.delete(g.getSketchPath());
         storage.delete(g.getResultPath());
         storage.delete(g.getThumbPath());

@@ -9,11 +9,9 @@ public record UserDto(
         String email,
         String nickname,
         String role,
-        String tier,
         boolean guideDone,
         String status,
         LocalDateTime createdAt,
         boolean demo,
-        UsageDto usage,
-        LocalDateTime subscriptionEndsAt
+        UsageDto usage
 ) {}
