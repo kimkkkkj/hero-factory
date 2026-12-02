@@ -41,3 +41,6 @@ storage/
 Thumbs.db
 HERO_PROMPT.md
 backend/data/
+
+# 디자인 원본(EPS·AI 등, 용량이 커서 로컬에만 보관. 출처는 docs/ASSET_CREDITS.md)
+/data/

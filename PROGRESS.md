@@ -51,9 +51,9 @@ demo/icon/clear(.png/_active), eraser(_active), home(_active), i, info, instargr
 - [x] 5. ai 서버: FastAPI + MockProvider(Pillow) + GeminiProvider(google-genai) + 모드별 프롬프트 템플릿 + 내부 키. pytest 20개 통과
 - [x] 6. frontend 전체(생성 페이지·가이드 9단계·홈 눈동자·상점·모의결제·구독·판매 등록·마이페이지·관리자·공유). `npm run lint`, `npm run build` 통과
 - [x] 7. Playwright E2E(로컬 H2 + ai mock): 38/39 PASS, 화면 캡처는 docs/screenshots/
+- [x] 8. 스토어 전체 삭제(상품·장바구니·주문·구독·공지·문의·회원 등급). backend 테스트 10개 통과, frontend lint/build 통과
 
 ## 남은 일 (사용량 한도로 중단)
-- [ ] 마이페이지 구매내역 "다운로드" E2E 실패 원인 확인(API 테스트는 통과, 브라우저 다운로드 이벤트만 실패)
 - [ ] 콘솔의 ERR_FILE_NOT_FOUND 4건 확인
 - [ ] MySQL 로컬 검증: root 비밀번호를 몰라 `db/init.sql` 미실행 → `mysql -u root -p < db/init.sql` 후 bootRun 필요
 - [ ] Dockerfile 3개, deploy/(docker-compose.yml, nginx-snippet.conf, .env.example), 루트 .env.example

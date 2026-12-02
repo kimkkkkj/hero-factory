@@ -6,6 +6,7 @@
 - 루트 원본은 `demo/`(생성 페이지 초기 시안 1개: service.html/css/js + 아이콘 24개 + 이미지 3개)뿐이었다. 홈(home/main/index.html)·상점(store/store.html)·PPT는 없어서 지시서 2~6번 정리 내용을 기준으로 새로 만들었다.
 - 원본 `demo/`는 폴더 구조 그대로 `_legacy/demo/`로 옮겼고 내용은 손대지 않았다. `_legacy/`는 .gitignore로 제외.
 - 원본 이미지 `img/dog.PNG`(결과 하드코딩 이미지)와 `img/profile.jpg`(실존 인물로 보이는 프로필 사진)는 출처가 불분명해 커밋하지 않았다. 결과는 실제 API 결과로, 프로필은 닉네임 이니셜 아바타로 대체.
+- 홈·로그인의 캐릭터/이펙트 애니메이션은 Freepik 무료 벡터를 가공해 썼다. 원본(EPS·AI, 46MB)은 git 대신 로컬 `data/asset-sources/`(gitignore)에 두고, 어느 원본이 어느 파일이 됐는지와 출처는 `docs/ASSET_CREDITS.md`에 정리했다.
 - 원본 로고 `img/logo.png`(흰색 "HERO" 워드마크)는 PNG를 그대로 쓰지 않고 지시서의 "H≡RO" 형태로 SVG를 새로 그렸다(해상도 독립, 색 토큰 적용 가능).
 - 원본 툴바 아이콘(연필·지우개·되돌리기·다시실행·전체지우기)과 카카오·X·인스타 공유 아이콘은 팀 자작인지 확인할 수 없어 같은 의미의 인라인 SVG 아이콘으로 새로 그렸다. 원본의 "기본/active 두 장 교체" 동작은 CSS 상태(aria-pressed)로 재현.
 - 원본 SNS 공유 버튼(카카오/X/인스타)은 각 SDK 키가 필요해 "공유 링크 복사"로 통합. X는 web intent 링크로 유지(키 불필요).
@@ -15,6 +16,7 @@
 - 원본 로딩 애니메이션(cube-folding)과 결과 패널의 회전 그라데이션 테두리(twingklebox), 프롬프트 포커스 시 그라데이션 테두리는 CSS로 옮겼다.
 - 사운드 생성은 범위에서 제외(최종 시안에 없고 Gemini로 생성 불가) → README "향후 계획".
 - 소셜 로그인은 원본에 없어서 넣지 않았다.
+- (2026-12-02) 스토어를 쓰지 않기로 해서 상품·리뷰·장바구니·주문·다운로드·구독·공지·문의를 프론트·백엔드·DB에서 모두 삭제했다. 회원 등급(FREE/SUBSCRIBER)도 없애고 생성 상한은 회원당 하나(`LIMIT_USER_DAILY`, 기본 5회)로 통일. 아직 배포 전이라 새 마이그레이션 대신 V1__init.sql을 직접 고쳤다. 아래 DB/backend 항목 중 상점·구독 관련 내용은 이 결정으로 무효.
 
 ## 환경
 - 로컬 PC에 JDK 17이 없고 JDK 24/26만 있다. Gradle toolchain 17은 foojay resolver로 자동 내려받게 하고, Gradle 자체는 JDK 24(temurin)로 실행한다.
