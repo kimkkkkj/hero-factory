@@ -1,0 +1,42 @@
+# legacy static prototype (kept locally only)
+_legacy/
+
+# secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# node / frontend
+node_modules/
+frontend/dist/
+.vite/
+
+# java / backend
+backend/build/
+backend/.gradle/
+.gradle/
+*.class
+backend/bin/
+backend/out/
+
+# python / ai
+ai/.venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# runtime data
+uploads/
+backend/uploads/
+storage/
+*.log
+
+# ide / os
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+HERO_PROMPT.md
