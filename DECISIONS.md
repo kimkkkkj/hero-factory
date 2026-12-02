@@ -27,3 +27,20 @@
 - 원본 구조의 T5 번역 단계는 Gemini가 한국어 프롬프트를 직접 이해하므로 제거.
 - ComfyUI+SDXL/AudioLDM/OpenPose는 GPU 서버가 필요해 1인 운영 불가 → 같은 FastAPI 자리에 provider 구조(mock/gemini) 서버를 둠.
 - 기본 provider는 mock. 키가 없으면 gemini를 골라도 mock으로 떨어지고 /health에 그 사실을 표시.
+
+## DB / backend
+- `daily_usage`는 지시서의 "user_id 또는 ip" 대신 `(scope_type, scope_key, usage_date)`로 일반화해 회원(USER)·IP·사이트 전체(GLOBAL)·추천 호출(REC)을 한 테이블에서 센다. 상한 검사는 "상한 미만일 때만 +1" 조건부 UPDATE라 동시 요청에도 안전하다.
+- `generations.options`(JSON) 컬럼 추가: 스프라이트 격자(cols/rows), 애니메이션 동작·프레임 수를 저장해 다시 열기·프레임 자르기에 쓴다.
+- `reviews` 테이블 추가: 상품 상세의 "리뷰" 탭용. 구매자만 1회 작성. 상품 "문의" 탭은 `inquiries.product_id`로 처리.
+- `orders.payment_key`, `subscriptions.amount`, `products.file_path/sales_count` 추가: 모의 결제 기록, 다운로드 파일, 인기순 정렬용.
+- 생성 실패(ai 서버 장애·타임아웃 등)는 차감한 횟수를 돌려준다. 사용자가 서버 장애로 손해 보지 않게 하기 위함.
+- IP당 하루 상한 기본값은 20회(데모 계정을 여러 방문자가 함께 쓰는 상황과 일반 회원 5회를 고려).
+- 추천(Recommendation)도 비용이 드는 텍스트 호출이라 로그인 필요 + 회원당 하루 50회 상한.
+- 생성 동시 처리는 2개, 대기열 50개(2GB 서버). 대기열이 가득 차면 즉시 FAILED + 환불.
+- 비회원은 생성할 수 없으므로 "오래된 비회원 데이터" 대신 오래된 실패 기록(7일)·tmp 파일(24시간)·지난 사용량 카운터(31일)를 새벽 4:30에 정리한다. 재시작으로 멈춘 작업은 시작 시 FAILED 처리.
+- 상업 라이선스 가격은 개인 라이선스의 2배로 정했다(옵션 select에 가격 표시).
+- 구독 회원은 "무제한 다운로드" 문구대로 판매 중인 상품을 구매 없이 내려받을 수 있다. 생성은 여전히 하루 상한(30회)을 따른다.
+- 생성 결과 이미지는 `<img src>`로 바로 공개하지 않고, 인증 헤더가 필요한 API(`/api/generations/{id}/image`)로만 내려준다. 프론트는 blob으로 받아 표시한다. 상점 상품 이미지만 `/api/files/products/**`로 공개.
+- 상품 썸네일은 첫 요청 때 WebP로 만들어 `cache/thumbs/`에 저장해 재사용(`?thumb=1`). WebP 인코더는 webp-imageio(네이티브)를 쓰고, 못 쓰는 환경이면 PNG로 자동 대체.
+- 데모 계정은 비밀번호를 공개하지 않고 `POST /api/auth/demo`로만 로그인된다(일반회원과 같은 상한).
+- 실 서비스용 `UserDetailsServiceAutoConfiguration`은 JWT만 쓰므로 제외.

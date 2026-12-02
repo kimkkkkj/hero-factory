@@ -45,3 +45,6 @@ demo/icon/clear(.png/_active), eraser(_active), home(_active), i, info, instargr
 
 ## 진행 로그
 - [x] 1. 원본 확인·_legacy 이동·git init·remote 설정
+- [x] 2. 저장소 뼈대(.gitignore, .gitattributes, 문서)
+- [x] 3. db: init.sql, schema.sql(= Flyway V1), seed.sql, erd.md
+- [x] 4. backend: 회원/JWT/관리자·데모 시드, 생성(비동기)·사용량 제한·파일 저장, 상점·장바구니·주문(모의 결제)·구독·판매 등록, 공지·문의·알림, 관리자 API. `gradlew build` 테스트 14개 통과(H2, 가짜 AiClient)
