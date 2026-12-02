@@ -46,10 +46,14 @@ export default function Guide({ open, onClose }) {
     el?.scrollIntoView({ block: 'center', behavior: 'smooth' })
     measure()
     const t = setTimeout(measure, 350)
+    // 레이아웃이 자리 잡으면서 대상 크기가 바뀌어도 강조 테두리가 따라가게 한다
+    const ro = el ? new ResizeObserver(measure) : null
+    ro?.observe(el)
     window.addEventListener('resize', measure)
     window.addEventListener('scroll', measure, true)
     return () => {
       clearTimeout(t)
+      ro?.disconnect()
       window.removeEventListener('resize', measure)
       window.removeEventListener('scroll', measure, true)
     }

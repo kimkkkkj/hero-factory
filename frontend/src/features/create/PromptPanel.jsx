@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { generationApi } from '../../api'
 import Icon from '../../components/Icon'
 import { toast } from '../../store/ui'
+import LegacyIcon from './LegacyIcon'
 import { ACTIONS, MAX_PROMPT, PLACEHOLDERS } from './constants'
 
 function copy(text) {
@@ -11,14 +12,29 @@ function copy(text) {
   )
 }
 
-/** 원본 Recommendation 영역: 추천 문장 3개, 클릭하면 입력칸에 들어가고 복사 아이콘으로 복사. */
-function Recommendations({ prompt, mode, onPick, loggedIn, onNeedLogin }) {
+/** 추천 문장: 글자 수 줄 왼쪽의 작은 버튼으로 받고, 입력칸 위에 떠서 보여 준다(레이아웃을 밀지 않게). */
+function Recommend({ prompt, mode, onPick, loggedIn, onNeedLogin }) {
   const [items, setItems] = useState([])
   const [state, setState] = useState('idle')
   const [error, setError] = useState('')
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (!open) return undefined
+    const close = (e) => !ref.current?.contains(e.target) && setOpen(false)
+    const key = (e) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', key)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', key)
+    }
+  }, [open])
 
   const load = async () => {
     if (!loggedIn) return onNeedLogin()
+    setOpen(true)
     setState('loading')
     setError('')
     try {
@@ -32,63 +48,44 @@ function Recommendations({ prompt, mode, onPick, loggedIn, onNeedLogin }) {
   }
 
   return (
-    <section className="recommend" data-guide="recommend" aria-labelledby="rec-title">
-      <div className="recommend-head">
-        <h3 id="rec-title">
-          Recommendation <span>추천</span>
-        </h3>
-        <button type="button" className="btn btn-sm btn-ghost-dark" onClick={load} disabled={state === 'loading'}>
-          <Icon name="sparkle" size={14} /> {state === 'done' ? '다시 추천' : '추천 받기'}
-        </button>
-      </div>
-      {state === 'idle' && <p className="recommend-empty">설명을 입력하고 추천을 받으면 게임 리소스에 맞게 다듬은 문장을 보여 드려요.</p>}
-      {state === 'loading' && (
-        <ul className="recommend-list" aria-busy="true">
-          {[0, 1, 2].map((i) => (
-            <li key={i} className="recommend-skeleton" />
-          ))}
-        </ul>
+    <div className="recommend" ref={ref} data-guide="recommend">
+      <button type="button" className="prompt-link" onClick={load} disabled={state === 'loading'} aria-expanded={open}>
+        <Icon name="sparkle" size={12} /> {state === 'done' ? '다시 추천' : '추천 받기'}
+      </button>
+      {open && (
+        <div className="recommend-pop" role="dialog" aria-label="추천 문장">
+          <p className="recommend-title">설명을 게임 리소스에 맞게 다듬었어요. 누르면 입력칸에 들어가요.</p>
+          {state === 'loading' && (
+            <ul className="recommend-list" aria-busy="true">
+              {[0, 1, 2].map((i) => <li key={i} className="recommend-skeleton" />)}
+            </ul>
+          )}
+          {state === 'error' && <p className="recommend-error" role="alert">{error}</p>}
+          {state === 'done' && (
+            <ul className="recommend-list">
+              {items.map((s, i) => (
+                <li key={i}>
+                  <button type="button" className="recommend-item" onClick={() => { onPick(s); setOpen(false) }}>
+                    {s}
+                  </button>
+                  <button type="button" className="recommend-copy" aria-label="추천 문장 복사" onClick={() => copy(s)}>
+                    <Icon name="copy" size={14} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
-      {state === 'error' && (
-        <p className="recommend-empty error" role="alert">
-          {error}
-        </p>
-      )}
-      {state === 'done' && (
-        <ul className="recommend-list">
-          {items.map((s, i) => (
-            <li key={i}>
-              <button type="button" className="recommend-item" onClick={() => onPick(s)} title="클릭하면 입력칸에 넣어요">
-                {s}
-              </button>
-              <button type="button" className="icon-btn recommend-copy" aria-label="추천 문장 복사" onClick={() => copy(s)}>
-                <Icon name="copy" size={16} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    </div>
   )
 }
 
-export default function PromptPanel({
-  mode,
-  prompt,
-  setPrompt,
-  onGenerate,
-  busy,
-  loggedIn,
-  onNeedLogin,
-  spriteGrid,
-  setSpriteGrid,
-  anim,
-  setAnim,
-}) {
+export default function PromptPanel({ mode, prompt, setPrompt, onGenerate, loggedIn, onNeedLogin, spriteGrid, setSpriteGrid, anim, setAnim }) {
   const placeholder = PLACEHOLDERS[mode]
 
   const onKeyDown = (e) => {
-    // 원본의 "tab" 힌트: 비어 있을 때 Tab을 누르면 예시 문장이 입력된다.
+    // 비어 있을 때 Tab을 누르면 예시 문장이 들어간다.
     if (e.key === 'Tab' && !e.shiftKey && !prompt) {
       e.preventDefault()
       setPrompt(placeholder)
@@ -100,27 +97,17 @@ export default function PromptPanel({
   }
 
   return (
-    <div className="prompt-panel">
+    <>
       {mode === 'SPRITE' && (
         <div className="mode-options" aria-label="스프라이트 시트 옵션">
           <span className="opt-label">격자</span>
-          <label>
-            <span className="sr-only">가로 칸 수</span>
-            <select className="dark-select" value={spriteGrid.cols} onChange={(e) => setSpriteGrid({ ...spriteGrid, cols: Number(e.target.value) })}>
-              {[2, 3, 4, 5, 6].map((n) => (
-                <option key={n} value={n}>{n}칸</option>
-              ))}
-            </select>
-          </label>
+          <select className="dark-select" value={spriteGrid.cols} onChange={(e) => setSpriteGrid({ ...spriteGrid, cols: Number(e.target.value) })} aria-label="가로 칸 수">
+            {[2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n}칸</option>)}
+          </select>
           <span aria-hidden>×</span>
-          <label>
-            <span className="sr-only">세로 줄 수</span>
-            <select className="dark-select" value={spriteGrid.rows} onChange={(e) => setSpriteGrid({ ...spriteGrid, rows: Number(e.target.value) })}>
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <option key={n} value={n}>{n}줄</option>
-              ))}
-            </select>
-          </label>
+          <select className="dark-select" value={spriteGrid.rows} onChange={(e) => setSpriteGrid({ ...spriteGrid, rows: Number(e.target.value) })} aria-label="세로 줄 수">
+            {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n}줄</option>)}
+          </select>
           <span className="opt-hint">줄마다 걷기·달리기·점프·공격·대기 동작</span>
         </div>
       )}
@@ -134,45 +121,38 @@ export default function PromptPanel({
               </button>
             ))}
           </div>
-          <label className="frames">
-            <span className="opt-label">프레임</span>
-            <select className="dark-select" value={anim.frames} onChange={(e) => setAnim({ ...anim, frames: Number(e.target.value) })}>
-              <option value={4}>4</option>
-              <option value={8}>8</option>
-            </select>
-          </label>
+          <span className="opt-label">프레임</span>
+          <select className="dark-select" value={anim.frames} onChange={(e) => setAnim({ ...anim, frames: Number(e.target.value) })} aria-label="프레임 수">
+            <option value={4}>4</option>
+            <option value={8}>8</option>
+          </select>
         </div>
       )}
 
-      <label htmlFor="prompt-input" className="prompt-label">
-        어떤 이미지를 원하시나요? 원하시는 이미지의 세부사항을 입력하세요.
+      <label htmlFor="user-text" className="promtxt">
+        어떤이미지를 원하시나요? 원하시는 이미지의 세부사항을 입력하세요.
       </label>
-      <div className="prompt-box" data-guide="prompt">
-        <textarea
-          id="prompt-input"
-          value={prompt}
-          maxLength={MAX_PROMPT}
-          placeholder={placeholder}
-          onChange={(e) => setPrompt(e.target.value)}
-          onKeyDown={onKeyDown}
-          aria-describedby="prompt-help"
-        />
-        <div className="prompt-foot">
-          {!prompt && (
-            <button type="button" className="tab-hint" onClick={() => setPrompt(placeholder)} aria-label="예시 문장 넣기 (Tab)">
-              <kbd>tab</kbd> 예시 넣기
-            </button>
-          )}
-          <span id="prompt-help" className="char-count" aria-live="polite">
-            {prompt.length}/{MAX_PROMPT}
-          </span>
-          <button type="button" className="generate-btn" onClick={onGenerate} disabled={busy} data-guide="generate">
-            <Icon name="sparkle" size={16} fill="currentColor" stroke={0} />
-            {busy ? '만드는 중…' : '이미지 만들기'}
+      <textarea
+        id="user-text"
+        data-guide="prompt"
+        value={prompt}
+        maxLength={MAX_PROMPT}
+        placeholder={`텍스트를 입력하세요 (예: ${placeholder})`}
+        onChange={(e) => setPrompt(e.target.value)}
+        onKeyDown={onKeyDown}
+        aria-describedby="charCount"
+      />
+      <div className="count-row">
+        <Recommend prompt={prompt} mode={mode} onPick={setPrompt} loggedIn={loggedIn} onNeedLogin={onNeedLogin} />
+        {!prompt && (
+          <button type="button" className="prompt-link" onClick={() => setPrompt(placeholder)} aria-label="예시 문장 넣기 (Tab)">
+            <kbd>tab</kbd> 예시 넣기
           </button>
-        </div>
+        )}
+        <span id="charCount" aria-live="polite" title="Ctrl+Enter로 바로 생성할 수 있어요">
+          {prompt.length}/{MAX_PROMPT} <LegacyIcon name="i" size={10} />
+        </span>
       </div>
-      <Recommendations prompt={prompt} mode={mode} onPick={setPrompt} loggedIn={loggedIn} onNeedLogin={onNeedLogin} />
-    </div>
+    </>
   )
 }

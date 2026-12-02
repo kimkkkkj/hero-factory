@@ -1,12 +1,5 @@
 import { API_BASE, http } from './client'
 
-/** 상점 상품 이미지처럼 공개된 파일의 절대 URL(앱 base path 포함). */
-export function fileUrl(path) {
-  if (!path) return ''
-  if (path.startsWith('http')) return path
-  return `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`
-}
-
 export const authApi = {
   signup: (body) => http.post('/auth/signup', body),
   login: (body) => http.post('/auth/login', body),
@@ -31,52 +24,6 @@ export const shareApi = {
   imageUrl: (token, variant = 'result') => `${API_BASE}/share/${token}/image?variant=${variant}`,
 }
 
-export const storeApi = {
-  home: () => http.get('/store/home'),
-  products: (params) => http.get('/products', params),
-  product: (id) => http.get(`/products/${id}`),
-  reviews: (id) => http.get(`/products/${id}/reviews`),
-  addReview: (id, body) => http.post(`/products/${id}/reviews`, body),
-  productInquiries: (id) => http.get(`/products/${id}/inquiries`),
-  register: (body) => http.post('/products', body),
-  mySales: () => http.get('/me/sales'),
-  download: (id) => http.blob(`/me/products/${id}/download`),
-}
-
-export const cartApi = {
-  list: () => http.get('/cart'),
-  count: () => http.get('/cart/count'),
-  add: (body) => http.post('/cart', body),
-  update: (id, quantity) => http.patch(`/cart/${id}`, { quantity }),
-  remove: (id) => http.del(`/cart/${id}`),
-}
-
-export const orderApi = {
-  create: (items) => http.post('/orders', { items }),
-  pay: (id) => http.post(`/orders/${id}/pay`),
-  cancel: (id) => http.post(`/orders/${id}/cancel`),
-  list: () => http.get('/orders'),
-  get: (id) => http.get(`/orders/${id}`),
-}
-
-export const subscriptionApi = {
-  plans: () => http.get('/subscriptions/plans'),
-  me: () => http.get('/subscriptions/me'),
-  subscribe: (plan) => http.post('/subscriptions', { plan }),
-  cancel: () => http.post('/subscriptions/cancel'),
-}
-
-export const noticeApi = {
-  list: (params) => http.get('/notices', params),
-  get: (id) => http.get(`/notices/${id}`),
-}
-
-export const inquiryApi = {
-  mine: () => http.get('/inquiries'),
-  create: (body) => http.post('/inquiries', body),
-  remove: (id) => http.del(`/inquiries/${id}`),
-}
-
 export const notificationApi = {
   list: () => http.get('/notifications'),
   unread: () => http.get('/notifications/unread-count'),
@@ -88,15 +35,8 @@ export const adminApi = {
   dashboard: () => http.get('/admin/dashboard'),
   users: (params) => http.get('/admin/users', params),
   patchUser: (id, body) => http.patch(`/admin/users/${id}`, body),
-  products: (params) => http.get('/admin/products', params),
-  productStatus: (id, status) => http.patch(`/admin/products/${id}/status`, { status }),
   generations: (params) => http.get('/admin/generations', params),
   limits: () => http.get('/admin/limits'),
-  inquiries: (params) => http.get('/admin/inquiries', params),
-  answer: (id, answer) => http.post(`/admin/inquiries/${id}/answer`, { answer }),
-  createNotice: (body) => http.post('/admin/notices', body),
-  updateNotice: (id, body) => http.put(`/admin/notices/${id}`, body),
-  deleteNotice: (id) => http.del(`/admin/notices/${id}`),
 }
 
 /** Blob 응답을 파일로 저장한다. */

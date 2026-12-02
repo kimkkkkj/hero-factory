@@ -1,125 +1,494 @@
+/* 로그인 · 회원가입: 화면 전체가 밤 무대, 가운데에 RPG 메뉴 창처럼 생긴 픽셀 테두리 창 */
+@font-face {
+  font-family: 'Galmuri11';
+  src: url('../../assets/fonts/Galmuri11-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
 .auth-page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  min-height: 100vh;
-}
-
-.auth-aside {
+  --a-teal: #4fe3d4;
+  --a-warm: #ff7a3d;
+  --a-gold: #ffd36b;
+  --a-ink: #05061a;
+  --a-pixel: 'Galmuri11', monospace;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: var(--sp-4);
-  padding: var(--sp-12);
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 120px 20px 120px;
   overflow: hidden;
-  background: var(--c-black);
-  color: var(--c-white);
+  background: linear-gradient(180deg, #070818 0%, #11144a 72%, #1b1f63 100%);
+  color: #f5f5f7;
 }
 
-.auth-aside::before {
-  content: '';
+/* ---------- 무대: 별 · 지평선 · 바닥 ---------- */
+.as-world {
   position: absolute;
-  inset: auto -20% -30% -20%;
-  height: 80%;
-  background: radial-gradient(closest-side, rgba(0, 102, 255, 0.55), transparent);
-  filter: blur(20px);
+  inset: 0;
+  pointer-events: none;
+}
+
+.as-star {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  background: currentColor;
+  opacity: 0.7;
+  animation: as-twinkle 4.2s steps(1) infinite;
+}
+
+.as-star.is-big {
+  opacity: 0.9;
+  box-shadow:
+    0 calc(var(--s) * -1) currentColor,
+    0 var(--s) currentColor,
+    calc(var(--s) * -1) 0 currentColor,
+    var(--s) 0 currentColor;
+  animation-name: as-sparkle;
+}
+
+@keyframes as-twinkle {
+  0% {
+    opacity: 0.7;
+  }
+  40% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.25;
+  }
+  70% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes as-sparkle {
+  45% {
+    box-shadow: none;
+  }
+  58% {
+    box-shadow:
+      0 calc(var(--s) * -1) currentColor,
+      0 var(--s) currentColor,
+      calc(var(--s) * -1) 0 currentColor,
+      var(--s) 0 currentColor;
+  }
+}
+
+.as-skyline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 90px;
+  height: 132px;
+  background:
+    var(--sky-city) repeat-x left bottom / auto 96px,
+    var(--sky-far) repeat-x 340px bottom / auto 132px;
+  opacity: 0.85;
+  -webkit-mask-image: linear-gradient(transparent, #000 45%);
+  mask-image: linear-gradient(transparent, #000 45%);
+}
+
+.as-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 90px;
+  background: linear-gradient(#1b1d44, #07081a 70%);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- 위쪽: 로고 · 홈으로 ---------- */
+.auth-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 104px;
+  padding: 0 clamp(20px, 4vw, 64px);
 }
 
 .auth-logo {
-  position: absolute;
-  top: var(--sp-10);
-  left: var(--sp-12);
+  display: inline-flex;
 }
 
-.auth-slogan {
+.auth-logo img {
+  display: block;
+  height: 38px;
+  width: auto;
+}
+
+.auth-home {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.auth-home:hover {
+  color: #fff;
+}
+
+/* ---------- 가운데: RPG 메뉴 창 ---------- */
+/* 4px 계단식 흰 테두리(모서리가 한 칸 깎인 픽셀 상자) + 안쪽에 어두운 선과 남색 선 */
+.auth-window {
   position: relative;
-  font-size: clamp(2rem, 4vw, 3.5rem);
-  font-weight: var(--fw-black);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  z-index: 1;
+  width: min(440px, 100%);
+  padding: 30px 34px 26px;
+  background: #0b0c24;
+  box-shadow:
+    0 -4px 0 #e9ecff,
+    0 4px 0 #e9ecff,
+    -4px 0 0 #e9ecff,
+    4px 0 0 #e9ecff,
+    inset 0 0 0 4px var(--a-ink),
+    inset 0 0 0 6px #2b3070,
+    0 16px 0 4px rgba(0, 0, 0, 0.35);
+  animation: aw-open 0.35s steps(4) both;
 }
 
-.auth-desc {
-  position: relative;
-  color: var(--c-text-dark-2);
+/* 창이 가운데에서 위아래로 '탁탁' 펼쳐지며 열린다(게임 대화창처럼 끊어서) */
+@keyframes aw-open {
+  from {
+    clip-path: inset(50% -20px 50% -20px);
+  }
+  to {
+    clip-path: inset(-20px -20px -40px -20px);
+  }
 }
 
-.auth-main {
-  display: grid;
-  place-items: center;
-  padding: var(--sp-8) var(--sp-6);
+.aw-press {
+  margin: 0 0 14px;
+  color: var(--a-gold);
+  font-family: var(--a-pixel);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
 }
 
-.auth-card {
-  width: 100%;
-  max-width: 400px;
-}
-
-.auth-mobile-logo {
-  display: none;
-  margin-bottom: var(--sp-8);
-}
-
-.auth-card h1 {
-  font-size: var(--fs-32);
-  font-weight: var(--fw-black);
+.auth-window h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  word-break: keep-all;
 }
 
 .auth-sub {
-  margin: var(--sp-2) 0 var(--sp-8);
-  color: var(--c-text-2);
+  margin: 8px 0 24px;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 14.5px;
+  line-height: 1.55;
+  word-break: keep-all;
 }
 
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
+  gap: 16px;
 }
 
-.auth-divider {
+/* 입력칸: 이름표는 위에, 고른 칸 왼쪽에 ▶ 커서 */
+.af-label {
+  display: block;
+  margin-bottom: 8px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.af-box {
+  position: relative;
+}
+
+.af-cursor {
+  position: absolute;
+  top: 50%;
+  left: -22px;
+  color: var(--a-gold);
+  font-size: 12px;
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(-50%);
+}
+
+.af:focus-within .af-cursor {
+  opacity: 1;
+  animation: af-blink 0.9s steps(1) infinite;
+}
+
+@keyframes af-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.af-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 2px solid #2b3070;
+  border-radius: 0;
+  background: #06071a;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.12s ease;
+}
+
+.af-input:hover {
+  border-color: #3d438f;
+}
+
+.af-input:focus {
+  border-color: var(--a-teal);
+}
+
+.af-input[aria-invalid='true'] {
+  border-color: #ff6961;
+}
+
+.af-input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  -webkit-box-shadow: 0 0 0 100px #06071a inset;
+  caret-color: #fff;
+}
+
+.af-error,
+.af-hint {
+  margin: 7px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.af-error {
+  color: #ff8a80;
+}
+
+.af-hint {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.auth-alert {
+  margin: 0;
+  padding: 11px 14px;
+  border-left: 4px solid #ff6961;
+  background: rgba(255, 69, 58, 0.1);
+  color: #ffb4ab;
+  font-size: 14px;
+}
+
+/* 주 버튼: 홈과 같은 픽셀 게임 버튼. 마우스를 올리면 눌려 내려간다 */
+.auth-primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 54px;
+  margin: 10px 0 10px;
+  border: 0;
+  background: var(--a-warm);
+  color: #1b0c03;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow:
+    0 -4px 0 #1b0c03,
+    0 4px 0 #1b0c03,
+    -4px 0 0 #1b0c03,
+    4px 0 0 #1b0c03,
+    inset -4px -5px 0 #d4561f,
+    inset 4px 4px 0 #ffab80,
+    0 10px 0 #1b0c03;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.auth-primary span {
+  font-size: 12px;
+}
+
+/* 눌려 내려가도 위쪽 가장자리에서 마우스가 빠지지 않게 */
+.auth-primary::after {
+  content: '';
+  position: absolute;
+  inset: -12px 0 0;
+}
+
+.auth-primary:hover:not(:disabled),
+.auth-primary:focus-visible {
+  transform: translateY(6px);
+  box-shadow:
+    0 -4px 0 #1b0c03,
+    0 4px 0 #1b0c03,
+    -4px 0 0 #1b0c03,
+    4px 0 0 #1b0c03,
+    inset 4px 5px 0 #d4561f,
+    inset -4px -3px 0 #ffab80,
+    0 4px 0 #1b0c03;
+}
+
+.auth-primary:active:not(:disabled) {
+  background: #f06a2c;
+  transform: translateY(10px);
+  box-shadow:
+    0 -4px 0 #1b0c03,
+    0 4px 0 #1b0c03,
+    -4px 0 0 #1b0c03,
+    4px 0 0 #1b0c03,
+    inset 4px 6px 0 #c24c18,
+    inset -4px -3px 0 #ff9a66,
+    0 0 0 #1b0c03;
+}
+
+/* 아직 누를 수 없을 때: 꺼진 회색 버튼 */
+.auth-primary:disabled {
+  background: #23264f;
+  color: rgba(255, 255, 255, 0.4);
+  cursor: not-allowed;
+  box-shadow:
+    0 -4px 0 var(--a-ink),
+    0 4px 0 var(--a-ink),
+    -4px 0 0 var(--a-ink),
+    4px 0 0 var(--a-ink),
+    inset -4px -5px 0 #1a1c40,
+    inset 4px 4px 0 #2e3263,
+    0 10px 0 var(--a-ink);
+}
+
+/* 데모 계정: 메뉴의 두 번째 항목처럼. 올리면 ▷ 가 ▶ 커서로 바뀐다 */
+.auth-guest {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 2px dashed #2b3070;
+}
+
+.auth-demo {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
-  margin: var(--sp-6) 0;
-  color: var(--c-text-3);
-  font-size: var(--fs-13);
+  gap: 10px;
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
 }
 
-.auth-divider::before,
-.auth-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--c-line);
+.auth-demo::before {
+  content: '▷';
+  width: 12px;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 12px;
+}
+
+.auth-demo:hover:not(:disabled) {
+  color: var(--a-teal);
+}
+
+.auth-demo:hover:not(:disabled)::before {
+  content: '▶';
+  color: var(--a-gold);
+}
+
+.auth-demo:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .auth-demo-hint {
-  margin-top: var(--sp-2);
-  text-align: center;
+  margin: 2px 0 0 22px;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 12.5px;
+  line-height: 1.55;
+  word-break: keep-all;
 }
 
 .auth-switch {
-  margin-top: var(--sp-8);
-  text-align: center;
-  font-size: var(--fs-14);
-  color: var(--c-text-2);
+  margin: 18px 0 0;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 14px;
 }
 
 .auth-switch a {
-  color: var(--c-blue);
-  font-weight: var(--fw-semibold);
+  margin-left: 6px;
+  color: var(--a-teal);
+  font-weight: 700;
+  text-decoration: none;
 }
 
-@media (max-width: 768px) {
+.auth-switch a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.auth-demo:focus-visible,
+.auth-page a:focus-visible {
+  outline: 2px solid var(--a-teal);
+  outline-offset: 3px;
+}
+
+.auth-primary:focus-visible {
+  outline: 2px solid var(--a-teal);
+  outline-offset: 8px;
+}
+
+/* 창 옆에 캐릭터 둘 자리가 없으면 아래 바닥 양끝으로 작게 */
+@media (max-width: 1180px) {
+  .as-floor {
+    height: 60px;
+  }
+  .as-skyline {
+    bottom: 60px;
+    height: 100px;
+    background-size: auto 72px, auto 100px;
+  }
+}
+
+@media (max-width: 480px) {
   .auth-page {
-    grid-template-columns: 1fr;
+    padding: 92px 16px 100px;
   }
-
-  .auth-aside {
-    display: none;
+  .auth-top {
+    height: 84px;
   }
+  .auth-logo img {
+    height: 30px;
+  }
+  .auth-window {
+    padding: 28px 22px 24px;
+  }
+  .auth-window h1 {
+    font-size: 24px;
+  }
+  /* 좁은 화면은 커서가 창 밖으로 나가지 않게 입력칸 안쪽 오른쪽에 */
+  .af-cursor {
+    left: auto;
+    right: 12px;
+  }
+}
 
-  .auth-mobile-logo {
-    display: inline-flex;
+@media (prefers-reduced-motion: reduce) {
+  .as-star,
+  .auth-window,
+  .af:focus-within .af-cursor {
+    animation: none;
   }
 }

@@ -1,7 +1,7 @@
 /*
  * HERO FACTORY design tokens — 모든 화면은 이 변수만 쓴다.
  * 브랜드: 상상력블랙 #000, 창의적화이트 #FFF, 포인트 일렉트릭 블루 #0066FF(원본 service.css의 강조색),
- * 구독/멤버십 보라 #7873F5(원본 그라데이션), 가이드 강조 분홍 #FF6EC4(원본 그라데이션).
+ * 보조 보라 #7873F5(원본 그라데이션), 가이드 강조 분홍 #FF6EC4(원본 그라데이션).
  */
 :root {
   /* brand */
@@ -30,7 +30,7 @@
   --c-text-dark-2: #b4b8c5;
   --c-text-dark-3: #6f7380;
 
-  /* light surfaces (상점) */
+  /* light surfaces (마이페이지·관리자) */
   --c-bg-light: #ffffff;
   --c-bg-soft: #f5f6f8;
   --c-line: #e4e6eb;

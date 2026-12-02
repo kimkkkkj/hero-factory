@@ -13,7 +13,7 @@ import './history.css'
 const FILTERS = [{ key: 'ALL', label: '전체' }, ...Object.entries(MODE_LABEL).map(([key, label]) => ({ key, label }))]
 const STATUS = { QUEUED: '대기', RUNNING: '생성 중', SUCCEEDED: '완료', FAILED: '실패' }
 
-/** 내 작업함: 모드 필터, 최신순, 다시 열기·삭제·상점에 등록. */
+/** 내 작업함: 모드 필터, 최신순, 다시 열기·삭제. */
 export default function HistoryPage() {
   const [mode, setMode] = useState('ALL')
   const [page, setPage] = useState(0)
@@ -114,11 +114,6 @@ export default function HistoryPage() {
                     <button type="button" className="btn btn-sm btn-ghost-dark" onClick={() => navigate(`/create?open=${g.id}`)}>
                       다시 열기
                     </button>
-                    {g.status === 'SUCCEEDED' && (
-                      <Link className="btn btn-sm btn-ghost-dark" to={`/store/sell?generationId=${g.id}`}>
-                        상점에 등록하기
-                      </Link>
-                    )}
                     <button type="button" className="icon-btn history-del" aria-label="삭제" onClick={() => setConfirm(g)}>
                       <Icon name="trash" size={16} />
                     </button>
@@ -145,7 +140,7 @@ export default function HistoryPage() {
           </>
         }
       >
-        <p style={{ color: 'var(--c-text-dark-2)' }}>삭제하면 이미지와 공유 링크가 함께 사라지고 되돌릴 수 없어요. 상점에 등록한 상품은 그대로 남아요.</p>
+        <p style={{ color: 'var(--c-text-dark-2)' }}>삭제하면 이미지와 공유 링크가 함께 사라지고 되돌릴 수 없어요.</p>
       </Modal>
     </div>
   )

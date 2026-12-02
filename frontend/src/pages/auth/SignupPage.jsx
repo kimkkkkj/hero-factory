@@ -3,8 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { authApi } from '../../api'
 import { useAuth } from '../../store/auth'
 import { toast } from '../../store/ui'
-import { AuthShell } from './LoginPage'
-import './auth.css'
+import { AuthField, AuthShell } from './AuthShell'
 
 function validate(f) {
   const e = {}
@@ -46,38 +45,38 @@ export default function SignupPage() {
     }
   }
 
-  const fieldError = (k) => touched[k] && errors[k] && <p className="field-error" id={`${k}-err`}>{errors[k]}</p>
+  // 한 번 건드린(포커스를 뗀) 칸만 오류를 보여 준다
+  const err = (k) => (touched[k] ? errors[k] : undefined)
 
   return (
-    <AuthShell title="회원가입" sub={`가입하면 하루 5회 무료로 리소스를 만들 수 있어요.`}>
+    <AuthShell title="새 플레이어 등록" sub="가입하면 하루 5회 무료로 리소스를 만들 수 있어요." press="NEW GAME">
       <form className="auth-form" onSubmit={submit} noValidate>
-        <div className="field">
-          <label htmlFor="su-email">이메일</label>
-          <input id="su-email" className="input" type="email" autoComplete="email" value={form.email} onChange={set('email')} onBlur={blur('email')} aria-invalid={!!(touched.email && errors.email)} aria-describedby="email-err" />
-          {fieldError('email')}
-        </div>
-        <div className="field">
-          <label htmlFor="su-nick">닉네임</label>
-          <input id="su-nick" className="input" autoComplete="nickname" value={form.nickname} onChange={set('nickname')} onBlur={blur('nickname')} maxLength={12} aria-invalid={!!(touched.nickname && errors.nickname)} aria-describedby="nickname-err" />
-          {fieldError('nickname')}
-        </div>
-        <div className="field">
-          <label htmlFor="su-pw">비밀번호</label>
-          <input id="su-pw" className="input" type="password" autoComplete="new-password" value={form.password} onChange={set('password')} onBlur={blur('password')} aria-invalid={!!(touched.password && errors.password)} aria-describedby="password-err" />
-          {fieldError('password') || <p className="field-hint">영문과 숫자를 섞어 8자 이상</p>}
-        </div>
-        <div className="field">
-          <label htmlFor="su-pw2">비밀번호 확인</label>
-          <input id="su-pw2" className="input" type="password" autoComplete="new-password" value={form.password2} onChange={set('password2')} onBlur={blur('password2')} aria-invalid={!!(touched.password2 && errors.password2)} aria-describedby="password2-err" />
-          {fieldError('password2')}
-        </div>
-        {error && <p className="field-error" role="alert">{error}</p>}
-        <button type="submit" className="btn btn-dark btn-lg btn-block" disabled={busy}>
-          가입하기
+        <AuthField id="su-email" label="이메일" type="email" autoComplete="email" value={form.email} onChange={set('email')} onBlur={blur('email')} error={err('email')} />
+        <AuthField id="su-nick" label="닉네임" autoComplete="nickname" maxLength={12} value={form.nickname} onChange={set('nickname')} onBlur={blur('nickname')} error={err('nickname')} />
+        <AuthField
+          id="su-pw"
+          label="비밀번호"
+          type="password"
+          autoComplete="new-password"
+          value={form.password}
+          onChange={set('password')}
+          onBlur={blur('password')}
+          error={err('password')}
+          hint="영문과 숫자를 섞어 8자 이상"
+        />
+        <AuthField id="su-pw2" label="비밀번호 확인" type="password" autoComplete="new-password" value={form.password2} onChange={set('password2')} onBlur={blur('password2')} error={err('password2')} />
+        {error && (
+          <p className="auth-alert" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="auth-primary" disabled={busy}>
+          <span aria-hidden>▶</span> 가입하기
         </button>
       </form>
       <p className="auth-switch">
-        이미 회원이신가요? <Link to="/login">로그인</Link>
+        이미 회원이신가요?
+        <Link to="/login">로그인</Link>
       </p>
     </AuthShell>
   )

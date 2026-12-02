@@ -1,0 +1,217 @@
+/* 원본 시안(demo/service.css)의 공용 버튼·테두리. 생성 페이지와 홈에서 함께 쓴다. */
+
+/* 원본 .button-38 (로그인·회원가입) */
+.button-38 {
+  display: inline-block;
+  background-color: #333333;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #dfdfdf;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-align: center;
+  text-decoration: none;
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.1),
+    0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  padding: 7px 32px;
+  margin: 3px;
+}
+
+.button-38:hover {
+  background-color: rgb(29, 29, 29);
+}
+
+/* 원본 button.learn-more (파란 원이 펼쳐지는 이동 버튼) */
+.learn-more {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+  vertical-align: middle;
+  text-decoration: none;
+  background: transparent;
+  margin-right: 10px;
+  width: 13.5rem;
+}
+
+.learn-more .circle {
+  transition: all 0.45s cubic-bezier(0.65, 0, 0.076, 1);
+  position: relative;
+  display: block;
+  margin: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: #0e0ed9;
+  border-radius: 1.625rem;
+}
+
+.learn-more .circle .icon {
+  transition: all 0.45s cubic-bezier(0.65, 0, 0.076, 1);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  margin: auto;
+  background: #fff;
+}
+
+.learn-more .circle .icon.arrow {
+  left: 8px;
+  width: 1.125rem;
+  height: 0.125rem;
+  background: none;
+}
+
+.learn-more .circle .icon.arrow::before {
+  position: absolute;
+  content: '';
+  top: -0.25rem;
+  right: 0.0625rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-top: 0.125rem solid #fff;
+  border-right: 0.125rem solid #fff;
+  transform: rotate(45deg);
+}
+
+.learn-more .button-text {
+  transition: all 0.45s cubic-bezier(0.65, 0, 0.076, 1);
+  position: absolute;
+  inset: 0 17px 0 0;
+  padding: 10px 0;
+  margin: 0 0 0 2.85rem;
+  color: #bcbcbc;
+  font-weight: 500;
+  line-height: 1.6;
+  text-align: center;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.learn-more:hover .circle {
+  width: 100%;
+}
+
+.learn-more:hover .circle .icon.arrow {
+  background: #fff;
+  transform: translate(1rem, 0);
+}
+
+.learn-more:hover .button-text {
+  color: #fff;
+}
+
+
+/* 원본 PNG 아이콘을 마스크로 써서 글자색을 따라가게 한다 */
+.legacy-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+
+/* 원본 .created_btn — 물결처럼 도는 테두리 + 반짝임 */
+.created_btn {
+  --button-bg: #0000d7;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  cursor: pointer;
+  padding: 14px 61px;
+  font-size: 16px;
+  line-height: 1;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: var(--button-bg);
+  color: #fff;
+}
+
+.created_btn:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @property --gradient-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  .created_btn {
+    --_percentage: calc(100% / var(--ripples, 1));
+    --ripple-speed: 2s;
+    background:
+      linear-gradient(var(--button-bg), var(--button-bg)) padding-box,
+      repeating-conic-gradient(
+          from var(--gradient-angle),
+          transparent,
+          var(--button-bg) calc(var(--_percentage) * 0.5),
+          transparent var(--_percentage)
+        )
+        border-box;
+    animation: var(--ripple-speed) ripple linear infinite;
+  }
+
+  .created_btn::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 50%;
+    translate: -50% -50%;
+    width: 150%;
+    aspect-ratio: 1;
+    background: linear-gradient(transparent, hsla(0 0% 100% / 0.1), transparent);
+    animation: calc((var(--ripple-speed) * 3) / var(--ripples)) shimmer linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes ripple {
+    to {
+      --gradient-angle: 360deg;
+    }
+  }
+
+  @keyframes shimmer {
+    to {
+      rotate: 360deg;
+    }
+  }
+}
+
+
+/* 원본 .twingklebox — 회전하는 빛 테두리 */
+.twingklebox {
+  border: 1px solid;
+  border-image: conic-gradient(
+      from var(--angle),
+      rgb(155 190 243 / 10%),
+      rgb(13 52 139) 0.1turn,
+      #073275 0.15turn,
+      rgb(146 227 245 / 10%) 0.25turn
+    )
+    30;
+  animation: borderRotate 2500ms linear infinite forwards;
+}
+
+@keyframes borderRotate {
+  100% {
+    --angle: 420deg;
+  }
+}
+
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 90deg;
+  inherits: true;
+}
+

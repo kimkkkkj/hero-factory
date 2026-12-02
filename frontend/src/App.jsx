@@ -12,17 +12,6 @@ const LoginPage = lazy(() => import('./pages/auth/LoginPage'))
 const SignupPage = lazy(() => import('./pages/auth/SignupPage'))
 const MyPage = lazy(() => import('./pages/mypage/MyPage'))
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'))
-const StoreLayout = lazy(() => import('./pages/store/StoreLayout'))
-const StoreHome = lazy(() => import('./pages/store/StoreHome'))
-const ProductList = lazy(() => import('./pages/store/ProductList'))
-const ProductDetail = lazy(() => import('./pages/store/ProductDetail'))
-const CartPage = lazy(() => import('./pages/store/CartPage'))
-const CheckoutPage = lazy(() => import('./pages/store/CheckoutPage'))
-const OrderCompletePage = lazy(() => import('./pages/store/OrderCompletePage'))
-const SubscribePage = lazy(() => import('./pages/store/SubscribePage'))
-const SellPage = lazy(() => import('./pages/store/SellPage'))
-const NoticePage = lazy(() => import('./pages/store/NoticePage'))
-const InquiryPage = lazy(() => import('./pages/store/InquiryPage'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 function ScrollToTop() {
@@ -60,19 +49,6 @@ export default function App() {
           <Route path="/create" element={<CreatePage />} />
           <Route path="/create/history" element={<RequireAuth><HistoryPage /></RequireAuth>} />
           <Route path="/share/:token" element={<SharePage />} />
-          <Route path="/store" element={<StoreLayout />}>
-            <Route index element={<StoreHome />} />
-            <Route path="products" element={<ProductList />} />
-            <Route path="products/:id" element={<ProductDetail />} />
-            <Route path="cart" element={<RequireAuth><CartPage /></RequireAuth>} />
-            <Route path="checkout/:orderId" element={<RequireAuth><CheckoutPage /></RequireAuth>} />
-            <Route path="order-complete/:orderId" element={<RequireAuth><OrderCompletePage /></RequireAuth>} />
-            <Route path="subscribe" element={<SubscribePage />} />
-            <Route path="sell" element={<RequireAuth><SellPage /></RequireAuth>} />
-            <Route path="notices" element={<NoticePage />} />
-            <Route path="notices/:id" element={<NoticePage />} />
-            <Route path="inquiries" element={<RequireAuth><InquiryPage /></RequireAuth>} />
-          </Route>
           <Route path="/mypage" element={<RequireAuth><MyPage /></RequireAuth>} />
           <Route path="/admin" element={<RequireAdmin><AdminPage /></RequireAdmin>} />
           <Route path="*" element={<NotFound />} />

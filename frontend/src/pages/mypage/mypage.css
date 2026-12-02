@@ -61,35 +61,10 @@
   font-size: var(--fs-14);
 }
 
-.my-tabs {
-  display: flex;
-  gap: var(--sp-1);
-  margin-bottom: var(--sp-5);
-  overflow-x: auto;
-}
-
-.my-tabs button {
-  height: 40px;
-  padding: 0 var(--sp-5);
-  border-radius: var(--r-pill);
-  font-weight: var(--fw-semibold);
-  color: var(--c-text-2);
-  white-space: nowrap;
-}
-
-.my-tabs button[aria-selected='true'] {
-  background: var(--c-black);
-  color: var(--c-white);
-}
-
 .my-cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--sp-4);
-}
-
-.my-cards.single {
-  grid-template-columns: 1fr;
 }
 
 .my-card {
@@ -111,11 +86,6 @@
   background: var(--c-bg-soft);
   font-size: var(--fs-13);
   font-weight: var(--fw-bold);
-}
-
-.tier-pill.sub {
-  background: var(--c-purple-100);
-  color: var(--c-purple-600);
 }
 
 .usage-big {
@@ -151,11 +121,6 @@
   margin-top: var(--sp-4);
 }
 
-.sub-state {
-  margin-bottom: var(--sp-4);
-  font-weight: var(--fw-semibold);
-}
-
 .my-card .kv {
   margin-bottom: var(--sp-4);
 }
@@ -180,49 +145,6 @@
   border-bottom: 1px solid var(--c-bg-soft);
 }
 
-.sale-title {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-weight: var(--fw-semibold);
-}
-
-.sale-title img {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--r-sm);
-  object-fit: cover;
-}
-
-.order-history {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-}
-
-.oh-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--sp-2);
-}
-
-.oh-head div {
-  display: flex;
-  flex-direction: column;
-}
-
-.oh-head span {
-  font-size: var(--fs-12);
-  color: var(--c-text-3);
-}
-
-.oh-total {
-  margin-top: var(--sp-3);
-  text-align: right;
-  color: var(--c-text-2);
-}
-
 @media (max-width: 768px) {
   .my-cards {
     grid-template-columns: 1fr;
@@ -237,8 +159,40 @@
     gap: var(--sp-3);
     font-size: var(--fs-13);
   }
+}
 
-  .order-lines li {
-    flex-wrap: wrap;
-  }
+/* ---------- 공용: 키-값 목록, 상태 배지 (관리자 페이지와 함께 씀) ---------- */
+.kv {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+}
+
+.kv > div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  font-size: var(--fs-14);
+}
+
+.kv dt {
+  color: var(--c-text-3);
+}
+
+.kv dd {
+  margin: 0;
+  word-break: break-all;
+}
+
+.status-pill {
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--c-bg-soft);
+  color: var(--c-text-3);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-bold);
+}
+
+.status-pill.ok {
+  background: var(--c-blue-100);
+  color: var(--c-blue);
 }

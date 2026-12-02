@@ -1,642 +1,2857 @@
-.home {
-  background: var(--c-white);
+/* 원본 시안 Downloads/main/index.css 를 그대로 옮긴 것.
+   - 모든 선택자 앞에 .legacy-home 을 붙여 다른 화면에 새지 않게 했다(html/body 규칙은 .legacy-home 자체로).
+   - 키프레임 이름에 lh- 접두사. 그 외 값은 원본과 같다.
+   - 앱 공통 리셋(global.css)을 지우고 브라우저 기본 스타일로 되돌려야 원본과 똑같이 보인다. */
+.legacy-home {
+  all: initial;
+  display: block;
+}
+
+/* 앱 CSS(global.css)가 이 파일보다 뒤에 로드되므로 선택자 우선순위를 한 단계 올려 둔다 */
+/* SVG 는 제외: all 이 d·fill·stroke 같은 그리기 속성까지 지워 버린다. :where 로 우선순위는 그대로 둔다 */
+html .legacy-home :where(*:not(svg, svg *)),
+html .legacy-home :where(*:not(svg, svg *))::before,
+html .legacy-home :where(*:not(svg, svg *))::after {
+  all: revert;
+}
+
+html.legacy-home-root,
+html.legacy-home-root body {
+  margin: 0;
+  background-color: #000;
   overflow-x: hidden;
 }
-
-/* ---------- nav ---------- */
-.home-nav {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: var(--z-header);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: var(--header-h);
-  padding: 0 var(--sp-8);
-  background: rgba(0, 0, 0, 0.82);
-  backdrop-filter: blur(10px);
-}
-
-.home-nav-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-}
-
-.home-link {
-  padding: 0 var(--sp-3);
-  color: var(--c-text-dark-2);
-  font-size: var(--fs-14);
-}
-
-.home-link:hover {
-  color: var(--c-white);
-}
-
-.home-btn-outline {
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  color: var(--c-white);
-  border-radius: var(--r-pill);
-}
-
-.home-btn-outline:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.home-btn-solid {
-  background: var(--c-white);
-  color: var(--c-black);
-  border-radius: var(--r-pill);
-  font-weight: var(--fw-bold);
-}
-
-.home-btn-solid:hover {
-  background: #e8eeff;
-}
-
-/* ---------- hero ---------- */
-.home-hero {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr;
-  justify-items: center;
-  min-height: 100vh;
-  padding: calc(var(--header-h) + var(--sp-8)) var(--sp-6) var(--sp-16);
-  background:
-    radial-gradient(1200px 600px at 50% 120%, rgba(0, 0, 0, 0.35), transparent 70%),
-    var(--c-blue);
-  color: var(--c-white);
-  overflow: hidden;
-}
-
-.hero-title {
-  position: relative;
-  z-index: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  font-family: var(--font-display);
-  font-size: var(--fs-display);
-  font-weight: var(--fw-black);
-  line-height: 0.88;
-  letter-spacing: -0.055em;
-  text-align: center;
-  color: var(--c-black);
-  user-select: none;
-}
-
-.hero-title span:last-child {
-  color: var(--c-white);
-}
-
-.hero-character {
-  position: relative;
-  z-index: 1;
-  width: min(420px, 78vw);
-  margin-top: clamp(-120px, -9vw, -40px);
-  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.35));
-  animation: hero-float 5s ease-in-out infinite;
-}
-
-@keyframes hero-float {
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-.hc-pupil {
-  transition: transform 0.12s ease-out;
-}
-
-.hc-lid {
-  transform-box: fill-box;
-  transform-origin: center top;
-  transform: scaleY(0);
-  animation: blink 5s infinite;
-}
-
-@keyframes blink {
-  0%,
-  92%,
-  100% {
-    transform: scaleY(0);
-  }
-  95% {
-    transform: scaleY(1);
-  }
-}
-
-.tilt-btn {
-  position: absolute;
-  left: 50%;
-  bottom: -8px;
-  transform: translateX(-50%);
-  padding: var(--sp-2) var(--sp-4);
-  border-radius: var(--r-pill);
-  background: var(--c-black);
-  color: var(--c-white);
-  font-size: var(--fs-13);
-}
-
-.hero-copy {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-4);
-  max-width: 640px;
-  margin-top: var(--sp-8);
-  text-align: center;
-}
-
-.hero-kicker {
-  font-size: var(--fs-24);
-  font-weight: var(--fw-black);
-}
-
-.hero-lead {
-  font-size: var(--fs-18);
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--sp-3);
-  margin-top: var(--sp-2);
-}
-
-.home-hero .home-btn-solid {
-  background: var(--c-black);
-  color: var(--c-white);
-}
-
-.home-hero .home-btn-solid:hover {
-  background: #1a1a1a;
-}
-
-/* ---------- sections ---------- */
-.home-section {
-  padding: var(--sp-24) 0;
-}
-
-.home-section.dark {
-  background: var(--c-black);
-  color: var(--c-white);
-}
-
-.home-section.blue {
-  background: var(--c-blue);
-  color: var(--c-white);
-}
-
-.home-section.soft {
-  background: var(--c-bg-soft);
-}
-
-.eyebrow {
-  margin-bottom: var(--sp-3);
-  font-size: var(--fs-13);
-  font-weight: var(--fw-bold);
-  letter-spacing: 0.2em;
-  color: var(--c-blue);
-}
-
-.dark .eyebrow {
-  color: #6aa5ff;
-}
-
-.blue .eyebrow {
-  color: rgba(255, 255, 255, 0.75);
-}
-
-.section-title {
-  margin-bottom: var(--sp-12);
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  font-weight: var(--fw-black);
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-}
-
-.service-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sp-4);
-}
-
-.service-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-  height: 100%;
-  padding: var(--sp-6);
-  border-radius: var(--r-xl);
-  border: 1px solid var(--c-line);
-  transition:
-    transform var(--t-base) var(--ease),
-    box-shadow var(--t-base),
-    border-color var(--t-base);
-}
-
-.service-card:hover {
-  transform: translateY(-6px);
-  border-color: var(--c-blue);
-  box-shadow: var(--sh-glow);
-}
-
-.service-num {
-  font-size: var(--fs-13);
-  font-weight: var(--fw-bold);
-  color: var(--c-text-3);
-}
-
-.service-card svg {
-  color: var(--c-blue);
-}
-
-.service-card h3 {
-  font-size: var(--fs-20);
-  font-weight: var(--fw-black);
-}
-
-.service-card h3 span {
-  display: block;
-  font-size: var(--fs-14);
-  font-weight: var(--fw-medium);
-  color: var(--c-text-3);
-}
-
-.service-card p {
-  color: var(--c-text-2);
-  font-size: var(--fs-14);
-}
-
-.service-go {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  margin-top: auto;
-  font-size: var(--fs-14);
-  font-weight: var(--fw-bold);
+.legacy-home{
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+}
+html .legacy-home *,
+html .legacy-home *::before,
+html .legacy-home *::after {
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box; }
+
+/* */
+/* 기본적인 body와 html의 여백 및 패딩 제거 */
+.legacy-home {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #000;
+}
+
+.legacy-home {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
 }
 
-.problem-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-4);
-}
-
-.problem-card {
-  padding: var(--sp-8) var(--sp-6);
-  border-radius: var(--r-xl);
-  background: #0e0f12;
-  border: 1px solid #24252b;
-}
-
-.problem-key {
-  display: block;
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  font-weight: var(--fw-black);
-  letter-spacing: -0.02em;
-  background: var(--g-blue);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.problem-card h3 {
-  margin: var(--sp-3) 0 var(--sp-2);
-  font-size: var(--fs-18);
-}
-
-.problem-card p {
-  color: var(--c-text-dark-2);
-  font-size: var(--fs-14);
-}
-
-.problem-answer {
-  margin-top: var(--sp-10);
-  font-size: var(--fs-18);
-  color: var(--c-text-dark-2);
-}
-
-.problem-answer strong {
-  color: var(--c-white);
-}
-
-.demo-wrap {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: var(--sp-12);
-  align-items: center;
-}
-
-.demo-wrap .section-title {
-  margin-bottom: var(--sp-8);
-}
-
-.demo-steps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-}
-
-.demo-steps li {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  font-size: var(--fs-16);
-}
-
-.demo-steps b {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--c-white);
-  color: var(--c-blue);
-  font-size: var(--fs-14);
-}
-
-.demo-loop {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: var(--sp-3);
-}
-
-.demo-pane {
-  position: relative;
-  aspect-ratio: 1;
-  padding: var(--sp-6);
-  border-radius: var(--r-xl);
-  background: var(--c-white);
-  background-image:
-    linear-gradient(#eef1f7 1px, transparent 1px),
-    linear-gradient(90deg, #eef1f7 1px, transparent 1px);
-  background-size: 16px 16px;
-  box-shadow: var(--sh-lg);
-}
-
-.demo-pane.result {
-  background: #0b0d1a;
-}
-
-.demo-tag {
-  position: absolute;
-  top: var(--sp-3);
-  left: var(--sp-3);
-  padding: 2px var(--sp-2);
-  border-radius: var(--r-pill);
-  background: var(--c-black);
-  color: var(--c-white);
-  font-size: var(--fs-12);
-  font-weight: var(--fw-bold);
-}
-
-.demo-tag.blue {
-  background: var(--c-blue);
-}
-
-.demo-sketch {
-  fill: none;
-  stroke: #222;
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-dasharray: 420;
-  stroke-dashoffset: 420;
-  animation: sketch-draw 4s ease-in-out infinite;
-}
-
-@keyframes sketch-draw {
-  0% {
-    stroke-dashoffset: 420;
-  }
-  45%,
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
-.demo-result {
-  opacity: 0;
-  transform: scale(0.92);
-  animation: result-pop 4s ease-in-out infinite;
-}
+/* 원본의 cursor: none(커스텀 커서용)은 기본 마우스를 쓰기로 해서 뺐다 */
+
+/* 공용 시작 */
 
-@keyframes result-pop {
-  0%,
-  50% {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-  62%,
-  92% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-.demo-arrow {
-  color: var(--c-white);
-}
-
-.showcase-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sp-4);
-}
-
-.showcase-item {
-  position: relative;
-  display: block;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: var(--r-xl);
-}
-
-.showcase-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform var(--t-base) var(--ease);
-}
-
-.showcase-item:hover img {
-  transform: scale(1.05);
-}
-
-.showcase-item span {
-  position: absolute;
-  left: var(--sp-3);
-  right: var(--sp-3);
-  bottom: var(--sp-3);
-  padding: var(--sp-1) var(--sp-3);
-  border-radius: var(--r-pill);
-  background: rgba(0, 0, 0, 0.7);
-  color: var(--c-white);
-  font-size: var(--fs-13);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.showcase-empty {
-  color: var(--c-text-3);
-}
-
-.store-intro {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-4);
-}
-
-.intro-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-  padding: var(--sp-8);
-  border-radius: var(--r-xl);
-  background: var(--c-white);
-  border: 1px solid var(--c-line);
-  transition: transform var(--t-base) var(--ease);
-}
-
-.intro-card:hover {
-  transform: translateY(-4px);
-}
-
-.intro-card h3 {
-  font-size: var(--fs-24);
-  font-weight: var(--fw-black);
-}
-
-.intro-card p {
-  color: var(--c-text-2);
-}
-
-.intro-card.purple {
-  background: var(--g-purple);
-  color: var(--c-white);
-  border: 0;
-}
-
-.intro-card.purple p {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.home-cta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-8);
-  padding: var(--sp-24) var(--sp-6);
-  background: var(--c-black);
-  color: var(--c-white);
-  text-align: center;
-}
-
-.home-cta h2 {
-  font-size: clamp(2.5rem, 7vw, 5.5rem);
-  font-weight: var(--fw-black);
-  line-height: 1.1;
-  letter-spacing: -0.04em;
-}
-
-.home-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-6);
-  padding: var(--sp-10) var(--sp-8);
-  background: var(--c-black);
-  border-top: 1px solid #1c1d22;
-  color: var(--c-text-dark-3);
-  font-size: var(--fs-13);
-}
+.legacy-home #bg-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover; 
+    z-index: 1; 
+}
+
+.legacy-home .logo {
+    width: 100px;
+    margin-left: 66px;
+}
+
+/* 공용 끝 */
+
+    /* 스크롤 바 */
+    /* 스크롤바: 원본의 형광 그라데이션 대신 검은 트랙 위 얇은 회색 막대. 잡거나 올리면 브랜드 파랑 */
+    /* Firefox 전용. 크롬은 scrollbar-color 가 있으면 아래 ::-webkit-scrollbar 를 무시하므로 Firefox 에만 준다 */
+    @supports (-moz-appearance: none) {
+    html.legacy-home-root {
+    scrollbar-width: thin;
+    scrollbar-color: #3a3a3a #000;
+    }
+    }
+
+    html.legacy-home-root::-webkit-scrollbar {
+    width: 10px;
+    }
+
+    html.legacy-home-root::-webkit-scrollbar-track {
+    background: #000;
+    }
+
+    html.legacy-home-root::-webkit-scrollbar-thumb {
+    background-color: #3a3a3a;
+    border: 3px solid #000; /* 트랙과 같은 색 테두리로 막대를 4px 로 가늘게 보이게 */
+    border-radius: 10px;
+    }
+
+    html.legacy-home-root::-webkit-scrollbar-thumb:hover,
+    html.legacy-home-root::-webkit-scrollbar-thumb:active {
+    background-color: #006eff;
+    border-width: 2px;
+    }
 
-.home-footer nav {
-  display: flex;
-  gap: var(--sp-4);
-  margin-left: auto;
-}
-
-.home-footer a:hover {
-  color: var(--c-white);
-}
-
-/* ---------- responsive ---------- */
-@media (max-width: 1024px) {
-  .service-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .showcase-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .demo-wrap {
-    grid-template-columns: 1fr;
-  }
-}
+    /* glow 효과 애니메이션 */
+/* 스크롤 바 끝 */
 
-@media (max-width: 768px) {
-  .home-nav {
-    padding: 0 var(--sp-4);
-  }
+/**************************헤더 시작**************************/
 
-  .home-link {
+.legacy-home .logo {
+    display: block;
+    width: 150px; 
+    margin: 0 auto;
+}
+
+@media (max-width: 1000px) {
+
+    .legacy-home .logo {
+        display: block;
+        width: 150px;
+        text-align: left;
+        margin-left: 55px;
+        width: 350px;
+    }
+}
+@media (max-width: 600px) {
+    .legacy-home .logo {
+        width: 330px;
+    }
+}
+
+/**************** 기존에 있던 요소들 숨기기 */
+@media (max-width: 1000px) {
+    .legacy-home .site-nav {
+        display: none; 
+    }
+
+    .legacy-home .site-button {
+        display: none; 
+    }
+}
+
+/* nav */
+.legacy-home .site-nav .container {
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+}
+
+.legacy-home .site-button {
+    display: flex; 
+    align-items: center;
+     gap: 15px;
+     margin-right: 32px;
+
+}
+.legacy-home .site-button span {
+    /* font-size: 17px; */
+    /* color: #fbfbfb; */
+    /* padding: 0 20px; */
+    /* cursor: pointer; */
+    /* background: #ddd; */
+    background-color: #ffffff;
+    color: white;
+    padding: 8px 46px;
+    border-radius: 25px;
+    border: none;
+    font-size: 15px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-left: 2px;
+}
+
+.legacy-home .site-button .consult-btn {
+    background-color: #006eff;
+    color: white;
+    padding: 8px 46px;
+    border-radius: 25px;
+    border: none;
+    font-size: 15px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-left: 2px;
+}
+
+.legacy-home .site-button .consult-btn:hover {
+  background-color: #135ba1;
+}
+
+.legacy-home .site-button a {
+  font-size: 17px;
+  color: #1a73e8;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.legacy-home .site-button a:hover {
+  text-decoration: underline;
+}
+
+/**************************헤더 끝**************************/
+
+/**************************네비게이션 모달 (모바일전용)**************/
+
+/* 네비게이션 바 고정 */
+.legacy-home nav.site-nav {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 10;
+    background-color: #00000000; /* 배경을 반투명하게 */
+    padding:20px 0;
+    border-bottom: 1px solid #4d4d4d00;
+}
+/* 기본 nav 스타일 (대형 화면) */
+.legacy-home nav .logo {
+    width: 100px; /* 기본 로고 크기 */
+    margin-left:62px;
+}
+
+/* 1200px 이하 */
+@media (max-width: 1200px) {
+    .legacy-home nav .logo {
+        width: 320px; /* 로고 크기 줄임 */
+    }
+
+    .legacy-home .site-button span {
+    font-size: 15px;
+    color: #fbfbfb;
+    padding: 0 14px;
+    }
+    .legacy-home .site-button .consult-btn {
+        background-color: #006eff;
+        color: white;
+        padding: 6px 35px;
+        border-radius: 25px;
+        border: none;
+        font-size: 14px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-left: 2px;
+        
+    }
+}
+
+/* 992px 이하 */
+@media (max-width: 992px) {
+    .legacy-home nav .logo {
+        width: 400px; 
+        margin-left:62px;
+    }
+}
+
+/* 모바일에서 숨겨지는 네비게이션 바 */
+@media (max-width: 1000px) {
+    .legacy-home .site-nav .site-button {
+        display: none;
+    }
+    
+}
+
+/* 네비게이션 모바일용 모달 스타일 */
+
+/* 모달을 열 때 스타일 추가 */
+
+/***************************네비게이션 모달 (모바일전용 끝 ************/
+
+/****************************메인 캐릭터 시작 ********************/
+
+/* 부모 요소를 기준으로 자식 요소를 배치 */
+.legacy-home .character {
+    position: absolute;
+    bottom: 0; 
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    height: auto;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end; 
+}
+
+/* 기본 캐릭터 이미지 */
+.legacy-home .default-img {
+    position: relative;
+    width: 40%; /* 캐릭터 이미지의 크기 */
+    height: auto;
+}
+/* 앞머리 이미지를 캐릭터 이미지 위에 정확히 겹치도록 설정 */
+.legacy-home .fringe {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%); /* 기존 위치 */
+    z-index: 6;
+    animation: lh-subtleShake 5s infinite ease-in-out; /* 3초에 한 번 움직임 */
+}
+
+@keyframes lh-subtleShake {
+    0% {
+        transform: translateX(-50%) translateY(0) rotate(0deg); /* 초기 위치 */
+    }
+    20% {
+        transform: translateX(-50%) translateY(-2px) rotate(1deg); /* 위로 살짝 */
+    }
+    40% {
+        transform: translateX(-50%) translateY(2px) rotate(-1deg); /* 아래로 살짝 */
+    }
+    60% {
+        transform: translateX(-50%) translateY(-1px) rotate(0.5deg); /* 위로 미세하게 */
+    }
+    80% {
+        transform: translateX(-50%) translateY(1px) rotate(-0.5deg); /* 아래로 미세하게 */
+    }
+    100% {
+        transform: translateX(-50%) translateY(0) rotate(0deg); /* 원래 위치 */
+    }
+}
+
+/* 눈썹, 눈동자, 입 이미지를 캐릭터 이미지 위에 정확히 겹치도록 설정 */
+.legacy-home .eyebrows, .legacy-home .eyes, .legacy-home .mouth {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* 기본적으로 기존 이미지를 보여줌 */
+.legacy-home .default-img {
+    display: block;
+}
+
+.legacy-home .alternate-img {
     display: none;
-  }
-
-  .home-section {
-    padding: var(--sp-16) 0;
-  }
-
-  .problem-grid,
-  .store-intro {
-    grid-template-columns: 1fr;
-  }
-
-  .showcase-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .home-footer {
-    padding: var(--sp-8) var(--sp-4);
-  }
-
-  .home-footer nav {
-    margin-left: 0;
-  }
 }
 
-@media (max-width: 480px) {
-  .home-nav-actions .home-btn-outline {
-    padding: 0 var(--sp-2);
-    font-size: var(--fs-12);
-  }
+.legacy-home .character {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center; 
+    align-items: flex-end; 
+    z-index: 5;
+}
 
-  .home-nav-actions .btn-sm {
-    height: 32px;
-  }
+.legacy-home .character img {
+    width: 1200px; 
+    height: auto;
+}
 
-  .service-grid {
-    grid-template-columns: 1fr;
-  }
+/* 미디어 쿼리 적용 - 작은 화면에서도 캐릭터 중앙에 위치 */
+@media (max-width: 1800px) {
+    .legacy-home .character img {
+        width: 1000px;
+    }
+    .legacy-home .character {
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+}
 
-  .hero-kicker {
-    font-size: var(--fs-20);
-  }
+/* 미디어 쿼리 적용 - 작은 화면에서도 캐릭터 중앙에 위치 */
+@media (max-width: 1600px) {
+    .legacy-home .character img {
+        width: 950px;
+    }
+    .legacy-home .character {
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+}
 
-  .hero-lead {
-    font-size: var(--fs-16);
-  }
+/* 미디어 쿼리 적용 - 작은 화면에서도 캐릭터 중앙에 위치 */
+@media (max-width: 1200px) {
+    .legacy-home .character img {
+        width: 900px;
+    }
+    .legacy-home .character {
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+}
+
+@media (max-width: 992px) {
+    .legacy-home .default-img {
+        display: none; /* 기존 이미지는 완전히 숨김 */
+    }
+
+    .legacy-home .alternate-img {
+        display: block; 
+        width: 800px; 
+        /* width: 800px !important;  */
+        height: auto;
+        position: absolute;
+        bottom: 0; 
+        left: 50%;
+        transform: translateX(-50%); 
+        z-index: 5; 
+    }
+
+    /* 앞머리, 눈썹, 눈동자, 입 숨김 */
+    .legacy-home .fringe, .legacy-home .eyebrows, .legacy-home .eyes, .legacy-home .mouth{
+        display: none;
+    }
+  
+}
+
+@media (max-width: 750px) {
+    .legacy-home .default-img {
+        display: none; /* 기존 이미지는 완전히 숨김 */
+    }
+
+    .legacy-home .alternate-img {
+        display: block; 
+        width: 800px !important; 
+        height: auto;
+        position: absolute;
+        bottom: 0; 
+        left: 50%;
+        transform: translateX(-50%); 
+        z-index: 5; 
+    }
+
+    /* 앞머리, 눈썹, 눈동자, 입 숨김 */
+    .legacy-home .fringe, .legacy-home .eyebrows, .legacy-home .eyes, .legacy-home .mouth{
+        display: none;
+    }
+        .legacy-home .character img {
+        width: 900px;
+        left: 67%;
+    }
+}
+
+/* hero-3 섹션을 화면에 꽉 차게 설정 */
+.legacy-home .hero-3{
+    position: relative;
+    width: 100%;
+    height: 100vh; 
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+/* 컨텐츠를 화면 중앙에 배치 */
+.legacy-home .hero-3 .container {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    height: 100%;
+    z-index: 6;
+    text-align: left;
+}
+
+/* 기본 화면에서는 큰 폰트 */
+.legacy-home .hero-3 h1 {
+    position: relative;
+    font-size: 170px;
+    line-height: 140px;
+    letter-spacing: -9px;
+    font-weight: bold;
+    color: #fff;
+    top: -20%;
+    margin: 0 0 20px 55px;
+    z-index: 99;
+}
+
+.legacy-home .hero-3 p {
+    position: relative;
+    font-size: 17px;
+    line-height: 1.6;
+    color: #fff;
+    z-index: 99;
+    bottom: -45%;
+}
+
+/* 미디어 쿼리: 1800px 이하 */
+@media (max-width: 1800px) {
+    .legacy-home .hero-3 h1 {
+        font-size: 140px; 
+        line-height: 120px;
+    }
+    .legacy-home .hero-3 p {
+        font-size: 18px;
+        bottom: -41%;
+    }
+}
+
+/* 미디어 쿼리: 1600px 이하 */
+@media (max-width: 1600px) {
+    .legacy-home .hero-3 h1 {
+        font-size: 140px; 
+        line-height: 120px;
+        top: -120px;
+    }
+    .legacy-home .hero-3 p {
+        font-size: 18px;
+        bottom: -40%;
+    }
+}
+
+/* 미디어 쿼리: 1400px 이하 */
+@media (max-width: 1400px) {
+    .legacy-home .hero-3 h1 {
+        font-size: 140px;
+        line-height: 120px;
+        top: -88px;
+    }
+    .legacy-home .hero-3 p {
+        font-size: 18px;
+        bottom: -40%;
+    }
+}
+
+/* 미디어 쿼리: 1200px 이하 */
+@media (max-width: 1200px) {
+    .legacy-home .hero-3 h1 {
+        font-size: 140px; 
+        line-height: 120px;
+        top: -12%;
+    }
+    .legacy-home .hero-3 p {
+        font-size: 15px;
+        bottom: -38%;
+    }
+}
+
+/* 미디어 쿼리: 998px 이하 */
+@media (max-width: 998px) {
+    .legacy-home .hero-3 h1 {
+        font-size: 118px;
+        line-height: 102px;
+        letter-spacing: -2.5px;
+        top: -26%;
+        left: 9%;
+
+    }
+    .legacy-home .hero-3 p{
+        font-size: 14px;
+        bottom: -20%;
+    }
+}
+
+/* 미디어 쿼리: 576px 이하 */
+@media (max-width: 576px) {
+    .legacy-home .hero-3 h1 {
+        font-size: 90px;
+        line-height: 89px;
+        text-align: center;
+        letter-spacing: -3px;
+    }
+    .legacy-home .hero-3 p {
+        /* font-size: 12px;
+        bottom: -23%; */
+        display: none;
+    }
+}
+
+/***************************메인 캐릭터 끝 ************************/
+
+/**************************6개 박스 시작**************************/
+/**************************6개 박스 끝**************************/
+
+/**************************동영상소개 시작**************************/
+
+/* 1200px 이하 */
+
+/* 992px 이하 */
+
+/* 768px 이하 */
+
+/* 576px 이하 */
+
+/**************************동영상소개 끝**************************/
+
+/**************************스프라이트 시트 시작**************************/
+
+/* 미디어 쿼리 추가 */
+/* 1200px 이하 */
+
+/* 992px 이하 */
+
+/* 768px 이하 */
+
+/* 576px 이하 */
+
+/* 모달 스타일 */
+.legacy-home .modal {
+  display: none; /* 기본적으로 숨김 */
+  position: fixed;
+  z-index: 1000; /* 모달이 상단에 표시되도록 */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0); 
+  display: flex; 
+  justify-content: center; 
+  align-items: center; 
+  opacity: 0; 
+  transition: background-color 0.5s ease, opacity 0.5s ease; 
+}
+
+.legacy-home .modal.show {
+  display: flex;
+  background-color: rgba(0, 0, 0, 0.8); 
+  opacity: 1; 
+}
+
+.legacy-home .modal-content {
+  margin: auto;
+  max-width: 80%;
+  height: auto;
+  display: block;
+
+}
+
+.legacy-home .close {
+  position: absolute;
+  top: 15px;
+  right: 35px;
+  color: #fff;
+  font-size: 40px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.legacy-home .close {
+  position: absolute;
+  top: 15px;
+  right: 35px;
+  color: #fff;
+  font-size: 40px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* process2 컨테이너와 박스 스타일 */
+
+/* 미디어 쿼리로 반응형 조정 */
+/* 화면 너비가 1200px 이하일 때 */
+
+/* 화면 너비가 768px 이하일 때 */
+
+/**************************스프라이트 시트 끝**************************/
+
+/**************************상점소개1 시작**************************/
+
+/* 1000px 이하에서 item-box가 한 줄에 하나씩 보이도록 설정 */
+/* 
+
+.paint-section {
+    text-align: center;
+    background-color: #4e4e4e;
+    width: 100%;
+    margin: 0 auto;
+    padding:100px 0;
+} */
+/* .paint-section .process-container img {
+    width: 100%;
+    height: auto;
+}
+
+.paint-section p {
+    font-size: 22px;
+    color: #000000;
+    text-align: left;
+} */
+
+/* 1200px 이하 */
+
+/* 992px 이하 */
+
+/* 768px 이하 */
+
+/* 576px 이하 */
+
+/**************************상점소개1 끝**************************/
+
+/**************************상점소개2 시작**************************/
+
+ /* 기본 상태에서 5개의 item-box를 보여줌 */
+/* 화면이 1200px 이하일 때, 4개의 item-box를 보여줌 */
+
+/* 화면이 992px 이하일 때, 3개의 item-box를 보여줌 */
+
+/* 화면이 768px 이하일 때, 2개의 item-box를 보여줌 */
+
+/* 화면이 576px 이하일 때, 1개의 item-box를 보여줌 */
+
+/**************************상점소개2 끝**************************/
+
+/**************************라스트섹션 시작**************************/
+  
+  /* 1000px 이하 화면일 때 적용 */
+
+ /* 800px 이하 화면일 때 적용 */
+
+/* 600px 이하 화면일 때 적용 */
+
+/* 480px 이하 화면일 때 적용 (모바일) */
+@media screen and (max-width: 480px) {
+
+    .legacy-home #bg-video {
+        width: 100%;
+        height: auto;
+    }
+}
+
+/**************************라스트섹션 끝**************************/
+
+/**************************푸터 시작**************************/
+.legacy-home .footer {
+    padding: 82px 0 45px;
+    font-size: 14px;
+    background: #141414;
+    color: #525252;
+    font-weight: 400;
+    /* border-radius: 37px 37px 0 0; */
+}
+
+/* ==========================================================================
+   버튼 개선 (원본 위에 덧씌움) — 원본의 둥근 알약 모양 · #006eff 를 유지한다
+   ========================================================================== */
+.legacy-home .hb-ico {
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+
+/* 헤더 버튼: 메뉴와 같은 결의 미니멀 스타일
+   로그인(내 작업함) = 글자만, 올리면 옅은 알약 / 생성하기 = 흰 바탕 검은 글자 + 화살표 */
+.legacy-home .site-button {
+    gap: 6px;
+}
+
+.legacy-home .site-button .hb-ghost {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.2px;
+    text-decoration: none;
+    transition: color 0.25s ease, background-color 0.25s ease;
+}
+
+.legacy-home .site-button .hb-ghost:hover {
+    color: #fff;
+    text-decoration: none;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.legacy-home .site-button .consult-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    margin-left: 0;
+    padding: 0 18px 0 22px;
+    border-radius: 999px;
+    background-color: #fff;
+    color: #111;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.legacy-home .site-button .consult-btn:hover {
+    background-color: #e9ebef;
+}
+
+.legacy-home .site-button .consult-btn:active {
+    transform: scale(0.97);
+}
+
+.legacy-home .site-button .consult-btn .hb-ico {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.25s ease;
+}
+
+.legacy-home .site-button .consult-btn:hover .hb-arrow {
+    transform: translateX(3px);
+}
+
+/* shop now: 검은 칩에 ↗ 화살표, 호버 시 파란색 */
+
+/* 키보드 포커스 표시 */
+.legacy-home a:focus-visible,
+.legacy-home button:focus-visible {
+    outline: 2px solid #6eb1ff;
+    outline-offset: 3px;
+}
+
+@media (max-width: 1200px) {
+    .legacy-home .site-button .consult-btn {
+        height: 36px;
+        padding: 0 16px 0 20px;
+        font-size: 14px;
+    }
+    .legacy-home .site-button .hb-ghost {
+        height: 36px;
+        padding: 0 14px;
+        font-size: 14px;
+    }
+}
+
+/* ---------- 헤더: 메뉴 + 스크롤 시 고정 유리 배경 ---------- */
+.legacy-home nav.site-nav {
+    position: fixed;
+    z-index: 100;
+    padding: 20px 0;
+    border-bottom: 1px solid transparent;
+    transition: padding 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.legacy-home nav.site-nav.is-scrolled {
+    padding: 12px 0;
+    /* 흰 섹션 위에서도 회색으로 뜨지 않게 충분히 어둡게 */
+    background-color: rgba(8, 9, 14, 0.82);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.legacy-home .site-nmp4gation {
+    display: flex;
+    align-items: center;
+    gap: 38px;
+}
+
+.legacy-home .hn-menu {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* 메뉴: 밑줄 없이 글자만. 대상이 되면 굵고 하얗게 */
+.legacy-home .hn-menu a {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    padding: 9px 18px;
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.2px;
+    text-decoration: none;
+    transition: color 0.25s ease, font-weight 0.25s ease;
+}
+
+.legacy-home .hn-menu a:hover,
+.legacy-home .hn-menu a.is-target {
+    color: #fff;
+}
+
+.legacy-home .hn-menu a.is-active {
+    font-weight: 700;
+}
+
+/* 미끄러지는 알약 */
+.legacy-home .hn-menu .hn-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.25s ease,
+        background-color 0.25s ease;
+}
+
+.legacy-home .hn-menu .hn-pill.is-on {
+    opacity: 1;
+}
+
+/* 지금 섹션이 아닌 메뉴 위에 올렸을 때는 조금 더 옅게 */
+.legacy-home .hn-menu .hn-pill.is-hover {
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.legacy-home .hn-menu a:focus-visible {
+    outline-offset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .legacy-home .hn-menu .hn-pill {
+        transition: opacity 0.2s ease;
+    }
+}
+
+/* 메뉴로 이동했을 때 고정 헤더에 제목이 가리지 않게 */
+.legacy-home #section2,
+.legacy-home #demo,
+.legacy-home #section3 {
+    scroll-margin-top: 90px;
+}
+
+@media (max-width: 1200px) {
+    /* 원본은 이 폭에서 헤더 로고를 320px 로 키우는데, 메뉴와 부딪치므로 100px 로 둔다 */
+    .legacy-home nav .logo {
+        width: 100px;
+    }
+    .legacy-home .site-nmp4gation {
+        gap: 24px;
+    }
+    .legacy-home .hn-menu a {
+        padding: 8px 14px;
+        font-size: 14px;
+    }
+}
+
+/* ---------- 히어로 소개 카드 ---------- */
+/* 원본은 긴 소개 문단이 이 상자를 화면 너비만큼 넓혀 캐릭터가 가운데 왔다. 문단을 카드로 빼면서 너비를 직접 준다 */
+.legacy-home .hero-3 .container {
+    width: 100%;
+}
+
+/* 오른쪽 아래: 왼쪽 위 제목과 대각선을 이루고, 오른쪽 끝을 헤더 생성하기 버튼과 맞춘다 */
+.legacy-home .hero-3 .hero-card {
+    position: absolute;
+    right: 32px;
+    bottom: 56px;
+    z-index: 99;
+    width: min(420px, calc(100% - 40px)); /* 캐릭터 얼굴(오른쪽 볼)을 가리지 않는 폭 */
+    padding: 26px 28px 24px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 22px;
+    background: rgba(6, 8, 28, 0.45);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    text-align: left;
+    animation: lh-rise 0.9s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 원본 .hero-3 p 의 위치 지정(bottom:-45% 등)을 카드 안에서는 끈다 */
+.legacy-home .hero-3 .hero-card p {
+    position: static;
+    bottom: auto;
+    margin: 0;
+}
+
+.legacy-home .hero-3 .hero-card .hc-lead {
+    margin-bottom: 10px;
+    color: #fff;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    line-height: 1.4;
+}
+
+.legacy-home .hero-3 .hero-card .hc-body {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 15px;
+    line-height: 1.7;
+    word-break: keep-all;
+}
+
+.legacy-home .hc-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 22px;
+}
+
+.legacy-home .hc-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 20px 0 24px;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    color: #111;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.legacy-home .hc-primary:hover {
+    background: #e9ebef;
+}
+
+.legacy-home .hc-primary:active {
+    transform: scale(0.97);
+}
+
+.legacy-home .hc-primary .hb-ico {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.25s ease;
+}
+
+.legacy-home .hc-primary:hover .hb-arrow {
+    transform: translateX(3px);
+}
+
+.legacy-home .hc-ghost {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.25s ease, background-color 0.25s ease;
+}
+
+.legacy-home .hc-ghost:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+@keyframes lh-rise {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 992px) {
+    .legacy-home .hero-3 .hero-card {
+        left: 20px;
+        right: 20px;
+        bottom: 20px;
+        width: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .legacy-home .hero-3 .hero-card {
+        animation: none;
+    }
+}
+
+/* =====================================================================
+ * 리뉴얼 (2026): 히어로 제목 · 중간 섹션 · FAQ · 푸터
+ * 어두운 톤 하나로 잇고, 모든 섹션이 같은 여백·글자 체계를 쓴다.
+ * ===================================================================== */
+.legacy-home {
+    --hf-bg: #090a1d;
+    --hf-bg-alt: #0d0f27;
+    --hf-line: rgba(255, 255, 255, 0.08);
+    --hf-text: #fff;
+    --hf-muted: rgba(255, 255, 255, 0.64);
+    --hf-accent: #4fe3d4; /* 청록 책상 */
+    --hf-warm: #ff7a3d; /* 주황 목도리 */
+    --hf-lamp: #8af5a6; /* 초록 램프 */
+    --hf-gold: #ffd36b; /* 모자 띠 */
+    --hf-pixel: 'Galmuri11', ui-monospace, monospace;
+    --hf-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    /* 공통 폭: 헤더 · 히어로 카드 · 섹션 · 푸터가 같은 좌우 선을 쓴다 */
+    --hf-max: 1440px;
+    --hf-pad: clamp(20px, 4vw, 64px);
+}
+
+/* 헤더 안쪽도 같은 폭 · 같은 여백 (원본의 로고 margin-left 62px, 버튼 margin-right 32px 대신) */
+.legacy-home nav.site-nav .container {
+    width: 100%;
+    max-width: calc(var(--hf-max) + var(--hf-pad) * 2);
+    margin: 0 auto;
+    padding: 0 var(--hf-pad);
+}
+
+.legacy-home nav.site-nav .logo {
+    margin-left: 0;
+}
+
+.legacy-home nav.site-nav .site-button {
+    margin-right: 0;
+}
+
+/* 히어로 카드의 오른쪽 끝 = 헤더 '생성하기' 버튼의 오른쪽 끝 */
+.legacy-home .hero-3 .hero-card {
+    right: max(var(--hf-pad), calc((100% - var(--hf-max)) / 2));
+}
+
+/* ---------- 히어로 제목: 영상과 캐릭터 사이에 깔린 큰 글자 ---------- */
+.legacy-home .hero-3 h1.hero-title {
+    position: absolute;
+    top: 21vh; /* 모자 끝이 글자 아랫부분을 살짝 가리도록 */
+    left: 0;
+    right: 0;
+    margin: 0;
+    z-index: 4; /* 캐릭터(.character z-index 5) 뒤 */
+    font-size: 12.4vw;
+    line-height: 0.9;
+    letter-spacing: -0.055em;
+    font-weight: 800;
+    text-align: center;
+    white-space: nowrap;
+    /* 위는 또렷하고 아래로 갈수록 영상에 스며든다 */
+    background: linear-gradient(180deg, #fff 30%, rgba(255, 255, 255, 0.35) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: lh-rise 1s var(--hf-ease) both;
+}
+
+/* ---------- 공통 섹션 ---------- */
+.legacy-home .hf-section {
+    position: relative;
+    padding: 140px 0;
+    background: var(--hf-bg);
+    color: var(--hf-text);
+    scroll-margin-top: 0;
+}
+
+.legacy-home .hf-section.alt {
+    background: var(--hf-bg-alt);
+    border-top: 1px solid var(--hf-line);
+    border-bottom: 1px solid var(--hf-line);
+}
+
+.legacy-home .hf-inner {
+    max-width: calc(var(--hf-max) + var(--hf-pad) * 2);
+    margin: 0 auto;
+    padding: 0 var(--hf-pad);
+}
+
+.legacy-home .hf-section ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* 화면에 들어오면 아래에서 올라오며 나타난다 */
+.legacy-home [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.8s var(--hf-ease), transform 0.8s var(--hf-ease);
+    transition-delay: var(--d, 0ms);
+}
+
+.legacy-home [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+}
+
+/* ---------- 서비스 카드 ---------- */
+
+/* ---------- 시연 영상 ---------- */
+
+/* ---------- 스프라이트 시트 · 갤러리 카드 (눌러서 크게 보기) ---------- */
+
+/* 모달: 흐린 배경 + 둥근 이미지 */
+.legacy-home .modal.show {
+    background-color: rgba(3, 4, 8, 0.82);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+.legacy-home .modal-content {
+    max-width: min(1000px, 90vw);
+    max-height: 85vh;
+    border-radius: 16px;
+    background: #fff;
+}
+
+/* ---------- FAQ (어두운 톤) ---------- */
+
+/* + 아이콘: 열리면 회전해 × 가 되고 흰 원이 된다 */
+
+/* 답: 높이를 0fr → 1fr 로 늘려 부드럽게 펼친다 */
+
+/* ---------- 푸터: 한 줄, 작고 옅게 ---------- */
+.legacy-home .hf-footer {
+    padding: 36px 0;
+    border-top: 1px solid var(--hf-line);
+    background: #040508;
+}
+
+.legacy-home .ft-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.legacy-home .ft-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.legacy-home .ft-logo-img {
+    display: block;
+    width: 64px;
+    opacity: 0.45;
+}
+
+.legacy-home .ft-left p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.36);
+    font-size: 12px;
+}
+
+.legacy-home .ft-totop {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 12px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.legacy-home .ft-totop:hover {
+    color: #fff;
+}
+
+.legacy-home .ft-totop .hb-ico {
+    width: 12px;
+    height: 12px;
+}
+
+/* ---------- 히어로 배경 영상 정지 버튼 ---------- */
+.legacy-home .hero-pause {
+    position: absolute;
+    left: max(var(--hf-pad), calc((100% - var(--hf-max)) / 2));
+    bottom: 56px;
+    z-index: 7; /* 캐릭터(.container 6) 위, 모바일 메뉴(99) 아래 */
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    background: rgba(6, 8, 28, 0.45);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.legacy-home .hero-pause:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.legacy-home .hero-pause .hb-ico {
+    width: 16px;
+    height: 16px;
+}
+
+/* ---------- 모바일 헤더 · 전체 화면 메뉴 (1000px 이하) ---------- */
+.legacy-home .hn-burger,
+.legacy-home .m-menu {
+    display: none;
+}
+
+@media (max-width: 1000px) {
+    /* 원본은 이 폭에서 헤더를 통째로 숨긴다. 로고와 메뉴 버튼만 남긴다 */
+    .legacy-home nav.site-nav {
+        display: block;
+        padding: 14px 0;
+    }
+    .legacy-home nav.site-nav .hn-menu,
+    .legacy-home nav.site-nav .site-button {
+        display: none;
+    }
+    .legacy-home nav.site-nav .logo {
+        width: 88px;
+    }
+
+    .legacy-home .hn-burger {
+        position: relative;
+        display: block;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.06);
+        cursor: pointer;
+    }
+    .legacy-home .hn-burger span {
+        position: absolute;
+        left: 50%;
+        width: 18px;
+        height: 2px;
+        margin-left: -9px;
+        border-radius: 2px;
+        background: #fff;
+        transition: transform 0.35s var(--hf-ease), top 0.35s var(--hf-ease);
+    }
+    .legacy-home .hn-burger span:first-child {
+        top: 17px;
+    }
+    .legacy-home .hn-burger span:last-child {
+        top: 24px;
+    }
+    .legacy-home .hn-burger.is-open span:first-child {
+        top: 20.5px;
+        transform: rotate(45deg);
+    }
+    .legacy-home .hn-burger.is-open span:last-child {
+        top: 20.5px;
+        transform: rotate(-45deg);
+    }
+
+    .legacy-home .m-menu {
+        position: fixed;
+        inset: 0;
+        z-index: 99; /* 헤더(100) 바로 아래: 로고와 닫기 버튼은 그대로 보인다 */
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 112px var(--hf-pad) 40px;
+        background: rgba(5, 6, 12, 0.96);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+    }
+    .legacy-home .m-menu.is-open {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.3s ease;
+    }
+
+    .legacy-home .m-menu-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .legacy-home .m-menu-list li {
+        border-bottom: 1px solid var(--hf-line);
+        opacity: 0;
+        transform: translateY(16px);
+        transition: opacity 0.5s var(--hf-ease), transform 0.5s var(--hf-ease);
+        transition-delay: calc(var(--i) * 50ms + 60ms);
+    }
+    .legacy-home .m-menu.is-open .m-menu-list li {
+        opacity: 1;
+        transform: none;
+    }
+    .legacy-home .m-menu-list a {
+        display: block;
+        padding: 20px 0;
+        color: #fff;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        text-decoration: none;
+    }
+
+    .legacy-home .m-menu-foot {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    .legacy-home .m-menu-account {
+        display: flex;
+        gap: 24px;
+    }
+    .legacy-home .m-menu-account a {
+        color: rgba(255, 255, 255, 0.72);
+        font-size: 16px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .legacy-home .m-menu-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 56px;
+        border: 0;
+        border-radius: 999px;
+        background: #fff;
+        color: #111;
+        font-family: inherit;
+        font-size: 17px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .legacy-home .m-menu-cta .hb-ico {
+        width: 18px;
+        height: 18px;
+    }
+
+    /* 작은 화면에서는 소개 카드가 아래를 차지하므로 정지 버튼은 오른쪽 위로 */
+    .legacy-home .hero-pause {
+        left: auto;
+        right: var(--hf-pad);
+        top: 88px;
+        bottom: auto;
+    }
+}
+
+/* ---------- 반응형 ---------- */
+
+@media (max-width: 992px) {
+    .legacy-home .hf-section {
+        padding: 96px 0;
+    }
+}
+
+@media (max-width: 576px) {
+    /* 원본은 작은 화면에서 히어로 p 를 모두 숨긴다. 카드에서는 한 줄 소개만 살린다 */
+    .legacy-home .hero-3 .hero-card .hc-lead {
+        display: block;
+        font-size: 17px;
+        margin-bottom: 16px;
+    }
+    .legacy-home .ft-left {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .legacy-home [data-reveal] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+    .legacy-home .hero-3 h1.hero-title {
+        animation: none;
+    }
+    .legacy-home .m-menu,
+    .legacy-home .m-menu-list li,
+    .legacy-home .hn-burger span {
+        transition: none;
+    }
+}
+
+/* 한글이 단어 중간에서 줄바꿈되지 않게 (예: 체험해보세/요!) */
+
+/* ---------- 픽셀 글꼴 (갈무리11 Bold, OFL — src/assets/fonts/Galmuri-OFL.md) ---------- */
+@font-face {
+    font-family: 'Galmuri11';
+    src: url('../../assets/fonts/Galmuri11-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-display: swap;
+}
+
+@keyframes lh-blink {
+    0%, 70% { opacity: 1; }
+    71%, 100% { opacity: 0.25; }
+}
+
+/* ---------- 걷는 곰: 스프라이트 시트 6프레임 재생 ---------- */
+
+/* 원본 한 프레임 89×140 을 0.8배로 */
+
+/* ---------- FAQ 옆 마법사 ---------- */
+
+/* 픽셀 말풍선 */
+
+/* ---------- 서비스: 게임 모드 선택 화면 ---------- */
+.legacy-home .mm-wrap {
+    display: grid;
+    grid-template-columns: minmax(300px, 0.8fr) 1.2fr;
+    gap: clamp(40px, 6vw, 110px);
+    align-items: center;
+}
+
+.legacy-home .mm-title {
+    margin: 0 0 44px;
+    color: #fff;
+    font-size: clamp(40px, 4.6vw, 68px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+}
+
+.legacy-home .mm-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.legacy-home .mm-item {
+    display: grid;
+    grid-template-columns: 24px 34px 1fr auto;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 18px 18px 18px 8px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.42);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.legacy-home .mm-item:hover {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.legacy-home .mm-item.is-on {
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+}
+
+.legacy-home .mm-item:focus-visible {
+    outline: 2px solid var(--hf-accent);
+    outline-offset: 2px;
+}
+
+/* 고른 줄에만 깜빡이는 ▶ 커서 */
+.legacy-home .mm-cursor {
+    color: var(--hf-warm);
+    font-size: 14px;
+    text-align: center;
+    opacity: 0;
+}
+
+.legacy-home .mm-item.is-on .mm-cursor {
+    opacity: 1;
+    animation: lh-blink 1s steps(1) infinite;
+}
+
+/* 번호: 게임 메뉴 슬롯 번호처럼 */
+.legacy-home .mm-num {
+    font-family: var(--hf-pixel);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.legacy-home .mm-item.is-on .mm-num {
+    color: var(--hf-accent);
+}
+
+.legacy-home .mm-ko {
+    font-size: clamp(24px, 2.4vw, 34px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.legacy-home .mm-en {
+    font-family: var(--hf-pixel);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+.legacy-home .mm-item.is-on .mm-en {
+    color: var(--hf-gold);
+}
+
+/* 오른쪽: 게임기 화면 */
+.legacy-home .mm-screen {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 22px;
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 100% 4px,
+        radial-gradient(90% 80% at 50% 40%, #171a46 0%, #0b0c22 100%);
+    overflow: hidden;
+}
+
+.legacy-home .mm-screen-tag {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    z-index: 1;
+    color: var(--hf-accent);
+    font-family: var(--hf-pixel);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+.legacy-home .mm-view {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 56px 40px 40px;
+    animation: lh-mm-in 0.45s var(--hf-ease) both;
+}
+
+@keyframes lh-mm-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+}
+
+.legacy-home .mm-img {
+    max-width: 62%;
+    max-height: 100%;
+    border-radius: 12px;
+}
+
+/* 스프라이트 시트 미리보기: 4칸 2줄 시트에 칸 선을 그어 "한 장에 프레임이 정리된" 모습을 보여 준다 */
+.legacy-home .mm-sheet {
+    width: min(88%, 560px);
+    aspect-ratio: 1332 / 750;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    background:
+        linear-gradient(90deg, transparent calc(25% - 0.5px), rgba(255, 255, 255, 0.1) 0 calc(25% + 0.5px), transparent 0 calc(50% - 0.5px), rgba(255, 255, 255, 0.1) 0 calc(50% + 0.5px), transparent 0 calc(75% - 0.5px), rgba(255, 255, 255, 0.1) 0 calc(75% + 0.5px), transparent 0),
+        linear-gradient(transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.1) 0 calc(50% + 0.5px), transparent 0),
+        rgba(255, 255, 255, 0.03);
+    overflow: hidden;
+}
+
+.legacy-home .mm-sheet img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.legacy-home .mm-info {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    margin-top: 26px;
+    animation: lh-mm-in 0.45s 0.05s var(--hf-ease) both;
+}
+
+.legacy-home .mm-text {
+    max-width: 520px;
+    margin: 0;
+    color: var(--hf-muted);
+    font-size: 16px;
+    line-height: 1.7;
+    word-break: keep-all;
+}
+
+.legacy-home .mm-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 13px 22px;
+    border-radius: 999px;
+    background: var(--hf-warm);
+    color: #1b0c03;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.legacy-home .mm-go:hover {
+    background: #ff8f5a;
+}
+
+.legacy-home .mm-go:active {
+    transform: scale(0.97);
+}
+
+/* 애니메이션 미리보기: 제자리 걷기 */
+.legacy-home .mm-anim {
+    display: grid;
+    justify-items: center;
+    gap: 22px;
+}
+
+.legacy-home .mm-anim-fps {
+    color: rgba(255, 255, 255, 0.5);
+    font-family: var(--hf-pixel);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* UI 미리보기: 코드로 그린 HP·MP 바, 버튼, 인벤토리 */
+.legacy-home .mm-ui {
+    display: grid;
+    gap: 26px;
+    width: min(420px, 100%);
+}
+
+.legacy-home .mm-ui-bars {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    align-items: center;
+    gap: 10px 12px;
+}
+
+.legacy-home .mm-ui-label {
+    color: #fff;
+    font-family: var(--hf-pixel);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.legacy-home .mm-ui-bar {
+    height: 16px;
+    padding: 2px;
+    border: 2px solid #fff;
+    background: #1b1d3d;
+}
+
+.legacy-home .mm-ui-bar i {
+    display: block;
+    height: 100%;
+    background: repeating-linear-gradient(90deg, currentColor 0 10px, transparent 10px 12px);
+}
+
+.legacy-home .mm-ui-bar.hp i {
+    width: 72%;
+    color: var(--hf-warm);
+    animation: lh-hp 3s ease-in-out infinite;
+}
+
+.legacy-home .mm-ui-bar.mp i {
+    width: 48%;
+    color: var(--hf-accent);
+}
+
+@keyframes lh-hp {
+    50% {
+        width: 40%;
+    }
+}
+
+.legacy-home .mm-ui-btns {
+    display: flex;
+    gap: 12px;
+}
+
+.legacy-home .mm-ui-btn {
+    flex: 1;
+    padding: 12px 0;
+    background: #2b2e5e;
+    color: #fff;
+    font-family: var(--hf-pixel);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.35), inset 3px 3px 0 rgba(255, 255, 255, 0.14);
+}
+
+.legacy-home .mm-ui-btn.is-main {
+    background: var(--hf-lamp);
+    color: #0b2a14;
+}
+
+.legacy-home .mm-ui-inv {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+
+.legacy-home .mm-ui-slot {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.legacy-home .mm-ui-slot.is-sel {
+    border-color: var(--hf-gold);
+}
+
+.legacy-home .mm-ui-slot svg {
+    width: 58%;
+    height: 58%;
+}
+
+@media (max-width: 992px) {
+    .legacy-home .mm-wrap {
+        grid-template-columns: 1fr;
+        gap: 36px;
+    }
+    .legacy-home .mm-title {
+        margin-bottom: 24px;
+    }
+    .legacy-home .mm-menu {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .legacy-home .mm-item {
+        grid-template-columns: 16px 24px 1fr;
+        padding: 12px 10px 12px 4px;
+        gap: 8px;
+    }
+
+    .legacy-home .mm-ko {
+        font-size: 18px;
+        white-space: nowrap;
+    }
+    .legacy-home .mm-en {
+        display: none;
+    }
+    .legacy-home .mm-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+    }
+}
+
+@media (max-width: 560px) {
+    .legacy-home .mm-screen {
+        aspect-ratio: 4 / 3;
+    }
+    .legacy-home .mm-view {
+        padding: 48px 20px 24px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .legacy-home .mm-view,
+    .legacy-home .mm-info,
+    .legacy-home .mm-item.is-on .mm-cursor,
+    .legacy-home .mm-ui-bar.hp i {
+        animation: none;
+    }
+}
+
+/* ---------- 시연 영상: 챕터 플레이어 ---------- */
+.legacy-home .dp-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+    margin-bottom: 40px;
+}
+
+.legacy-home .dp-title,
+.legacy-home .ss-title,
+.legacy-home .gl-title {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(36px, 4.2vw, 60px);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.04em;
+    word-break: keep-all;
+}
+
+.legacy-home .dp-chapters {
+    display: flex;
+    gap: 8px;
+    padding: 6px;
+    border: 1px solid var(--hf-line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.legacy-home .dp-chapter {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 12px 22px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.5);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.legacy-home .dp-chapter:hover {
+    color: #fff;
+}
+
+.legacy-home .dp-chapter.is-on {
+    background: #fff;
+    color: #0b0c22;
+}
+
+.legacy-home .dp-ch-no {
+    font-family: var(--hf-pixel);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.legacy-home .dp-ch-name {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.legacy-home .dp-screen {
+    overflow: hidden;
+    aspect-ratio: 1696 / 828; /* 시연 영상 원본 비율: 화면이 잘리지 않게 */
+    border: 1px solid var(--hf-line);
+    border-radius: 24px;
+    background: #000;
+}
+
+.legacy-home .dp-screen video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.legacy-home .dp-caption {
+    display: grid;
+    grid-template-columns: minmax(200px, 0.6fr) 1.4fr;
+    gap: 40px;
+    margin-top: 28px;
+    animation: lh-mm-in 0.45s var(--hf-ease) both;
+}
+
+.legacy-home .dp-caption h3 {
+    margin: 0;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.legacy-home .dp-caption p {
+    max-width: 760px;
+    margin: 0;
+    color: var(--hf-muted);
+    font-size: 16px;
+    line-height: 1.75;
+    word-break: keep-all;
+}
+
+/* ---------- 스프라이트 시트: 프레임 도구 ---------- */
+.legacy-home .ss-wrap {
+    display: grid;
+    grid-template-columns: minmax(300px, 0.75fr) 1.25fr;
+    gap: clamp(40px, 6vw, 110px);
+    align-items: center;
+}
+
+.legacy-home .ss-sub {
+    max-width: 420px;
+    margin: 22px 0 36px;
+    color: var(--hf-muted);
+    font-size: 17px;
+    line-height: 1.7;
+    word-break: keep-all;
+}
+
+.legacy-home .ss-pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.legacy-home .ss-pick-btn {
+    padding: 11px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.7);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.legacy-home .ss-pick-btn:hover {
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #fff;
+}
+
+.legacy-home .ss-pick-btn.is-on {
+    border-color: var(--hf-accent);
+    background: rgba(79, 227, 212, 0.12);
+    color: #fff;
+}
+
+.legacy-home .ss-sheet-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--hf-accent);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.legacy-home .ss-sheet-link:hover {
+    text-decoration: underline;
+}
+
+.legacy-home .ss-stage {
+    position: relative;
+    display: grid;
+    place-items: end center;
+    height: clamp(300px, 30vw, 420px);
+    padding-bottom: 46px;
+    border: 1px solid var(--hf-line);
+    border-radius: 24px;
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 24px 24px,
+        #0b0c22;
+    overflow: hidden;
+}
+
+.legacy-home .ss-frame-no {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    color: var(--hf-gold);
+    font-family: var(--hf-pixel);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.legacy-home .ss-char {
+    position: relative;
+    z-index: 1;
+    display: block;
+    height: 72%;
+    background-repeat: no-repeat;
+}
+
+.legacy-home .ss-floor {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 46px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.legacy-home .ss-timeline {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.legacy-home .ss-play {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: #0b0c22;
+    cursor: pointer;
+}
+
+.legacy-home .ss-play .hb-ico {
+    width: 20px;
+    height: 20px;
+}
+
+.legacy-home .ss-cells {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    flex: 1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.legacy-home .ss-cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 86px;
+    padding: 8px 0 18px;
+    border: 1px solid var(--hf-line);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.legacy-home .ss-cell:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.legacy-home .ss-cell.is-on {
+    border-color: var(--hf-gold);
+    background: rgba(255, 211, 107, 0.1);
+}
+
+.legacy-home .ss-cell-img {
+    display: block;
+    height: 100%;
+    background-repeat: no-repeat;
+}
+
+.legacy-home .ss-cell-no {
+    position: absolute;
+    bottom: 4px;
+    left: 0;
+    right: 0;
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 10px;
+    font-weight: 400;
+    text-align: center;
+}
+
+.legacy-home .ss-cell.is-on .ss-cell-no {
+    color: var(--hf-gold);
+}
+
+/* ---------- 갤러리: 캐릭터 도감 ---------- */
+.legacy-home .gl-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+    margin-bottom: 40px;
+}
+
+.legacy-home .gl-sub {
+    max-width: 380px;
+    margin: 0;
+    color: var(--hf-muted);
+    font-size: 16px;
+    line-height: 1.7;
+    word-break: keep-all;
+}
+
+.legacy-home .gl-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+}
+
+.legacy-home .gl-card {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: zoom-in;
+}
+
+.legacy-home .gl-img {
+    display: block;
+    padding: 10px;
+    border: 1px solid var(--hf-line);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.03);
+    transition: border-color 0.2s ease, transform 0.3s var(--hf-ease);
+}
+
+.legacy-home .gl-card:hover .gl-img {
+    border-color: rgba(255, 255, 255, 0.28);
+    transform: translateY(-4px);
+}
+
+.legacy-home .gl-img img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.legacy-home .gl-cap {
+    display: grid;
+    gap: 4px;
+    padding: 14px 4px 0;
+}
+
+.legacy-home .gl-no {
+    color: var(--hf-gold);
+    font-family: var(--hf-pixel);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.legacy-home .gl-name {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.legacy-home .gl-count {
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 13px;
+}
+
+@media (max-width: 1200px) {
+    .legacy-home .gl-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* 모바일: 옆으로 넘겨 보는 한 줄 */
+@media (max-width: 640px) {
+    .legacy-home .gl-grid {
+        display: flex;
+        gap: 14px;
+        margin: 0 calc(var(--hf-pad) * -1);
+        padding: 0 var(--hf-pad) 6px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+    .legacy-home .gl-grid::-webkit-scrollbar {
+        display: none;
+    }
+    .legacy-home .gl-grid li {
+        flex: 0 0 68%;
+        scroll-snap-align: start;
+    }
+}
+
+.legacy-home .gl-card:focus-visible .gl-img,
+.legacy-home .ss-cell:focus-visible,
+.legacy-home .ss-pick-btn:focus-visible,
+.legacy-home .ss-play:focus-visible,
+.legacy-home .ss-sheet-link:focus-visible,
+.legacy-home .dp-chapter:focus-visible {
+    outline: 2px solid var(--hf-accent);
+    outline-offset: 3px;
+}
+
+@media (max-width: 992px) {
+    .legacy-home .dp-top,
+    .legacy-home .gl-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 24px;
+    }
+    .legacy-home .dp-caption {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .legacy-home .ss-wrap {
+        grid-template-columns: 1fr;
+        gap: 36px;
+    }
+}
+
+@media (max-width: 560px) {
+    .legacy-home .dp-chapters {
+        width: 100%;
+    }
+    .legacy-home .dp-chapter {
+        flex: 1;
+        justify-content: center;
+        padding: 10px 6px;
+    }
+    .legacy-home .dp-ch-no {
+        display: none;
+    }
+    .legacy-home .dp-ch-name {
+        font-size: 14px;
+    }
+    .legacy-home .dp-screen {
+        border-radius: 16px;
+    }
+    .legacy-home .ss-cell {
+        height: 64px;
+    }
+    .legacy-home .ss-play {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .legacy-home .dp-caption {
+        animation: none;
+    }
+}
+
+/* ---------- FAQ: 게임 대화창 ---------- */
+
+/* 대화창: 계단식 픽셀 테두리 */
+
+/* 스크린리더용 전체 답(화면에는 안 보임) */
+
+/* ---------- 마지막 섹션: 게임 타이틀 화면 ---------- */
+.legacy-home .st {
+    position: relative;
+    overflow: hidden;
+    padding: 130px var(--hf-pad) 0;
+    background: linear-gradient(180deg, #070818 0%, #11144a 70%, #1b1f63 100%);
+    color: #fff;
+    text-align: center;
+    scroll-margin-top: 0;
+}
+
+/* 밤하늘 픽셀 별: 작은 점 별 + 십자 모양 큰 별. 게임처럼 딱딱 끊어 반짝인다 */
+.legacy-home .st-sky {
+    position: absolute;
+    inset: 0 0 330px;
+    pointer-events: none;
+}
+
+.legacy-home .st-star {
+    position: absolute;
+    width: var(--s);
+    height: var(--s);
+    background: currentColor;
+    opacity: 0.7;
+    animation: lh-st-twinkle 4.2s steps(1) infinite;
+}
+
+.legacy-home .st-star.is-big {
+    opacity: 0.9;
+    box-shadow:
+        0 calc(var(--s) * -1) currentColor,
+        0 var(--s) currentColor,
+        calc(var(--s) * -1) 0 currentColor,
+        var(--s) 0 currentColor;
+    animation-name: lh-st-sparkle;
+}
+
+/* 점 별: 가끔 밝아졌다 꺼질 듯 어두워진다 */
+@keyframes lh-st-twinkle {
+    0% {
+        opacity: 0.7;
+    }
+    40% {
+        opacity: 1;
+    }
+    55% {
+        opacity: 0.25;
+    }
+    70% {
+        opacity: 0.7;
+    }
+}
+
+/* 십자 별: 잠깐 가운데 점만 남았다가 다시 십자로 */
+@keyframes lh-st-sparkle {
+    0% {
+        opacity: 0.9;
+    }
+    45% {
+        opacity: 0.9;
+        box-shadow: none;
+    }
+    58% {
+        opacity: 0.9;
+    }
+}
+
+.legacy-home .st-head {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.legacy-home .st-press {
+    margin: 0 0 26px;
+    color: var(--hf-gold);
+    font-family: var(--hf-pixel);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    animation: lh-blink 1.4s steps(1) infinite;
+}
+
+.legacy-home .st-title {
+    margin: 0;
+    font-size: clamp(48px, 7vw, 104px);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.045em;
+    word-break: keep-all;
+}
+
+.legacy-home .st-sub {
+    max-width: 620px;
+    margin: 28px auto 0;
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 18px;
+    line-height: 1.7;
+    word-break: keep-all;
+}
+
+.legacy-home .st-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 28px;
+    margin-top: 44px;
+}
+
+/* 게임 버튼: 계단식 픽셀 테두리, 누르면 아래로 눌린다 */
+.legacy-home .st-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 34px;
+    border: 0;
+    background: var(--hf-warm);
+    color: #1b0c03;
+    font: inherit;
+    font-size: 19px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow:
+        0 -4px 0 #1b0c03,
+        0 4px 0 #1b0c03,
+        -4px 0 0 #1b0c03,
+        4px 0 0 #1b0c03,
+        inset -4px -5px 0 #d4561f,
+        inset 4px 4px 0 #ffab80,
+        0 10px 0 #1b0c03;
+    transform: translateY(0);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+}
+
+.legacy-home .st-btn span {
+    font-size: 14px;
+}
+
+/* 눌려 내려가도 마우스가 위쪽 가장자리에서 빠지지 않게, 위로 조금 더 큰 투명 영역 */
+.legacy-home .st-btn {
+    position: relative;
+}
+
+.legacy-home .st-btn::after {
+    content: '';
+    position: absolute;
+    inset: -12px 0 0;
+}
+
+/* 마우스를 올리면 게임 버튼처럼 쑥 눌려 내려간다(밝은 테두리가 위→아래로 바뀌어 움푹 들어간 느낌). 누르면 바닥까지 */
+.legacy-home .st-btn:hover,
+.legacy-home .st-btn:focus-visible {
+    transform: translateY(6px);
+    box-shadow:
+        0 -4px 0 #1b0c03,
+        0 4px 0 #1b0c03,
+        -4px 0 0 #1b0c03,
+        4px 0 0 #1b0c03,
+        inset 4px 5px 0 #d4561f,
+        inset -4px -3px 0 #ffab80,
+        0 4px 0 #1b0c03;
+}
+
+.legacy-home .st-btn:active {
+    background: #f06a2c;
+    transform: translateY(10px);
+    box-shadow:
+        0 -4px 0 #1b0c03,
+        0 4px 0 #1b0c03,
+        -4px 0 0 #1b0c03,
+        4px 0 0 #1b0c03,
+        inset 4px 6px 0 #c24c18,
+        inset -4px -3px 0 #ff9a66,
+        0 0 0 #1b0c03;
+}
+
+.legacy-home .st-btn:focus-visible,
+.legacy-home .st-link:focus-visible {
+    outline: 2px solid var(--hf-accent);
+    outline-offset: 8px;
+}
+
+.legacy-home .st-link {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-color: rgba(255, 255, 255, 0.3);
+}
+
+.legacy-home .st-link:hover {
+    color: #fff;
+    text-decoration-color: #fff;
+}
+
+/* 무대: 어두운 바닥 위 캐릭터 선택 화면. 위에서 조명이 한 줄기씩 내려와 두 캐릭터를 비추고, 머리 위에 1P·2P, 발밑에 이름 */
+.legacy-home .st-world {
+    position: relative;
+    height: 360px;
+    margin: 30px calc(var(--hf-pad) * -1) 0;
+}
+
+.legacy-home .st-ground {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    height: 70px;
+    background: linear-gradient(#1b1d44, #07081a 70%);
+    box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* 지평선 실루엣: 무대 바닥 바로 위. 아주 흐리게 깔아 텅 빈 하늘 아래를 채운다 */
+.legacy-home .st-skyline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 70px;
+    z-index: 0;
+    height: 132px;
+    background:
+        var(--sky-city) repeat-x left bottom / auto 96px,
+        var(--sky-far) repeat-x 340px bottom / auto 132px;
+    opacity: 0.85;
+    -webkit-mask-image: linear-gradient(transparent, #000 45%);
+    mask-image: linear-gradient(transparent, #000 45%);
+    pointer-events: none;
+}
+
+.legacy-home .st-lineup {
+    position: absolute;
+    left: 50%;
+    bottom: 58px;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 180px;
+    transform: translateX(-50%);
+}
+
+.legacy-home .st-pc {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* 조명 줄기: 위가 좁고 아래가 넓은 사다리꼴 빛. 둘이 엇갈려 천천히 흔들린다 */
+.legacy-home .st-pc::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -30px;
+    width: 270px;
+    height: 290px;
+    background: linear-gradient(rgba(255, 244, 214, 0), rgba(255, 244, 214, 0.2) 70%, rgba(255, 244, 214, 0.28));
+    clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+    /* 바닥에 닿는 끝이 칼같이 잘리지 않게 아래로 갈수록 흐려지며 빛 웅덩이로 녹아든다 */
+    -webkit-mask-image: linear-gradient(#000 62%, transparent 100%);
+    mask-image: linear-gradient(#000 62%, transparent 100%);
+    transition: opacity 0.3s ease;
+    transform: translateX(-50%);
+    transform-origin: 50% 0;
+    animation: lh-st-beam 6s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+/* is-bear 는 JSX 에서 is-${key} 로 만들어지는 클래스(자동 정리 스크립트가 못 찾으니 지우지 말 것) */
+.legacy-home .st-pc.is-bear::before {
+    animation-delay: -3s;
+}
+
+/* 발밑에 동그랗게 고인 빛 */
+.legacy-home .st-pc::after {
+    content: '';
+    position: absolute;
+    bottom: -22px;
+    left: 50%;
+    width: 280px;
+    height: 50px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 244, 214, 0.42), rgba(255, 244, 214, 0.12) 60%, rgba(255, 244, 214, 0));
+    filter: blur(2px);
+    transition: opacity 0.3s ease;
+    transform: translateX(-50%);
+}
+
+/* 1P·2P 표시: 캐릭터 그림 크기(점프 여백)와 상관없이 같은 높이에 */
+.legacy-home .st-tag {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 182px;
+    width: max-content;
+    margin: 0 auto;
+    padding: 3px 7px 2px;
+    font-family: var(--hf-pixel);
+    font-size: 12px;
+    line-height: 1;
+    color: #0b0c22;
+    background: var(--hf-gold);
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+    animation: lh-st-bob 1.2s steps(2) infinite;
+}
+
+.legacy-home .st-tag::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    border: 5px solid transparent;
+    border-top-color: var(--hf-gold);
+    transform: translateX(-50%);
+}
+
+.legacy-home .st-pc.is-bear .st-tag {
+    background: var(--hf-accent);
+    animation-delay: -0.6s;
+}
+
+.legacy-home .st-pc.is-bear .st-tag::after {
+    border-top-color: var(--hf-accent);
+}
+
+.legacy-home .st-actor {
+    --n: 8;
+    --f: 0.1s;
+    position: relative;
+    z-index: 1;
+    display: block;
+    height: calc(156px * var(--h, 1));
+    background-repeat: no-repeat;
+    background-size: calc(var(--n) * 100%) 100%;
+}
+
+/* 평소엔 첫 장면에 가만히 서 있다가, 마우스를 올리면 동작을 반복한다(떼면 다시 첫 장면) */
+.legacy-home .st-pc:hover .st-actor {
+    animation: lh-st-step calc(var(--n) * var(--f)) steps(var(--n)) infinite;
+}
+
+/* 마우스가 없는 기기(터치)는 올릴 수가 없으니 처음부터 움직인다 */
+@media (hover: none) {
+    .legacy-home .st-actor {
+        animation: lh-st-step calc(var(--n) * var(--f)) steps(var(--n)) infinite;
+    }
+}
+
+/* 올린 캐릭터의 조명이 조금 더 밝아진다 */
+.legacy-home .st-pc::before,
+.legacy-home .st-pc::after {
+    opacity: 0.8;
+}
+
+.legacy-home .st-pc:hover::before,
+.legacy-home .st-pc:hover::after {
+    opacity: 1;
+}
+
+/* 캐릭터 이름: 발밑 바닥에 픽셀 글자로 */
+.legacy-home .st-name {
+    position: absolute;
+    top: calc(100% + 22px);
+    left: 50%;
+    font-family: var(--hf-pixel);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.75);
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
+@keyframes lh-st-step {
+    from {
+        background-position: 0 0;
+    }
+    to {
+        /* 프레임 n 개: 0% ~ 100% 를 n-1 칸으로 나눈 자리를 차례로 지난다 */
+        background-position: calc(100% * var(--n) / (var(--n) - 1)) 0;
+    }
+}
+
+@keyframes lh-st-bob {
+    50% {
+        transform: translateY(-3px);
+    }
+}
+
+@keyframes lh-st-beam {
+    from {
+        transform: translateX(-50%) rotate(-2deg);
+    }
+    to {
+        transform: translateX(-50%) rotate(2deg);
+    }
+}
+
+@media (max-width: 640px) {
+    .legacy-home .st {
+        padding-top: 110px;
+    }
+    .legacy-home .st-sub {
+        font-size: 16px;
+    }
+    .legacy-home .st-actions {
+        flex-direction: column;
+        gap: 26px;
+    }
+    .legacy-home .st-world {
+        height: 270px;
+        margin-top: 50px;
+    }
+    .legacy-home .st-lineup {
+        gap: 76px;
+    }
+    /* 좁은 화면에서는 별이 제목과 겹치기 쉬워서 십자 별을 작게 */
+    .legacy-home .st-star.is-big {
+        --s: 2px !important;
+    }
+    .legacy-home .st-actor {
+        height: calc(112px * var(--h, 1));
+    }
+    .legacy-home .st-tag {
+        bottom: 132px;
+    }
+    .legacy-home .st-pc::before {
+        width: 170px;
+        height: 230px;
+    }
+    .legacy-home .st-pc::after {
+        width: 160px;
+    }
+    .legacy-home .st-skyline {
+        height: 100px;
+        background-size: auto 72px, auto 100px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .legacy-home .st-press,
+    .legacy-home .st-tag,
+    .legacy-home .st-actor,
+    .legacy-home .st-pc:hover .st-actor,
+    .legacy-home .st-star,
+    .legacy-home .st-pc::before {
+        animation: none;
+    }
+}
+
+/* ---------- FAQ: 펼쳐 둔 두 줄 목록 (움직임 없음) ---------- */
+.legacy-home .fq-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 48px;
+}
+
+.legacy-home .fq-title {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(32px, 3.4vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+}
+
+.legacy-home .fq-sub {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 15px;
+}
+
+.legacy-home .fq-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(40px, 6vw, 96px);
+    margin: 0;
+}
+
+.legacy-home .fq-item {
+    padding: 30px 0 34px;
+    border-top: 1px solid var(--hf-line);
+}
+
+.legacy-home .fq-item dt {
+    display: flex;
+    gap: 14px;
+    margin: 0 0 12px;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+}
+
+.legacy-home .fq-no {
+    flex-shrink: 0;
+    padding-top: 3px;
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.legacy-home .fq-item dd {
+    margin: 0;
+    padding-left: 32px;
+    color: var(--hf-muted);
+    font-size: 15px;
+    line-height: 1.75;
+    word-break: keep-all;
+}
+
+@media (max-width: 860px) {
+    .legacy-home .fq-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 32px;
+    }
+    .legacy-home .fq-grid {
+        grid-template-columns: 1fr;
+    }
+    .legacy-home .fq-item dt {
+        font-size: 17px;
+    }
+}
+
+/* 서비스 · 애니메이션 미리보기: 춤추는 곰(프레임 수는 --n, 초당 10장) */
+.legacy-home .mm-sprite {
+    --n: 6;
+    display: block;
+    height: 230px;
+    background-repeat: no-repeat;
+    background-size: calc(var(--n) * 100%) 100%;
+    animation: lh-st-step calc(var(--n) * 0.1s) steps(var(--n)) infinite;
+}
+
+@media (max-width: 560px) {
+    .legacy-home .mm-sprite {
+        height: 160px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .legacy-home .mm-sprite {
+        animation: none;
+    }
 }

@@ -41,14 +41,14 @@ export const MAX_PROMPT = 300
 /** 사용자 가이드 9단계. STEP1·3·7 문구는 원본 시안 그대로. */
 export const GUIDE_STEPS = [
   { target: 'draw', title: '드로잉영역', text: '여기에 캐릭터를 스케치하면 AI가 이를 기반으로 완성된 리소스를 제공합니다.' },
-  { target: 'modes', title: '모드 선택', text: 'Object · Sprite Sheet · UI/UX · Animation 중에서 만들 리소스 종류를 고르세요. 방향키로도 바꿀 수 있어요.' },
+  { target: 'modes', title: '모드 선택', text: '왼쪽 메뉴에서 Object · Sprite Sheet · UI/UX · Animation 중 만들 리소스 종류를 고르세요. 방향키로도 바꿀 수 있어요.' },
   { target: 'prompt', title: '입력영역', text: '원하는 리소스를 만들기 위해 상세 설명을 입력해 주세요. 스케치와 결합해 결과물을 생성합니다.' },
   { target: 'tools', title: '작업도구', text: '펜, 지우개, 실행취소, 다시실행, 전체 지우기로 스케치를 다듬어요. 펜 굵기·색을 바꾸거나 이미지를 올려 스케치를 대신할 수도 있어요.' },
-  { target: 'generate', title: '이미지 만들기', text: '준비가 끝나면 ✦ 이미지 만들기를 눌러 주세요. 오늘 남은 생성 횟수는 위쪽에 표시돼요.' },
-  { target: 'recommend', title: '추천', text: '입력한 설명을 게임 리소스에 맞게 다듬은 추천 문장을 받아 보세요. 클릭하면 입력칸에 들어가고, 복사도 할 수 있어요.' },
+  { target: 'generate', title: '생성하기', text: '준비가 끝나면 생성하기를 눌러 주세요. 오늘 남은 생성 횟수는 위쪽에 표시돼요.' },
+  { target: 'recommend', title: '추천', text: '추천 받기를 누르면 입력한 설명을 게임 리소스에 맞게 다듬은 문장을 보여 드려요. 클릭하면 입력칸에 들어가고, 복사도 할 수 있어요.' },
   { target: 'output', title: '이미지 출력영역', text: '완성된 이미지가 여기에 표시됩니다.' },
-  { target: 'styleseed', title: '스타일 · 시드', text: '스타일 프리셋과 강도, 시드를 바꿔 같은 설명으로 다른 결과를 만들어 보세요. 시드를 고정하면 같은 결과를 다시 만들 수 있어요.' },
-  { target: 'actions', title: '저장 · 공유', text: '마음에 드는 결과는 저장하거나 공유 링크로 자랑해 보세요. 내 작업함에서 언제든 다시 열 수 있어요.' },
+  { target: 'styleseed', title: '스타일 · 시드', text: '스타일과 강도, 시드를 바꿔 같은 설명으로 다른 결과를 만들어 보세요. 자물쇠로 시드를 고정하면 같은 결과를 다시 만들 수 있어요.' },
+  { target: 'actions', title: '저장 · 공유', text: '결과 이미지에 마우스를 올리면 저장하기와 공유 버튼이 나타나요. 내 작업함에서 언제든 다시 열 수 있어요.' },
 ]
 
 export const GUIDE_LOCAL_KEY = 'hf_guide_done'

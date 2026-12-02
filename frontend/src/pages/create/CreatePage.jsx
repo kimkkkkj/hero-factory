@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { authApi, generationApi } from '../../api'
 import { AuthImage } from '../../components/common'
 import Icon from '../../components/Icon'
 import Modal, { AlertModal } from '../../components/Modal'
 import { useAuth } from '../../store/auth'
 import { toast } from '../../store/ui'
-import CreateHeader from '../../features/create/CreateHeader'
+import CreateHeader, { Sidebar } from '../../features/create/CreateHeader'
 import PromptPanel from '../../features/create/PromptPanel'
 import DrawingCanvas from '../../features/create/canvas/DrawingCanvas'
 import ToolBar from '../../features/create/canvas/ToolBar'
@@ -39,7 +39,7 @@ export default function CreatePage() {
 
   const [tool, setTool] = useState('pen')
   const [penSize, setPenSize] = useState(6)
-  const [color, setColor] = useState('#111111')
+  const [color, setColor] = useState('#ffffff')
   const [hist, setHist] = useState({ canUndo: false, canRedo: false })
   const canvasRef = useRef(null)
 
@@ -283,124 +283,101 @@ export default function CreatePage() {
 
   return (
     <div className="create-page">
-      <CreateHeader mode={mode} onModeChange={changeMode} onGuide={() => setGuideOpen(true)} busy={busy} />
-      {user?.demo && (
-        <p className="create-demo-note">
-          데모 계정으로 둘러보는 중이에요. 하루 생성 횟수는 방문자 모두가 함께 써요. <Link to="/signup">회원가입</Link>하면 나만의 작업함이 생겨요.
-        </p>
-      )}
+      <div className="wrap">
+        <CreateHeader />
 
-      <main id="create-workspace" className="create-grid" role="tabpanel" aria-labelledby={`tab-${mode}`}>
-        {/* 1. Drawing Area */}
-        <section className="panel panel-draw" aria-labelledby="draw-title">
-          <header className="panel-head">
-            <h2 id="draw-title">
-              Drawing Area <span>드로잉영역</span>
-            </h2>
-            {mode === 'ANIMATION' && baseId && (
-              <label className="base-toggle">
-                <input type="checkbox" checked={useBase} onChange={(e) => setUseBase(e.target.checked)} />
-                <span>직전 Object 결과를 기준 캐릭터로</span>
-              </label>
-            )}
-          </header>
-          <div className="canvas-wrap" data-guide="draw">
-            <DrawingCanvas
-              ref={canvasRef}
-              tool={tool}
-              size={penSize}
-              color={color}
-              disabled={!!canvasDisabledText || busy}
-              onHistoryChange={setHist}
-              label="스케치 캔버스"
-            />
-            {canvasDisabledText && (
-              <div className="canvas-overlay">
-                {mode === 'ANIMATION' && baseId ? <AuthImage id={baseId} variant="thumb" alt="기준 캐릭터" className="base-thumb" /> : <Icon name={mode === 'UI' ? 'layout' : 'grid'} size={36} stroke={1.4} />}
-                <p>{canvasDisabledText}</p>
+        <div className="container">
+          <Sidebar mode={mode} onModeChange={changeMode} onGuide={() => setGuideOpen(true)} busy={busy} />
+
+          <main id="create-workspace" className="content" role="tabpanel" aria-labelledby={`tab-${mode}`}>
+            <div className="left-section">
+              <div className="canvas-wrap" data-guide="draw">
+                <DrawingCanvas
+                  ref={canvasRef}
+                  tool={tool}
+                  size={penSize}
+                  color={color}
+                  disabled={!!canvasDisabledText || busy}
+                  onHistoryChange={setHist}
+                  label="스케치 캔버스"
+                />
+                {canvasDisabledText && (
+                  <div className="canvas-overlay">
+                    {mode === 'ANIMATION' && baseId ? <AuthImage id={baseId} variant="thumb" alt="기준 캐릭터" className="base-thumb" /> : <Icon name={mode === 'UI' ? 'layout' : 'grid'} size={36} stroke={1.4} />}
+                    <p>{canvasDisabledText}</p>
+                  </div>
+                )}
+                {mode === 'ANIMATION' && baseId && (
+                  <label className="base-toggle">
+                    <input type="checkbox" checked={useBase} onChange={(e) => setUseBase(e.target.checked)} />
+                    <span>직전 Object 결과를 기준 캐릭터로</span>
+                  </label>
+                )}
               </div>
-            )}
-          </div>
-          <div className="tool-area">
-            <span className="tool-area-label">Tool Area 작업영역</span>
-            <ToolBar
-              tool={tool}
-              setTool={setTool}
-              size={penSize}
-              setSize={setPenSize}
-              color={color}
-              setColor={setColor}
-              canUndo={hist.canUndo}
-              canRedo={hist.canRedo}
-              onUndo={() => canvasRef.current?.undo()}
-              onRedo={() => canvasRef.current?.redo()}
-              onClear={() => canvasRef.current?.clear()}
-              onUpload={onUpload}
-              disabled={!!canvasDisabledText || busy}
-            />
-          </div>
-        </section>
+              <ToolBar
+                tool={tool}
+                setTool={setTool}
+                size={penSize}
+                setSize={setPenSize}
+                color={color}
+                setColor={setColor}
+                canUndo={hist.canUndo}
+                canRedo={hist.canRedo}
+                onUndo={() => canvasRef.current?.undo()}
+                onRedo={() => canvasRef.current?.redo()}
+                onClear={() => canvasRef.current?.clear()}
+                onUpload={onUpload}
+                disabled={!!canvasDisabledText || busy}
+              />
 
-        {/* 2. Prompt */}
-        <section className="panel panel-prompt" aria-labelledby="prompt-title">
-          <header className="panel-head">
-            <h2 id="prompt-title">
-              Prompt <span>입력영역</span>
-            </h2>
-            {user && (
-              <Link to="/create/history" className="history-link">
-                <Icon name="folder" size={16} /> 내 작업함
-              </Link>
-            )}
-          </header>
-          <PromptPanel
-            mode={mode}
-            prompt={prompt}
-            setPrompt={setPrompt}
-            onGenerate={generate}
-            busy={busy}
-            loggedIn={!!user}
-            onNeedLogin={() => setNeedLogin(true)}
-            spriteGrid={spriteGrid}
-            setSpriteGrid={setSpriteGrid}
-            anim={anim}
-            setAnim={setAnim}
-          />
-        </section>
+              <PromptPanel
+                mode={mode}
+                prompt={prompt}
+                setPrompt={setPrompt}
+                onGenerate={generate}
+                loggedIn={!!user}
+                onNeedLogin={() => setNeedLogin(true)}
+                spriteGrid={spriteGrid}
+                setSpriteGrid={setSpriteGrid}
+                anim={anim}
+                setAnim={setAnim}
+              />
 
-        {/* 3. Output */}
-        <section className="panel panel-output" aria-labelledby="output-title" aria-busy={busy}>
-          <header className="panel-head">
-            <h2 id="output-title">
-              Image output area <span>이미지 출력영역</span>
-            </h2>
-            {generation?.provider && phase === 'done' && <span className="provider-tag">{generation.provider.split(':')[0]}</span>}
-          </header>
-          <OutputPanel
-            phase={phase}
-            error={error}
-            generation={generation}
-            onRetry={generate}
-            onShareChange={setGeneration}
-            onUseAsBase={() => {
-              setBaseId(generation.id)
-              setUseBase(true)
-              changeMode('ANIMATION')
-              toast('이 결과를 기준 캐릭터로 애니메이션을 만들어요.')
-            }}
-          />
-          <StyleSeedPanel
-            style={style}
-            setStyle={setStyle}
-            level={level}
-            setLevel={setLevel}
-            seed={seed}
-            setSeed={setSeed}
-            seedLocked={seedLocked}
-            setSeedLocked={setSeedLocked}
-          />
-        </section>
-      </main>
+              <div className="generate-row">
+                <StyleSeedPanel
+                  style={style}
+                  setStyle={setStyle}
+                  level={level}
+                  setLevel={setLevel}
+                  seed={seed}
+                  setSeed={setSeed}
+                  seedLocked={seedLocked}
+                  setSeedLocked={setSeedLocked}
+                />
+                <button type="button" className="created_btn" style={{ '--ripples': 12 }} onClick={generate} disabled={busy} data-guide="generate">
+                  {busy ? '생성 중…' : '생성하기'}
+                </button>
+              </div>
+            </div>
+
+            <div className="right-section" aria-busy={busy}>
+              <OutputPanel
+                phase={phase}
+                error={error}
+                generation={generation}
+                onRetry={generate}
+                onShareChange={setGeneration}
+                onUseAsBase={() => {
+                  setBaseId(generation.id)
+                  setUseBase(true)
+                  changeMode('ANIMATION')
+                  toast('이 결과를 기준 캐릭터로 애니메이션을 만들어요.')
+                }}
+              />
+            </div>
+          </main>
+        </div>
+      </div>
 
       <AlertModal open={!!alert} onClose={() => setAlert(null)} message={alert?.message} />
 
@@ -412,11 +389,6 @@ export default function CreatePage() {
           <p>{limit?.message}</p>
           <p className="limit-sub">생성 횟수는 매일 자정(한국 시간)에 다시 채워져요. 실패한 생성은 횟수에서 빠져요.</p>
           <div className="limit-actions">
-            {limit?.code === 'LIMIT_USER' && user?.tier !== 'SUBSCRIBER' && (
-              <button type="button" className="btn btn-purple btn-block" onClick={() => navigate('/store/subscribe')}>
-                구독하고 생성 횟수 늘리기
-              </button>
-            )}
             <button type="button" className="btn btn-ghost-dark btn-block" onClick={() => setLimit(null)}>
               확인
             </button>

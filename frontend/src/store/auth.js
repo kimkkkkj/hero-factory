@@ -48,4 +48,4 @@ export const useAuth = create((set, get) => ({
   },
 }))
 
-export const tierLabel = (user) => (user?.role === 'ADMIN' ? '관리자' : user?.tier === 'SUBSCRIBER' ? '구독회원' : '일반회원')
+export const roleLabel = (user) => (user?.role === 'ADMIN' ? '관리자' : '일반회원')

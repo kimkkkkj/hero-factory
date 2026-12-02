@@ -152,75 +152,11 @@
   max-width: 320px;
 }
 
-.select-sm {
-  height: 32px;
-  padding: 0 var(--sp-2);
-  width: auto;
-}
-
-.chips-light {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-1);
-  margin-bottom: var(--sp-4);
-}
-
-.chips-light button {
-  height: 34px;
-  padding: 0 var(--sp-4);
-  border-radius: var(--r-pill);
-  background: var(--c-white);
-  border: 1px solid var(--c-line);
-  font-size: var(--fs-13);
-}
-
-.chips-light button[aria-selected='true'] {
-  background: var(--c-black);
-  color: var(--c-white);
-  border-color: var(--c-black);
-}
-
-.row-actions {
-  display: flex;
-  gap: var(--sp-1);
-  white-space: nowrap;
-}
-
 .cell-prompt {
   max-width: 280px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.inq-admin {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-  margin-bottom: var(--sp-4);
-}
-
-.inq-content {
-  margin-bottom: var(--sp-3);
-  white-space: pre-line;
-  color: var(--c-text-2);
-}
-
-.inq-admin .inq-answer {
-  margin-bottom: var(--sp-3);
-}
-
-.admin-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-}
-
-.check-inline {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-size: var(--fs-14);
 }
 
 .my-card .pagination {
