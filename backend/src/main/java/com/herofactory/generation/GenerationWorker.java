@@ -79,7 +79,7 @@ public class GenerationWorker {
                 x.setDurationMs(ms);
                 x.setCompletedAt(LocalDateTime.now());
                 notificationService.notify(x.getUserId(), "GENERATION_DONE",
-                        "%s 생성이 완료되었어요. 결과를 확인해 보세요!".formatted(modeLabel(x.getMode())),
+                        subject(x) + " 완성됐어요",
                         "/create?open=" + x.getId());
             }));
         } catch (AiClientException e) {
@@ -98,13 +98,29 @@ public class GenerationWorker {
                     usageLimitService.refund(u, x.getClientIp(), x.getCreatedAt().atZone(java.time.ZoneId.systemDefault())
                             .withZoneSameInstant(UsageLimitService.ZONE).toLocalDate()));
             notificationService.notify(x.getUserId(), "GENERATION_FAILED",
-                    "%s 생성에 실패했어요. 생성 횟수는 차감되지 않았어요.".formatted(modeLabel(x.getMode())),
+                    subject(x) + " 만들지 못했어요 · 횟수는 그대로예요",
                     "/create?open=" + x.getId());
         }));
     }
 
     private static int elapsed(long started) {
         return (int) Duration.ofNanos(System.nanoTime() - started).toMillis();
+    }
+
+    /** 알림 주어: 프롬프트가 있으면 ‘앞부분…’, 없으면 '스케치로 그린 캐릭터' 처럼 무엇을 만들었는지로. */
+    static String subject(Generation g) {
+        String p = g.getPrompt() == null ? "" : g.getPrompt().strip();
+        if (p.isEmpty()) return "스케치로 그린 " + modeNoun(g.getMode());
+        return "‘" + (p.length() > 22 ? p.substring(0, 22).strip() + "…" : p) + "’";
+    }
+
+    static String modeNoun(Generation.Mode m) {
+        return switch (m) {
+            case OBJECT -> "캐릭터";
+            case SPRITE -> "스프라이트 시트";
+            case UI -> "UI 키트";
+            case ANIMATION -> "애니메이션";
+        };
     }
 
     static String modeLabel(Generation.Mode m) {
