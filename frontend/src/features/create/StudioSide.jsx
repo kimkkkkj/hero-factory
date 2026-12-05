@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import useFocusTrap from '../../hooks/useFocusTrap'
 import { Link, useNavigate } from 'react-router-dom'
 import { generationApi } from '../../api'
 import { LOGO_SRC } from '../../components/Logo'
@@ -121,12 +123,45 @@ function agoText(iso) {
 const STATUS_TEXT = { PENDING: '대기 중', RUNNING: '만드는 중', FAILED: '실패' }
 
 /** 최근에 만든 결과 16개를 글 목록으로: 상태 점 · 설명 · 모드와 시간. 누르면 그 작업을 다시 연다 */
+/**
+ * 지우기 확인 창: 스케치판 한가운데 뜬다. 무엇을 지우는지(설명) 보여 주고 '되돌릴 수 없다'를 알린다.
+ * 생성 화면의 색(라이트 · 다크)을 그대로 쓰도록 .studio 안에 띄운다.
+ */
+function ConfirmDelete({ item, busy, onCancel, onConfirm }) {
+  const ref = useRef(null)
+  useFocusTrap(!!item, ref, busy ? undefined : onCancel)
+  const host = typeof document !== 'undefined' ? document.querySelector('.studio') : null
+  if (!item || !host) return null
+  return createPortal(
+    <div className="cd-backdrop" onMouseDown={(e) => e.target === e.currentTarget && !busy && onCancel()}>
+      <div ref={ref} className="cd" role="alertdialog" aria-modal="true" aria-labelledby="cd-title" aria-describedby="cd-desc">
+        <h2 id="cd-title">이 결과를 지울까요?</h2>
+        <p className="cd-item" title={item.prompt || ''}>
+          {item.prompt || '스케치로 만든 결과'}
+        </p>
+        <p id="cd-desc" className="cd-desc">
+          지운 결과는 되돌릴 수 없어요. 공유 링크도 더 이상 열리지 않아요.
+        </p>
+        <div className="cd-actions">
+          <button type="button" className="cd-btn" onClick={onCancel} disabled={busy}>
+            취소
+          </button>
+          <button type="button" className="cd-btn is-danger" onClick={onConfirm} disabled={busy} data-autofocus>
+            {busy ? '지우는 중…' : '지우기'}
+          </button>
+        </div>
+      </div>
+    </div>,
+    host,
+  )
+}
+
 function Recent({ reloadKey, currentId, onDeleted }) {
   const user = useAuth((s) => s.user)
   const navigate = useNavigate()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
-  // 지우기: 휴지통을 누르면 그 줄이 '지울까요?'로 바뀌고, 한 번 더 확인해야 지운다
+  // 지우기: 휴지통을 누르면 가운데에 확인 창이 뜨고, 거기서 한 번 더 눌러야 지운다
   const [asking, setAsking] = useState(null)
   const [removing, setRemoving] = useState(null)
   const remove = async (id) => {
@@ -135,7 +170,6 @@ function Recent({ reloadKey, currentId, onDeleted }) {
       await generationApi.remove(id)
       setData((d) => ({ ...d, items: d.items.filter((x) => x.id !== id) }))
       onDeleted?.(id)
-      toast('지웠어요.')
     } catch (e) {
       toast(e.message || '지우지 못했어요.', 'error')
     } finally {
@@ -171,18 +205,7 @@ function Recent({ reloadKey, currentId, onDeleted }) {
   if (data.items.length === 0) return <p className="lp-empty">아직 만든 결과가 없어요. 첫 리소스를 만들어 보세요.</p>
   return (
     <div className="lp-list">
-      {data.items.map((g) =>
-        asking === g.id ? (
-          <div key={g.id} className="lp-row is-asking" role="group" aria-label="지우기 확인">
-            <span className="lp-row-title">지울까요?</span>
-            <button type="button" className="lp-ask" onClick={() => setAsking(null)} disabled={removing === g.id}>
-              취소
-            </button>
-            <button type="button" className="lp-ask is-danger" onClick={() => remove(g.id)} disabled={removing === g.id} autoFocus>
-              {removing === g.id ? '지우는 중' : '지우기'}
-            </button>
-          </div>
-        ) : (
+      {data.items.map((g) => (
           <div key={g.id} className={`lp-row ${g.id === currentId ? 'is-on' : ''}`}>
             <button type="button" className="lp-row-main" onClick={() => navigate(`/create?open=${g.id}`)} title={`${MODE_LABEL[g.mode]} · ${g.prompt || '스케치만 사용'}`}>
               <span className="lp-row-title">{g.prompt || '스케치로 만든 결과'}</span>
@@ -195,8 +218,8 @@ function Recent({ reloadKey, currentId, onDeleted }) {
               </svg>
             </button>
           </div>
-        ),
-      )}
+      ))}
+      <ConfirmDelete item={data.items.find((x) => x.id === asking)} busy={removing !== null} onCancel={() => setAsking(null)} onConfirm={() => remove(asking)} />
     </div>
   )
 }

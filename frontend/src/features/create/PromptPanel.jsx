@@ -50,7 +50,8 @@ function Recommend({ prompt, mode, onPick, loggedIn, onNeedLogin }) {
   return (
     <div className="recommend" ref={ref} data-guide="recommend">
       <button type="button" className="prompt-link" onClick={load} disabled={state === 'loading'} aria-expanded={open}>
-        <LineIcon name="bulb" size={15} /> {state === 'done' ? '다시 추천' : '추천'}
+        <LineIcon name="idea" size={14} />
+        <span>{state === 'done' ? '다시 추천' : '추천'}</span>
       </button>
       {open && (
         <div className="recommend-pop" role="dialog" aria-label="추천 문장">
@@ -138,7 +139,7 @@ export default function PromptPanel({ mode, prompt, setPrompt, onGenerate, busy,
           {prompt.length}/{MAX_PROMPT}
         </span>
         <button type="button" className={`cp-go ${ready ? 'is-ready' : ''}`} onClick={onGenerate} disabled={busy} data-guide="generate">
-          <LineIcon name="spark" size={17} />
+          <LineIcon name="spark" size={19} />
           {busy ? '생성 중…' : '생성하기'}
         </button>
       </div>
