@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { generationApi } from '../../api'
 import Icon from '../../components/Icon'
+import LineIcon from './LineIcon'
 import { toast } from '../../store/ui'
 import { MAX_PROMPT, PLACEHOLDERS } from './constants'
 
@@ -49,7 +50,7 @@ function Recommend({ prompt, mode, onPick, loggedIn, onNeedLogin }) {
   return (
     <div className="recommend" ref={ref} data-guide="recommend">
       <button type="button" className="prompt-link" onClick={load} disabled={state === 'loading'} aria-expanded={open}>
-        <Icon name="sparkle" size={12} /> {state === 'done' ? '다시 추천' : '추천'}
+        <LineIcon name="bulb" size={15} /> {state === 'done' ? '다시 추천' : '추천'}
       </button>
       {open && (
         <div className="recommend-pop" role="dialog" aria-label="추천 문장">
@@ -137,7 +138,7 @@ export default function PromptPanel({ mode, prompt, setPrompt, onGenerate, busy,
           {prompt.length}/{MAX_PROMPT}
         </span>
         <button type="button" className={`cp-go ${ready ? 'is-ready' : ''}`} onClick={onGenerate} disabled={busy} data-guide="generate">
-          <Icon name="sparkle" size={15} />
+          <LineIcon name="spark" size={17} />
           {busy ? '생성 중…' : '생성하기'}
         </button>
       </div>

@@ -1,14 +1,14 @@
 import { useRef } from 'react'
-import Icon from '../../../components/Icon'
+import LineIcon from '../LineIcon'
 
 export const ZOOM_MIN = 0.25
 export const ZOOM_MAX = 3
 
 /** 도구 막대 버튼. 마우스를 올리면 아래에 이름 · 단축키 말풍선(data-tip)이 뜬다 */
-function Btn({ icon, label, tip, size = 18, className = '', ...rest }) {
+function Btn({ icon, label, tip, size = 20, className = '', ...rest }) {
   return (
     <button type="button" className={`tb-btn ${className}`} aria-label={label} data-tip={tip || label} {...rest}>
-      <Icon name={icon} size={size} />
+      <LineIcon name={icon} size={size} />
     </button>
   )
 }
@@ -17,12 +17,12 @@ function Btn({ icon, label, tip, size = 18, className = '', ...rest }) {
 export function ZoomControl({ zoom, onZoom, onFit }) {
   return (
     <div className="tb tb-mini" role="group" aria-label="화면 배율">
-      <Btn icon="fit" label="화면 맞춤" tip="그린 것 전체 보기 · Shift 1" size={16} className="is-sm" onClick={onFit} />
-      <Btn icon="minus" label="축소" tip="축소 · Ctrl −  /  Ctrl + 휠" size={14} className="is-sm" onClick={() => onZoom(zoom / 1.25)} disabled={zoom <= ZOOM_MIN} />
+      <Btn icon="fit" label="화면 맞춤" tip="그린 것 전체 보기 · Shift 1" size={18} className="is-sm" onClick={onFit} />
+      <Btn icon="minus" label="축소" tip="축소 · Ctrl −  /  Ctrl + 휠" size={18} className="is-sm" onClick={() => onZoom(zoom / 1.25)} disabled={zoom <= ZOOM_MIN} />
       <button type="button" className="tb-zoom-val" onClick={() => onZoom(1)} data-tip="100%로 · Ctrl 0" aria-label={`배율 ${Math.round(zoom * 100)}%, 누르면 100%`}>
         {Math.round(zoom * 100)}%
       </button>
-      <Btn icon="plus" label="확대" tip="확대 · Ctrl =  /  Ctrl + 휠" size={14} className="is-sm" onClick={() => onZoom(zoom * 1.25)} disabled={zoom >= ZOOM_MAX} />
+      <Btn icon="plus" label="확대" tip="확대 · Ctrl =  /  Ctrl + 휠" size={18} className="is-sm" onClick={() => onZoom(zoom * 1.25)} disabled={zoom >= ZOOM_MAX} />
     </div>
   )
 }

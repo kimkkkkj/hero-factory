@@ -2608,7 +2608,7 @@
 }
 
 .studio.ps-contrast.is-left-collapsed {
-  --lp-w: 76px;
+  --lp-w: 60px;
 }
 
 .studio.ps-contrast .lp,
@@ -2878,21 +2878,52 @@
 
 .studio .lp-idx .lp-mode {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 2px;
-  height: 52px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  height: 42px;
   padding: 0 12px;
   border-radius: 8px;
   color: var(--s-text);
 }
 
 .studio .lp-idx .lp-mode-name {
-  flex: none;
-  font-size: 14.5px;
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* 이름 옆 한국어 설명: 얇고 흐리게 */
+.studio .lp-idx .lp-mode-name small {
+  overflow: hidden;
+  color: var(--s-faint);
+  font-size: 12px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+
+.studio .lp-idx .lp-mode.is-on .lp-mode-name small {
+  color: var(--s-on-ink);
+  opacity: 0.6;
+}
+
+.studio .lp-idx .lp-mode-ic {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  flex-shrink: 0;
+  color: var(--s-muted);
+}
+
+.studio .lp-idx .lp-mode.is-on .lp-mode-ic {
+  color: var(--s-on-ink);
 }
 
 .studio .lp-idx .lp-mode-desc {
@@ -2937,6 +2968,94 @@
   background: var(--s-raise-2);
 }
 
+/* 최근 한 줄: 여는 단추(제목 · 시간) + 마우스를 올리면 시간 자리에 겹쳐 나타나는 휴지통 */
+.studio .lp .lp-row {
+  position: relative;
+  padding: 0;
+}
+
+.studio .lp .lp-row:hover {
+  background: var(--s-raise);
+}
+
+.studio .lp-row-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 6px;
+  border-radius: 6px;
+  text-align: left;
+}
+
+.studio .lp-row-del {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--s-muted);
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+}
+
+.studio .lp .lp-row:hover .lp-row-del,
+.studio .lp-row-del:focus-visible {
+  opacity: 1;
+}
+
+.studio .lp .lp-row:hover .lp-row-when {
+  opacity: 0;
+}
+
+.studio .lp-row-del:hover {
+  background: var(--s-raise-2);
+  color: var(--s-danger);
+}
+
+/* 지울까요? 확인 줄 */
+.studio .lp .lp-row.is-asking {
+  gap: 4px;
+  padding: 0 4px 0 6px;
+  background: var(--s-raise);
+}
+
+.studio .lp-row.is-asking .lp-row-title {
+  color: var(--s-muted);
+}
+
+.studio .lp-ask {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 6px;
+  color: var(--s-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.studio .lp-ask:hover:not(:disabled) {
+  background: var(--s-raise-2);
+  color: var(--s-text);
+}
+
+.studio .lp-ask.is-danger {
+  background: var(--s-danger);
+  color: #fff;
+  font-weight: 600;
+}
+
+.studio .lp-ask.is-danger:hover:not(:disabled) {
+  background: var(--s-danger);
+  color: #fff;
+  filter: brightness(0.95);
+}
+
 .studio .lp-row-title {
   flex: 1;
   min-width: 0;
@@ -2965,6 +3084,79 @@
 .studio .lp .lp-row.is-skel .lp-skel-line {
   width: 85%;
   height: 10px;
+}
+
+/* ---------- 왼쪽 접힌 띠: 아이콘만, 마우스를 올리면 오른쪽에 이름 ---------- */
+.studio .lp.is-rail {
+  gap: 6px;
+  padding: 14px 0 12px;
+}
+
+.studio .rl-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 6px;
+  padding: 10px 0;
+  border-top: 1px solid var(--s-line);
+  border-bottom: 1px solid var(--s-line);
+}
+
+.studio .rl-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  color: var(--s-muted);
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.studio .rl-btn:hover:not(:disabled) {
+  background: var(--s-raise);
+  color: var(--s-text);
+}
+
+.studio .rl-btn.is-on,
+.studio .rl-btn.is-on:hover {
+  background: var(--s-ink);
+  color: var(--s-on-ink);
+}
+
+.studio .rl-btn:disabled:not(.is-on) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.studio .rl-btn[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 10px);
+  z-index: 10;
+  padding: 5px 9px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 7px;
+  background: var(--s-tooltip);
+  color: var(--s-text);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-4px, -50%);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  pointer-events: none;
+}
+
+.studio .rl-btn:hover::after,
+.studio .rl-btn:focus-visible::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.studio .rl-foot {
+  margin-top: auto;
 }
 
 /* ---------- 좁은 화면 ---------- */

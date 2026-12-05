@@ -4,10 +4,56 @@ import { generationApi } from '../../api'
 import { LOGO_SRC } from '../../components/Logo'
 import Icon from '../../components/Icon'
 import { roleLabel, useAuth } from '../../store/auth'
+import { toast } from '../../store/ui'
 import { MODE_LABEL } from '../../utils/format'
 import { MODES } from './constants'
 
-const MODE_ICON = { OBJECT: 'cube', SPRITE: 'grid', UI: 'layout', ANIMATION: 'film' }
+/** 모드 아이콘: 가는 선으로 직접 그린 것(테마 토글 · 접기 아이콘과 같은 선 굵기) */
+const MODE_PATHS = {
+  // 캐릭터·오브젝트: 사람 실루엣(머리 · 어깨) + 작은 반짝임
+  OBJECT: (
+    <>
+      <circle cx="11" cy="8.5" r="3.6" />
+      <path d="M4.5 20c.7-3.7 3.2-5.8 6.5-5.8s5.8 2.1 6.5 5.8" />
+      <path d="M19 3v3.2M17.4 4.6h3.2" />
+    </>
+  ),
+  // 스프라이트 시트: 3 × 3 칸으로 나뉜 한 장
+  SPRITE: (
+    <>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="3.5" />
+      <path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17" />
+    </>
+  ),
+  // 게임 UI: 켜진 스위치와 슬라이더
+  UI: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="7" rx="3.5" />
+      <circle cx="16.8" cy="8" r="1.6" fill="currentColor" />
+      <path d="M4 17.5h2.8M11.2 17.5H20" />
+      <circle cx="9" cy="17.5" r="2.2" />
+    </>
+  ),
+  // 애니메이션: 튀어 오르는 공과 움직임 선
+  ANIMATION: (
+    <>
+      <circle cx="15.5" cy="9.5" r="4.5" />
+      <path d="M3.5 7.5h4M2.5 11.5h5M4 15.5h4.5" />
+      <path d="M11 20.5h9" />
+    </>
+  ),
+}
+
+/** 목록에서 이름 옆에 붙는 짧은 한국어 이름(한 줄에 들어가도록) */
+const MODE_KO = { OBJECT: '캐릭터·오브젝트', SPRITE: '스프라이트', UI: '게임 UI', ANIMATION: '애니메이션' }
+
+function ModeIcon({ mode, size = 18 }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {MODE_PATHS[mode]}
+    </svg>
+  )
+}
 
 /** 모드 목록: 아이콘 + 이름 + 숫자 단축키(1~4). 방향키로도 옮겨 다닌다 */
 function ModeList({ mode, onModeChange, busy, rail }) {
@@ -40,15 +86,14 @@ function ModeList({ mode, onModeChange, busy, rail }) {
           title={rail ? m.label : m.desc}
           aria-label={rail ? m.label : undefined}
         >
-          {rail ? (
-            <span className="lp-mode-ic" aria-hidden>
-              <Icon name={MODE_ICON[m.key]} size={16} />
+          <span className="lp-mode-ic" aria-hidden>
+            <ModeIcon mode={m.key} />
+          </span>
+          {!rail && (
+            <span className="lp-mode-name">
+              {m.label}
+              <small>{MODE_KO[m.key]}</small>
             </span>
-          ) : (
-            <>
-              <span className="lp-mode-name">{m.label}</span>
-              <span className="lp-mode-desc">{m.desc}</span>
-            </>
           )}
         </button>
       ))}
@@ -76,11 +121,28 @@ function agoText(iso) {
 const STATUS_TEXT = { PENDING: '대기 중', RUNNING: '만드는 중', FAILED: '실패' }
 
 /** 최근에 만든 결과 16개를 글 목록으로: 상태 점 · 설명 · 모드와 시간. 누르면 그 작업을 다시 연다 */
-function Recent({ reloadKey, currentId }) {
+function Recent({ reloadKey, currentId, onDeleted }) {
   const user = useAuth((s) => s.user)
   const navigate = useNavigate()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
+  // 지우기: 휴지통을 누르면 그 줄이 '지울까요?'로 바뀌고, 한 번 더 확인해야 지운다
+  const [asking, setAsking] = useState(null)
+  const [removing, setRemoving] = useState(null)
+  const remove = async (id) => {
+    setRemoving(id)
+    try {
+      await generationApi.remove(id)
+      setData((d) => ({ ...d, items: d.items.filter((x) => x.id !== id) }))
+      onDeleted?.(id)
+      toast('지웠어요.')
+    } catch (e) {
+      toast(e.message || '지우지 못했어요.', 'error')
+    } finally {
+      setRemoving(null)
+      setAsking(null)
+    }
+  }
 
   useEffect(() => {
     if (!user) return undefined
@@ -109,18 +171,32 @@ function Recent({ reloadKey, currentId }) {
   if (data.items.length === 0) return <p className="lp-empty">아직 만든 결과가 없어요. 첫 리소스를 만들어 보세요.</p>
   return (
     <div className="lp-list">
-      {data.items.map((g) => (
-        <button
-          key={g.id}
-          type="button"
-          className={`lp-row ${g.id === currentId ? 'is-on' : ''}`}
-          onClick={() => navigate(`/create?open=${g.id}`)}
-          title={`${MODE_LABEL[g.mode]} · ${g.prompt || '스케치만 사용'}`}
-        >
-          <span className="lp-row-title">{g.prompt || '스케치로 만든 결과'}</span>
-          <span className={`lp-row-when s-${g.status}`}>{STATUS_TEXT[g.status] ?? ago(g.createdAt, true)}</span>
-        </button>
-      ))}
+      {data.items.map((g) =>
+        asking === g.id ? (
+          <div key={g.id} className="lp-row is-asking" role="group" aria-label="지우기 확인">
+            <span className="lp-row-title">지울까요?</span>
+            <button type="button" className="lp-ask" onClick={() => setAsking(null)} disabled={removing === g.id}>
+              취소
+            </button>
+            <button type="button" className="lp-ask is-danger" onClick={() => remove(g.id)} disabled={removing === g.id} autoFocus>
+              {removing === g.id ? '지우는 중' : '지우기'}
+            </button>
+          </div>
+        ) : (
+          <div key={g.id} className={`lp-row ${g.id === currentId ? 'is-on' : ''}`}>
+            <button type="button" className="lp-row-main" onClick={() => navigate(`/create?open=${g.id}`)} title={`${MODE_LABEL[g.mode]} · ${g.prompt || '스케치만 사용'}`}>
+              <span className="lp-row-title">{g.prompt || '스케치로 만든 결과'}</span>
+              <span className={`lp-row-when s-${g.status}`}>{STATUS_TEXT[g.status] ?? ago(g.createdAt, true)}</span>
+            </button>
+            {/* 마우스를 올리면 시간 자리에 휴지통이 나타난다 */}
+            <button type="button" className="lp-row-del" onClick={() => setAsking(g.id)} aria-label="이 결과 지우기" title="지우기">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M4.5 7h15M9.5 7V5.3a1.3 1.3 0 0 1 1.3-1.3h2.4a1.3 1.3 0 0 1 1.3 1.3V7M6.5 7l.8 11.1a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9L17.5 7" />
+              </svg>
+            </button>
+          </div>
+        ),
+      )}
     </div>
   )
 }
@@ -205,113 +281,14 @@ function Account({ user, compact }) {
   )
 }
 
-const DOCK_LABEL = { OBJECT: 'Object', SPRITE: 'Sprite', UI: 'UI/UX', ANIMATION: 'Anim' }
-
-/**
- * 독 모양 왼쪽 패널: 굵은 세로 띠(아이콘 + 아래 작은 이름). 내역은 옆으로 열리는 서랍.
- * 서랍은 스케치판 위에 겹쳐 열리므로 작업대 폭은 그대로다.
- */
-function Dock({ theme, onToggleTheme, mode, onModeChange, busy, reloadKey, currentId }) {
-  const user = useAuth((s) => s.user)
-  const usage = user?.usage
-  const [drawer, setDrawer] = useState(false)
-  const items = useRef([])
-  const onKey = (e, i) => {
-    let next = null
-    if (e.key === 'ArrowDown') next = (i + 1) % MODES.length
-    if (e.key === 'ArrowUp') next = (i - 1 + MODES.length) % MODES.length
-    if (next === null) return
-    e.preventDefault()
-    onModeChange(MODES[next].key)
-    items.current[next]?.focus()
-  }
-  // 서랍이 열려 있을 때 Esc 로 닫기
-  useEffect(() => {
-    if (!drawer) return undefined
-    const onEsc = (e) => e.key === 'Escape' && setDrawer(false)
-    window.addEventListener('keydown', onEsc)
-    return () => window.removeEventListener('keydown', onEsc)
-  }, [drawer])
-
+/** 패널 접기 · 펼치기 아이콘: 둥근 네모 안에 왼쪽 칸 선(가는 선). open 이면 왼쪽 칸이 채워진다 */
+function SidebarIcon({ open }) {
   return (
-    <aside className="lp is-dock" aria-label="모드와 내역">
-      <nav className="dk">
-        <Link to="/" className="dk-logo" aria-label="히어로팩토리 홈" title="홈">
-          H
-        </Link>
-        <div className="dk-modes" role="tablist" aria-label="생성 모드" aria-orientation="vertical" data-guide="modes">
-          {MODES.map((m, i) => (
-            <button
-              key={m.key}
-              ref={(el) => (items.current[i] = el)}
-              type="button"
-              role="tab"
-              id={`tab-${m.key}`}
-              aria-selected={mode === m.key}
-              aria-controls="create-workspace"
-              tabIndex={mode === m.key ? 0 : -1}
-              className={`dk-item ${mode === m.key ? 'is-on' : ''}`}
-              onClick={() => onModeChange(m.key)}
-              onKeyDown={(e) => onKey(e, i)}
-              disabled={busy}
-              title={`${m.label} · ${i + 1}`}
-            >
-              <span className="dk-ic" aria-hidden>
-                <Icon name={MODE_ICON[m.key]} size={18} />
-              </span>
-              <span className="dk-label">{DOCK_LABEL[m.key]}</span>
-            </button>
-          ))}
-        </div>
-        <span className="dk-sep" aria-hidden />
-        <button type="button" className={`dk-item ${drawer ? 'is-open' : ''}`} aria-expanded={drawer} onClick={() => setDrawer((v) => !v)}>
-          <span className="dk-ic" aria-hidden>
-            <Icon name="clock" size={18} />
-          </span>
-          <span className="dk-label">내역</span>
-        </button>
-        <div className="dk-foot">
-          <button type="button" className="dk-item" onClick={onToggleTheme} aria-label={theme === 'light' ? '다크 모드로' : '라이트 모드로'}>
-            <span className="dk-ic" aria-hidden>
-              <Icon name={theme === 'light' ? 'moon' : 'sun'} size={17} />
-            </span>
-            <span className="dk-label">{theme === 'light' ? '다크' : '라이트'}</span>
-          </button>
-          {user ? (
-            <Account user={user} compact />
-          ) : (
-            <Link to="/login?next=/create" className="dk-item">
-              <span className="dk-ic" aria-hidden>
-                <Icon name="user" size={17} />
-              </span>
-              <span className="dk-label">로그인</span>
-            </Link>
-          )}
-        </div>
-      </nav>
-
-      {drawer && (
-        <div className="dk-drawer" role="dialog" aria-label="최근 내역">
-          <div className="dk-drawer-head">
-            <div>
-              <strong>최근 내역</strong>
-              <span>{!user ? '로그인하면 하루 5회' : usage?.unlimited ? '무제한으로 만들 수 있어요' : `오늘 ${usage?.remaining ?? '-'} / ${usage?.limit ?? '-'}회 남음`}</span>
-            </div>
-            <button type="button" className="st-iconbtn" onClick={() => setDrawer(false)} aria-label="서랍 닫기">
-              <Icon name="close" size={16} />
-            </button>
-          </div>
-          <div className="lp-scroll">
-            <Recent reloadKey={reloadKey} currentId={currentId} />
-          </div>
-          {user && (
-            <Link to="/create/history" className="lp-more dk-more">
-              내 작업함에서 모두 보기 <Icon name="right" size={12} />
-            </Link>
-          )}
-        </div>
-      )}
-    </aside>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden>
+      <rect x="3" y="4.5" width="18" height="15" rx="3.5" />
+      <path d="M9.5 4.5v15" />
+      {open && <rect x="5" y="7" width="2.6" height="10" rx="1" fill="currentColor" stroke="none" opacity="0.55" />}
+    </svg>
   )
 }
 
@@ -319,28 +296,19 @@ function Dock({ theme, onToggleTheme, mode, onModeChange, busy, reloadKey, curre
  * 생성 화면 왼쪽 패널: 로고 · 접기 버튼 · 남은 횟수 · [모드 | 내역] 탭 · 계정.
  * 접으면 아이콘만 있는 좁은 띠가 되고, 그 자리만큼 작업대가 넓어진다.
  */
-export default function StudioSide(props) {
-  if (props.variant === 'dock') return <Dock {...props} />
-  return <SidePanel {...props} />
-}
-
-function SidePanel({ theme, onToggleTheme, mode, onModeChange, busy, reloadKey, currentId, collapsed, onToggle }) {
+export default function StudioSide({ theme, onToggleTheme, mode, onModeChange, busy, reloadKey, currentId, collapsed, onToggle, onDeleted }) {
   const user = useAuth((s) => s.user)
   const usage = user?.usage
   const empty = usage && !usage.unlimited && usage.remaining === 0
 
-  // 접힌 띠: 아이콘마다 아래에 작은 이름을 달아 무엇인지 바로 보이게
+  // 접힌 띠: 펼치기 · 모드 아이콘 · 최근 · 계정만. 마우스를 올리면 오른쪽에 이름이 뜬다
   if (collapsed)
     return (
       <aside className="lp is-rail" aria-label="모드">
-        <button type="button" className="dk-item" onClick={onToggle} aria-label="왼쪽 패널 펼치기">
-          <span className="dk-ic" aria-hidden>
-            <Icon name="sidebar" size={17} />
-          </span>
-          <span className="dk-label">펼치기</span>
+        <button type="button" className="rl-btn" onClick={onToggle} aria-label="왼쪽 패널 펼치기" data-tip="펼치기">
+          <SidebarIcon />
         </button>
-        <span className="dk-sep" aria-hidden />
-        <div className="dk-modes" role="tablist" aria-label="생성 모드" aria-orientation="vertical" data-guide="modes">
+        <div className="rl-modes" role="tablist" aria-label="생성 모드" aria-orientation="vertical" data-guide="modes">
           {MODES.map((m) => (
             <button
               key={m.key}
@@ -349,34 +317,20 @@ function SidePanel({ theme, onToggleTheme, mode, onModeChange, busy, reloadKey, 
               id={`tab-${m.key}`}
               aria-selected={mode === m.key}
               aria-controls="create-workspace"
-              className={`dk-item ${mode === m.key ? 'is-on' : ''}`}
+              aria-label={m.label}
+              className={`rl-btn ${mode === m.key ? 'is-on' : ''}`}
               onClick={() => onModeChange(m.key)}
               disabled={busy}
-              title={m.desc}
+              data-tip={m.label}
             >
-              <span className="dk-ic" aria-hidden>
-                <Icon name={MODE_ICON[m.key]} size={17} />
-              </span>
-              <span className="dk-label">{DOCK_LABEL[m.key]}</span>
+              <ModeIcon mode={m.key} size={19} />
             </button>
           ))}
         </div>
-        <span className="dk-sep" aria-hidden />
-        <button type="button" className="dk-item" onClick={onToggle} aria-label="최근 작업 보기(패널 펼치기)">
-          <span className="dk-ic" aria-hidden>
-            <Icon name="clock" size={17} />
-          </span>
-          <span className="dk-label">최근</span>
+        <button type="button" className="rl-btn" onClick={onToggle} aria-label="최근 작업 보기(패널 펼치기)" data-tip="최근 작업">
+          <Icon name="clock" size={17} />
         </button>
-        <div className="dk-foot">
-          <button type="button" className="dk-item" onClick={onToggleTheme} aria-label={theme === 'light' ? '다크 모드로' : '라이트 모드로'}>
-            <span className="dk-ic" aria-hidden>
-              <Icon name={theme === 'light' ? 'moon' : 'sun'} size={17} />
-            </span>
-            <span className="dk-label">{theme === 'light' ? '다크로' : '라이트로'}</span>
-          </button>
-          {user && <Account user={user} compact />}
-        </div>
+        <div className="rl-foot">{user && <Account user={user} compact />}</div>
       </aside>
     )
 
@@ -388,12 +342,11 @@ function SidePanel({ theme, onToggleTheme, mode, onModeChange, busy, reloadKey, 
           <img src={LOGO_SRC} alt="히어로팩토리" />
         </Link>
         <button type="button" className="st-iconbtn" onClick={onToggle} aria-label="왼쪽 패널 접기" title="접기">
-          <Icon name="sidebar" size={17} />
+          <SidebarIcon open />
         </button>
       </div>
 
       <div className="lp-scroll">
-        <h3 className="lp-sec">만들기</h3>
         <ModeList mode={mode} onModeChange={onModeChange} busy={busy} />
 
         <div className="lp-sec-row">
@@ -404,7 +357,7 @@ function SidePanel({ theme, onToggleTheme, mode, onModeChange, busy, reloadKey, 
             </Link>
           )}
         </div>
-        <Recent reloadKey={reloadKey} currentId={currentId} />
+        <Recent reloadKey={reloadKey} currentId={currentId} onDeleted={onDeleted} />
       </div>
 
       <div className="lp-foot">

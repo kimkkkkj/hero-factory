@@ -375,7 +375,16 @@ export default function CreatePage() {
 
   return (
     <div className={`studio create-page-studio ps-contrast ${leftCollapsed ? 'is-left-collapsed' : ''} ${theme === 'light' ? 'is-light' : ''}`}>
-      <StudioSide mode={mode} onModeChange={changeMode} busy={busy} reloadKey={`${generation?.id ?? ''}-${generation?.status ?? ''}`} currentId={generation?.id} collapsed={leftCollapsed} onToggle={toggleLeft} guideOpen={guideOpen} theme={theme} onToggleTheme={toggleTheme} />
+      <StudioSide
+        onDeleted={(id) => {
+          // 지금 보고 있던 결과를 지웠으면 결과 화면을 비우고 스케치로
+          if (generation?.id === id) {
+            setGeneration(null)
+            setPhase('idle')
+            setView('sketch')
+          }
+        }}
+        mode={mode} onModeChange={changeMode} busy={busy} reloadKey={`${generation?.id ?? ''}-${generation?.status ?? ''}`} currentId={generation?.id} collapsed={leftCollapsed} onToggle={toggleLeft} guideOpen={guideOpen} theme={theme} onToggleTheme={toggleTheme} />
 
       <main id="create-workspace" className="st-stage" role="tabpanel" aria-labelledby={`tab-${mode}`}>
         <div className="st-top">
