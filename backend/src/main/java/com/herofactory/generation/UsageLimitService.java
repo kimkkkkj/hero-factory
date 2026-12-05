@@ -80,7 +80,9 @@ public class UsageLimitService {
                 "오늘 추천 받기 횟수를 모두 사용했어요. 내일 다시 이용해 주세요.");
     }
 
+    /** 상한이 음수(-1 등)면 무제한: 세지도 막지도 않는다. */
     private void take(DailyUsage.Scope scope, String key, LocalDate date, int limit, String code, String message) {
+        if (limit < 0) return;
         rowCreator.ensure(scope, key, date);
         if (repository.incrementIfBelow(scope, key, date, limit) == 0) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, code, message);
