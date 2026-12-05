@@ -1,8 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import Icon from '../../components/Icon'
-import NotificationBell from '../../components/NotificationBell'
-import { useAuth } from '../../store/auth'
 import { ACTIONS, STYLES, randomSeed } from './constants'
 
 /** 펜 색. 첫 칸은 테마의 기본 잉크(다크: 흰색, 라이트: 검은색) */
@@ -201,16 +198,10 @@ export default function Inspector({
   brushDisabled,
   ink = '#ffffff',
 }) {
-  const user = useAuth((s) => s.user)
   const colors = [ink, ...PEN_COLORS]
 
   return (
     <aside className="in" aria-label="생성 설정">
-      <div className="in-head">
-        <strong className="in-title">설정</strong>
-        <div className="in-head-act">{user && <NotificationBell />}</div>
-      </div>
-
       <div className="in-scroll">
         {mode === 'SPRITE' && (
           <Group title="시트">
@@ -299,14 +290,6 @@ export default function Inspector({
             </label>
           </div>
         </Group>
-      </div>
-
-      <div className="in-foot">
-        {user && (
-          <Link to="/create/history" className="in-foot-link">
-            <Icon name="folder" size={13} /> 내 작업함
-          </Link>
-        )}
       </div>
     </aside>
   )

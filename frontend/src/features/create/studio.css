@@ -189,52 +189,174 @@
   position: relative;
 }
 
-/* 안 읽은 수: 오른쪽 위 작은 알약. 패널 색 테두리로 종과 떨어져 보이게 */
+/* 안 읽은 알림: 종 오른쪽 위 작은 점 하나(개수는 창 제목 옆에) */
 .studio .bell-dot {
-  top: 1px;
-  right: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-width: 18px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: 999px;
+  top: 7px;
+  right: 7px;
+  min-width: 0;
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border-radius: 50%;
+  background: #ff5a4f;
   box-shadow: 0 0 0 2px var(--s-panel);
-  font-size: 9.5px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.2px;
-  white-space: nowrap;
-  transform: translate(35%, -25%);
 }
 
-/* 알림 창도 어둡게 */
+/* 알림 창: 패널 색, 줄 대신 여백으로 나눈 목록 */
 .studio .bell-panel {
-  border-color: var(--s-line-2);
+  width: 320px;
+  max-height: 440px;
+  padding: 0 6px 6px;
+  border: 1px solid var(--s-line-2);
   border-radius: 14px;
   background: var(--s-panel);
   color: var(--s-text);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.5);
+  scrollbar-width: thin;
+  scrollbar-color: var(--s-scroll) transparent;
+}
+
+/* 왼쪽 아래 계정 옆에 둘 때: 단추 위로, 왼쪽 맞춤 */
+.studio .bell-up .bell-panel {
+  top: auto;
+  right: auto;
+  bottom: calc(100% + 10px);
+  left: 0;
 }
 
 .studio .bell-head {
-  border-color: var(--s-line);
+  margin: 0 -6px;
+  padding: 14px 16px 10px;
+  border: 0;
   background: var(--s-panel);
 }
 
+.studio .bell-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.studio .bell-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--s-raise-2);
+  color: var(--s-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.studio .bell-readall {
+  color: var(--s-accent, #2f7bff);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.studio .bell-readall:hover {
+  text-decoration: underline;
+}
+
+.studio .bell-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .studio .bell-item {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
   color: var(--s-text);
+}
+
+.studio .bell-item::before {
+  display: none;
 }
 
 .studio .bell-item:hover {
   background: var(--s-raise);
 }
 
+.studio .bell-mark {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin-top: 7px;
+  border-radius: 50%;
+}
+
+.studio .bell-item.unread .bell-mark {
+  background: var(--s-accent, #2f7bff);
+}
+
+.studio .bell-item.unread.is-fail .bell-mark {
+  background: #ff5a4f;
+}
+
+.studio .bell-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.studio .bell-msg {
+  color: var(--s-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.studio .bell-item.unread .bell-msg {
+  color: var(--s-text);
+  font-weight: 500;
+}
+
+.studio .bell-time {
+  font-size: 11.5px;
+}
+
 .studio .bell-time,
 .studio .bell-empty {
   color: var(--s-faint);
+}
+
+.studio .bell-empty {
+  margin: 0;
+  padding: 24px 10px 30px;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* 왼쪽 아래: 계정 + 알림 한 줄 */
+.studio .lp-me-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.studio .lp-me-row .lp-account {
+  flex: 1;
+  min-width: 0;
+}
+
+.studio .lp-me-row .bell-btn,
+.studio .rl-foot .bell-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.studio .rl-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 
 .studio .skeleton {
@@ -3650,4 +3772,29 @@
 .studio .in-bar.is-disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+/* 알림 창은 계정 줄 왼쪽 끝에 맞춰 위로 연다(종 위치가 아니라) */
+.studio .lp-me-row {
+  position: relative;
+}
+
+.studio .lp-me-row .bell {
+  position: static;
+}
+
+/* 계정 줄 옆 종: 이름보다 튀지 않게 작게 */
+.studio .lp-me-row .bell-btn svg,
+.studio .rl-foot .bell-btn svg {
+  width: 14px;
+  height: 14px;
+  font-size: 14px !important;
+}
+
+.studio .lp-me-row .bell-dot,
+.studio .rl-foot .bell-dot {
+  top: 9px;
+  right: 9px;
+  width: 6px;
+  height: 6px;
 }

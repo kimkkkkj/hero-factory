@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { generationApi } from '../../api'
 import { LOGO_SRC } from '../../components/Logo'
 import Icon from '../../components/Icon'
+import NotificationBell from '../../components/NotificationBell'
 import { roleLabel, useAuth } from '../../store/auth'
 import { toast } from '../../store/ui'
 import { MODE_LABEL } from '../../utils/format'
@@ -353,7 +354,10 @@ export default function StudioSide({ theme, onToggleTheme, mode, onModeChange, b
         <button type="button" className="rl-btn" onClick={onToggle} aria-label="최근 작업 보기(패널 펼치기)" data-tip="최근 작업">
           <Icon name="clock" size={17} />
         </button>
-        <div className="rl-foot">{user && <Account user={user} compact />}</div>
+        <div className="rl-foot">
+          {user && <NotificationBell placement="up" />}
+          {user && <Account user={user} compact />}
+        </div>
       </aside>
     )
 
@@ -375,8 +379,8 @@ export default function StudioSide({ theme, onToggleTheme, mode, onModeChange, b
         <div className="lp-sec-row">
           <h3 className="lp-sec">최근</h3>
           {user && (
-            <Link to="/create/history" className="lp-more">
-              모두 보기 <Icon name="right" size={11} />
+            <Link to="/create/history" className="lp-more" title="내 작업함에서 전부 보기">
+              작업함 <Icon name="right" size={11} />
             </Link>
           )}
         </div>
@@ -391,7 +395,10 @@ export default function StudioSide({ theme, onToggleTheme, mode, onModeChange, b
           <ThemeSwitch theme={theme} onToggle={onToggleTheme} />
         </div>
         {user ? (
-          <Account user={user} />
+          <div className="lp-me-row">
+            <Account user={user} />
+            <NotificationBell placement="up" />
+          </div>
         ) : (
           <div className="lp-auth">
             <Link to="/login?next=/create" className="st-btn">

@@ -16,18 +16,12 @@
 
 .bell-dot {
   position: absolute;
-  top: 4px;
-  right: 2px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: var(--r-pill);
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   background: var(--c-red);
-  color: #fff;
-  font-size: 11px;
-  font-weight: var(--fw-bold);
-  line-height: 18px;
-  text-align: center;
 }
 
 .bell-panel {
