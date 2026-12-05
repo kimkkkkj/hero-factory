@@ -185,14 +185,29 @@
   height: 17px;
 }
 
+.studio .bell .bell-btn {
+  position: relative;
+}
+
+/* 안 읽은 수: 오른쪽 위 작은 알약. 패널 색 테두리로 종과 떨어져 보이게 */
 .studio .bell-dot {
-  top: -3px;
-  right: -4px;
-  min-width: 16px;
+  top: 1px;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 18px;
   height: 16px;
   padding: 0 4px;
-  font-size: 10px;
-  line-height: 16px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--s-panel);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  transform: translate(35%, -25%);
 }
 
 /* 알림 창도 어둡게 */
@@ -2188,15 +2203,18 @@
 
 /* 펜 색 */
 .studio .in-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  padding: 2px 3px;
 }
 
+/* 7칸이 굵기 막대 너비에 딱 맞게 나눠 든다 */
 .studio .in-swatch {
   position: relative;
-  width: 22px;
-  height: 22px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
   overflow: hidden;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px var(--s-line-2);
@@ -3346,4 +3364,290 @@
   .studio .op-spin {
     animation-duration: 2.4s;
   }
+}
+
+/* ---------- 오른쪽: 탭 없는 한 장 ---------- */
+.studio .in-prop {
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+}
+
+.studio .in-prop > .in-select {
+  grid-column: 2 / -1;
+}
+
+/* 그림체 고르기: 한 줄 단추 + 아래로 펼쳐지는 목록 */
+.studio .in-select {
+  position: relative;
+  min-width: 0;
+}
+
+.studio .in-select-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 9px;
+  background: var(--s-raise);
+  color: var(--s-text);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.studio .in-select-btn:hover {
+  background: var(--s-raise-2);
+}
+
+.studio .in-select-btn.is-open,
+.studio .in-select-btn:focus-visible {
+  border-color: var(--s-accent, #2f7bff);
+  outline: none;
+}
+
+.studio .in-select-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.studio .in-select-caret {
+  flex-shrink: 0;
+  color: var(--s-faint);
+  transition: transform 0.15s ease;
+}
+
+.studio .in-select-btn.is-open .in-select-caret {
+  transform: rotate(180deg);
+}
+
+.studio .in-select .in-opt-chip {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.studio .in-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 30;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border: 1px solid var(--s-line-2);
+  border-radius: 12px;
+  background: var(--s-panel);
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.35);
+  animation: in-menu-in 0.12s ease;
+}
+
+@keyframes in-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.studio .in-menu-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.studio .in-menu-opt.is-active {
+  background: var(--s-raise);
+}
+
+.studio .in-menu-txt {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.studio .in-menu-txt b {
+  color: var(--s-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.studio .in-menu-txt small {
+  overflow: hidden;
+  color: var(--s-faint);
+  font-size: 11.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.studio .in-menu-opt.is-on .in-menu-txt b,
+.studio .in-menu-check {
+  color: var(--s-accent, #2f7bff);
+}
+
+.studio .in-menu-check {
+  flex-shrink: 0;
+}
+
+/* 머리: 모드 이름 대신 '설정' 한 단어 */
+.studio .in-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* 이름이 안쪽에 들어간 칸(그림체 · 시드) */
+.studio .in-field-label {
+  flex-shrink: 0;
+  color: var(--s-faint);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.studio .in-select-btn {
+  height: 38px;
+  padding: 0 12px;
+  gap: 10px;
+  border-radius: 10px;
+}
+
+.studio .in-select-label {
+  text-align: right;
+}
+
+.studio .in-field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 10px;
+  background: var(--s-raise);
+  cursor: text;
+}
+
+.studio .in-field:focus-within {
+  border-color: var(--s-accent, #2f7bff);
+}
+
+.studio .in-field .in-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  text-align: right;
+}
+
+.studio .in-field .in-input:focus {
+  border: 0;
+  outline: none;
+}
+
+.studio .in-seed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.studio .in-seed .in-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+}
+
+/* 채워지는 바: 칸 전체가 막대, 안쪽에 이름과 값 */
+.studio .in-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 38px;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 1px solid var(--s-line-2);
+  border-radius: 10px;
+  background: var(--s-raise);
+  cursor: ew-resize;
+  user-select: none;
+}
+
+.studio .in-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--p) * 100%);
+  background: color-mix(in srgb, var(--s-accent, #2f7bff) 17%, transparent);
+  transition: width 0.06s linear;
+}
+
+/* 끝 손잡이 선은 두지 않는다(값이 작을 때 이름 글자를 가로지르기 때문). 끄는 중에는 채움이 조금 진해진다 */
+.studio .in-bar:hover .in-bar-fill,
+.studio .in-bar:focus-within .in-bar-fill {
+  background: color-mix(in srgb, var(--s-accent, #2f7bff) 26%, transparent);
+}
+
+.studio .in-bar-label,
+.studio .in-bar-val {
+  position: relative;
+  pointer-events: none;
+}
+
+.studio .in-bar-label {
+  color: var(--s-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.studio .in-bar-val {
+  color: var(--s-text);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.studio .in-bar-val small {
+  margin-left: 2px;
+  color: var(--s-faint);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.studio .in-bar-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+.studio .in-bar:hover {
+  border-color: var(--s-line-3, var(--s-line-2));
+}
+
+.studio .in-bar:focus-within {
+  border-color: var(--s-accent, #2f7bff);
+}
+
+.studio .in-bar.is-disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }

@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { notificationApi } from '../api'
 import { useAuth } from '../store/auth'
 import { fmtDateTime } from '../utils/format'
-import Icon from './Icon'
 import './bell.css'
 
 /** 생성 완료·승인·답변 알림. 30초마다, 그리고 'hf:notify' 이벤트가 오면 새로고침. */
@@ -60,7 +59,11 @@ export default function NotificationBell({ tone = 'dark' }) {
   return (
     <div className={`bell bell-${tone}`} ref={ref}>
       <button type="button" className="icon-btn bell-btn" aria-label={`알림 ${data.unread}개`} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <Icon name="bell" />
+        {/* 직접 그린 선 종: 둥근 몸통 + 넓게 퍼진 밑단 + 아래 작은 추 */}
+        <svg className="bell-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M6.2 15.8V11a5.8 5.8 0 0 1 11.6 0v4.8l1.6 2H4.6z" />
+          <path d="M10 20.6a2.2 2.2 0 0 0 4 0" />
+        </svg>
         {data.unread > 0 && <span className="bell-dot">{data.unread > 9 ? '9+' : data.unread}</span>}
       </button>
       {open && (

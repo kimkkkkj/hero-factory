@@ -214,7 +214,7 @@ function Recent({ reloadKey, currentId, onDeleted }) {
             {/* 마우스를 올리면 시간 자리에 휴지통이 나타난다 */}
             <button type="button" className="lp-row-del" onClick={() => setAsking(g.id)} aria-label="이 결과 지우기" title="지우기">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M4.5 7h15M9.5 7V5.3a1.3 1.3 0 0 1 1.3-1.3h2.4a1.3 1.3 0 0 1 1.3 1.3V7M6.5 7l.8 11.1a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9L17.5 7" />
+                <path d="M10 3.8h4M4.5 7h15M6.8 7v11a2.5 2.5 0 0 0 2.5 2.5h5.4a2.5 2.5 0 0 0 2.5-2.5V7" />
               </svg>
             </button>
           </div>

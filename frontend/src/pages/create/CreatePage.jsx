@@ -209,6 +209,11 @@ export default function CreatePage() {
           e.preventDefault()
           toolKeys.current.fit()
         }
+        // ? : 사용 둘러보기(오른쪽 위 i 단추 대신 단축키로)
+        if (e.key === '?') {
+          e.preventDefault()
+          setGuideOpen(true)
+        }
         return
       }
       if (!(e.ctrlKey || e.metaKey)) return
@@ -537,8 +542,6 @@ export default function CreatePage() {
         setColor={setColor}
         setTool={pickTool}
         brushDisabled={!!canvasDisabledText || busy}
-        onGuide={() => setGuideOpen(true)}
-        guideOpen={guideOpen}
       />
 
       <AlertModal open={!!alert} onClose={() => setAlert(null)} message={alert?.message} />
