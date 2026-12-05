@@ -97,7 +97,7 @@ const FAQ = [
 function FaqList() {
   return (
     <div className="hf-inner">
-      <div className="fq-head" data-reveal>
+      <div className="fq-head" data-reveal-seq>
         <h2 id="faq-title" className="fq-title">
           자주 묻는 질문
         </h2>
@@ -105,7 +105,7 @@ function FaqList() {
       </div>
       <dl className="fq-grid">
         {FAQ.map((f, i) => (
-          <div key={f.q} className="fq-item" data-reveal style={{ '--d': `${(i % 2) * 60}ms` }}>
+          <div key={f.q} className="fq-item" data-reveal style={{ '--d': `${(i % 2) * 140}ms` }}>
             <dt>
               <span className="fq-no">{String(i + 1).padStart(2, '0')}</span>
               {f.q}
@@ -307,13 +307,13 @@ function ModeMenu() {
   const s = SERVICES[sel]
   return (
     <div className="hf-inner mm-wrap">
-      <div className="mm-left" data-reveal>
-        <h2 className="mm-title">
+      <div className="mm-left">
+        <h2 className="mm-title" data-reveal>
           오늘은 뭘
           <br />
           만들어 볼까요?
         </h2>
-        <div className="mm-menu" role="tablist" aria-label="생성 모드" aria-orientation="vertical">
+        <div className="mm-menu" role="tablist" aria-label="생성 모드" aria-orientation="vertical" data-reveal-seq style={{ '--d': '160ms' }}>
           {SERVICES.map((m, i) => (
             <button
               key={m.key}
@@ -340,7 +340,7 @@ function ModeMenu() {
           ))}
         </div>
       </div>
-      <div className="mm-panel" id="mm-panel" role="tabpanel" aria-labelledby={`mm-tab-${sel}`} data-reveal style={{ '--d': '120ms' }}>
+      <div className="mm-panel" id="mm-panel" role="tabpanel" aria-labelledby={`mm-tab-${sel}`} data-reveal style={{ '--d': '280ms' }}>
         <div className="mm-screen">
           <span className="mm-screen-tag">{s.en} MODE</span>
           <div className="mm-view" key={s.key}>
@@ -367,7 +367,7 @@ function DemoPlayer() {
   const d = DEMOS[idx]
   return (
     <div className="hf-inner">
-      <div className="dp-top" data-reveal>
+      <div className="dp-top" data-reveal-seq>
         <h2 className="dp-title">
           만드는 과정을
           <br />
@@ -390,7 +390,7 @@ function DemoPlayer() {
           ))}
         </div>
       </div>
-      <div className="dp-panel" id="dp-panel" role="tabpanel" data-reveal style={{ '--d': '100ms' }}>
+      <div className="dp-panel" id="dp-panel" role="tabpanel" data-reveal style={{ '--d': '280ms' }}>
         <div className="dp-screen">
           <Video key={d.video} src={d.video} poster={`${A}img/${d.video.replace('.mp4', '-poster.jpg')}`} />
         </div>
@@ -499,7 +499,7 @@ function SpriteStudio({ onZoom }) {
   })
   return (
     <div className="hf-inner ss-wrap" ref={ref}>
-      <div className="ss-left" data-reveal>
+      <div className="ss-left" data-reveal-seq>
         <h2 className="ss-title">
           프레임을 이으면
           <br />
@@ -527,7 +527,7 @@ function SpriteStudio({ onZoom }) {
           <Arrow />
         </button>
       </div>
-      <div className="ss-right" data-reveal style={{ '--d': '100ms' }}>
+      <div className="ss-right" data-reveal style={{ '--d': '280ms' }}>
         <div className="ss-stage">
           <span className="ss-frame-no">
             FRAME {frame + 1} / {n}
@@ -655,9 +655,13 @@ export default function HomePage() {
       heroIo.disconnect()
     }
   }, [])
-  // data-reveal 요소가 화면에 들어오면 한 번만 올라오며 나타난다
+  // data-reveal / data-reveal-seq 요소가 화면에 들어오면 한 번만 올라오며 나타난다.
+  // seq 는 바로 아래 자식에 순번(--i)을 매겨 하나씩 이어서 올라오게 한다 (토스 홈처럼)
   useEffect(() => {
-    const els = document.querySelectorAll('.legacy-home [data-reveal]')
+    document.querySelectorAll('.legacy-home [data-reveal-seq]').forEach((g) =>
+      [...g.children].forEach((c, i) => c.style.setProperty('--i', i)),
+    )
+    const els = document.querySelectorAll('.legacy-home [data-reveal], .legacy-home [data-reveal-seq]')
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
@@ -665,7 +669,7 @@ export default function HomePage() {
           e.target.classList.add('is-in')
           io.unobserve(e.target)
         }),
-      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' },
+      { threshold: 0.1, rootMargin: '0px 0px -12% 0px' },
     )
     els.forEach((el) => io.observe(el))
     return () => io.disconnect()
@@ -849,13 +853,13 @@ export default function HomePage() {
       {/* ---------- 갤러리 (예전 쇼핑몰·BEST ITEM 자리) ---------- */}
       <section id="gallery" className="hf-section alt">
         <div className="hf-inner">
-          <div className="gl-top" data-reveal>
+          <div className="gl-top" data-reveal-seq>
             <h2 className="gl-title">캐릭터 도감</h2>
             <p className="gl-sub">픽셀아트 캐릭터 세트 예시예요. 눌러서 크게 볼 수 있어요.</p>
           </div>
           <ul className="gl-grid">
             {GALLERY.map((g, i) => (
-              <li key={g.img} data-reveal style={{ '--d': `${i * 70}ms` }}>
+              <li key={g.img} data-reveal style={{ '--d': `${i * 120}ms` }}>
                 <button type="button" className="gl-card" onClick={() => openModal(`${A}img/${g.img}`)}>
                   <span className="gl-img">
                     <img src={`${A}img/${g.img}`} alt={`${g.title} 예시 이미지`} />
@@ -888,7 +892,7 @@ export default function HomePage() {
             />
           ))}
         </div>
-        <div className="st-head" data-reveal>
+        <div className="st-head" data-reveal-seq>
           <p className="st-press">PRESS START</p>
           <h2 className="st-title">
             당신의 첫 캐릭터,

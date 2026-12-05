@@ -1146,17 +1146,39 @@ html .legacy-home *::after {
     list-style: none;
 }
 
-/* 화면에 들어오면 아래에서 올라오며 나타난다 */
-.legacy-home [data-reveal] {
+/* 화면에 들어오면 아래에서 크게 올라오며 나타난다 (토스 홈처럼 구간마다 차례로)
+   - data-reveal: 요소 하나가 통째로 올라온다. --d 로 시작을 늦출 수 있다.
+   - data-reveal-seq: 바로 아래 자식들이 하나씩(--i 순서) 띠롱띠롱 이어서 올라온다.
+   transform 대신 translate 속성을 써서 버튼의 :active scale 같은 기존 transform 과 부딪치지 않게 했다. */
+@keyframes lh-reveal {
+    from {
+        opacity: 0;
+        translate: 0 64px;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+.legacy-home [data-reveal]:not(.is-in),
+.legacy-home [data-reveal-seq]:not(.is-in) > * {
     opacity: 0;
-    transform: translateY(28px);
-    transition: opacity 0.8s var(--hf-ease), transform 0.8s var(--hf-ease);
-    transition-delay: var(--d, 0ms);
 }
 
 .legacy-home [data-reveal].is-in {
-    opacity: 1;
-    transform: none;
+    animation: lh-reveal 1s var(--hf-ease) var(--d, 0ms) both;
+}
+
+.legacy-home [data-reveal-seq].is-in > * {
+    animation: lh-reveal 1s var(--hf-ease) calc(var(--d, 0ms) + var(--i, 0) * 140ms) both;
+}
+
+/* PRESS START 는 원래 깜빡이므로, 올라온 뒤에 깜빡임을 잇는다 */
+.legacy-home .st-head.is-in > .st-press {
+    animation:
+        lh-reveal 1s var(--hf-ease) both,
+        lh-blink 1.4s steps(1) 1s infinite;
 }
 
 /* ---------- 서비스 카드 ---------- */
@@ -1436,10 +1458,12 @@ html .legacy-home *::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .legacy-home [data-reveal] {
+    .legacy-home [data-reveal]:not(.is-in),
+    .legacy-home [data-reveal-seq]:not(.is-in) > *,
+    .legacy-home [data-reveal].is-in,
+    .legacy-home [data-reveal-seq].is-in > * {
         opacity: 1;
-        transform: none;
-        transition: none;
+        animation: none;
     }
     .legacy-home .hero-3 h1.hero-title {
         animation: none;
