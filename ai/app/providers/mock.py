@@ -1,6 +1,6 @@
 """네트워크 없이 Pillow로 결과를 그리는 기본 provider.
 
-- object: 스케치가 있으면 선을 따라 색을 입히고, 없으면 시드로 픽셀 캐릭터를 만든다. 프롬프트와 MOCK 표시를 넣는다.
+- object: 스케치가 있으면 선을 따라 색을 입히고, 없으면 시드로 픽셀 캐릭터를 만든다. 결과 그림만 두고 구석에 MOCK 표시만 넣는다.
 - sprite / animation: 요청한 격자(cols x rows)에 정확히 맞춘 시트. 칸마다 포즈를 조금씩 바꿔 실제로 재생된다.
 - ui: 버튼·게이지·아이콘·슬롯·대화창을 한 장에 배치한 시트.
 """
@@ -154,6 +154,27 @@ def _png(img: Image.Image) -> bytes:
     return buf.getvalue()
 
 
+def _sketch_bg(rgb: Image.Image) -> tuple[int, int, int]:
+    """스케치 바탕색 = 네 귀퉁이 평균(라이트는 흰 바탕 · 다크는 까만 바탕으로 저장된다)."""
+    w, h = rgb.size
+    corners = [rgb.getpixel(p) for p in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))]
+    return tuple(sum(c[k] for c in corners) // 4 for k in range(3))  # type: ignore[return-value]
+
+
+def _sketch_cutout(src: Image.Image) -> Image.Image:
+    """스케치에서 바탕을 빼고 선만 남긴 RGBA(시트에 붙일 때 네모 바탕이 보이지 않게)."""
+    rgb = Image.alpha_composite(Image.new("RGBA", src.size, (255, 255, 255, 255)), src.convert("RGBA")).convert("RGB")
+    diff = ImageChops.difference(rgb, Image.new("RGB", rgb.size, _sketch_bg(rgb))).convert("L")
+    # 무채색 선(기본 잉크: 다크면 흰 선)은 어두운 잉크로 바꿔 어떤 바탕에서도 보이게 한다. 색을 고른 선은 그대로
+    hsv_s = rgb.convert("HSV").getchannel("S")
+    ink = Image.new("RGB", rgb.size, (24, 24, 32))
+    rgb = Image.composite(rgb, ink, hsv_s.point(lambda v: 255 if v > 60 else 0))
+    out = rgb.convert("RGBA")
+    out.putalpha(diff.point(lambda v: 0 if v < 12 else min(255, v * 3)))
+    bbox = out.getchannel("A").getbbox()
+    return out.crop(bbox) if bbox else out
+
+
 def _mock_badge(draw: ImageDraw.ImageDraw, x: int, y: int, scale: float = 1.0) -> None:
     w, h = int(78 * scale), int(28 * scale)
     draw.rounded_rectangle([x, y, x + w, y + h], radius=h // 2, fill=(31, 43, 255, 235))
@@ -189,12 +210,8 @@ class MockProvider(ImageProvider):
             _draw_sprite(img, _sprite_mask(rnd), pal, (size // 6, size // 8, size * 5 // 6, size * 7 // 8))
         img = _apply_style(img, req).convert("RGB")
 
+        # 프롬프트 · 시드 글자는 그림에 넣지 않는다(화면에 따로 보인다). 목업이라는 표시만 구석에 작게
         d = ImageDraw.Draw(img, "RGBA")
-        d.rectangle([0, size - 92, size, size], fill=(0, 0, 0, 170))
-        prompt = req.prompt.strip() or "스케치 기반 생성"
-        _text(d, (24, size - 66), prompt[:34] + ("…" if len(prompt) > 34 else ""), 26, (255, 255, 255, 255))
-        meta = f"seed {req.seed} · {req.style or 'default'} {req.style_level}"
-        _text(d, (24, size - 30), meta, 16, (190, 196, 255, 255))
         _mock_badge(d, size - 102, 20)
         return img
 
@@ -205,11 +222,12 @@ class MockProvider(ImageProvider):
         except Exception as exc:  # noqa: BLE001
             raise ProviderError("BAD_SKETCH", "스케치 이미지를 읽을 수 없어요.", status=400) from exc
         src = ImageOps.exif_transpose(src).convert("RGBA")
-        bg = Image.new("RGBA", src.size, (255, 255, 255, 255))
-        flat = Image.alpha_composite(bg, src).convert("L")
-        flat = ImageOps.contain(flat, (img.width - 120, img.height - 200))
-        # 어두운 선 = 그린 부분
-        strokes = flat.point(lambda v: 255 if v < 200 else 0)
+        rgb = Image.alpha_composite(Image.new("RGBA", src.size, (255, 255, 255, 255)), src).convert("RGB")
+        rgb = ImageOps.contain(rgb, (img.width - 120, img.height - 120))
+        # 바탕 = 네 귀퉁이 색(라이트는 흰 바탕 · 다크는 까만 바탕으로 저장된다). 바탕과 다른 곳 = 그린 선
+        diff = ImageChops.difference(rgb, Image.new("RGB", rgb.size, _sketch_bg(rgb))).convert("L")
+        flat = diff
+        strokes = diff.point(lambda v: 255 if v > 40 else 0)
         thick = strokes.filter(ImageFilter.MaxFilter(7))
         # 선으로 둘러싸인 안쪽 영역 = 바깥에서 채우기가 닿지 않는 곳
         outside = Image.new("L", (flat.width + 2, flat.height + 2), 0)
@@ -217,7 +235,7 @@ class MockProvider(ImageProvider):
         ImageDraw.floodfill(outside, (0, 0), 128)
         interior = outside.crop((1, 1, flat.width + 1, flat.height + 1)).point(lambda v: 255 if v == 0 else 0)
         ox = (img.width - flat.width) // 2
-        oy = (img.height - 92 - flat.height) // 2
+        oy = (img.height - flat.height) // 2
         grad = Image.linear_gradient("L").resize(flat.size)
         fill = Image.composite(Image.new("RGBA", flat.size, pal[1] + (255,)), Image.new("RGBA", flat.size, pal[2] + (255,)), grad)
         body = Image.composite(Image.new("RGBA", flat.size, pal[0] + (255,)), Image.new("RGBA", flat.size, pal[2] + (255,)), grad)
@@ -245,7 +263,7 @@ class MockProvider(ImageProvider):
         ref = None
         if sketch:
             try:
-                ref = Image.open(io.BytesIO(sketch)).convert("RGBA")
+                ref = _sketch_cutout(Image.open(io.BytesIO(sketch)))
                 ref = ImageOps.contain(ref, (int(cell * 0.7), int(cell * 0.7)))
             except Exception:  # noqa: BLE001
                 ref = None
