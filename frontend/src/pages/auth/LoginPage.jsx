@@ -64,7 +64,11 @@ export default function LoginPage() {
         <button type="button" className="auth-demo" onClick={demo} disabled={busy}>
           데모 계정으로 둘러보기
         </button>
-        <p className="auth-demo-hint">포트폴리오 방문자용 일반회원 계정이에요. 생성 횟수는 일반회원과 같고, 방문자끼리 함께 써요.</p>
+        <p className="auth-demo-hint">
+          포트폴리오 방문자용 일반회원 계정이에요.
+          <br />
+          생성 횟수는 일반회원과 같고, 방문자끼리 함께 써요.
+        </p>
       </div>
       <p className="auth-switch">
         아직 회원이 아니신가요?
