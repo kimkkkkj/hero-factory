@@ -284,6 +284,118 @@ ol {
   color: var(--c-text-dark-3);
 }
 
+/* 화면 전체 로딩: 가운데에서 H 블록이 통통 튀고, 바닥 그림자가 따라 줄었다 늘었다 한다 */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: var(--c-bg-light);
+  color: var(--c-text-1);
+  animation: boot-in 0.25s ease 0.15s both;
+}
+
+.boot.is-dark {
+  background: #0f1014;
+  color: #ececef;
+}
+
+/* 아주 짧게 끝나는 로딩에서는 아예 보이지 않도록 살짝 늦게 나타난다 */
+@keyframes boot-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.boot-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 64px;
+  justify-content: flex-end;
+}
+
+.boot-block {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: currentColor;
+  font-size: 0;
+  transform-origin: 50% 100%;
+  animation: boot-bounce 0.9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* 글자는 블록 바탕을 뚫고 보이도록 바탕색으로 */
+.boot-block::before {
+  content: 'H';
+  color: var(--c-bg-light);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.boot.is-dark .boot-block::before {
+  color: #0f1014;
+}
+
+.boot-shadow {
+  width: 30px;
+  height: 5px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.14;
+  animation: boot-shadow 0.9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes boot-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.14, 0.84);
+  }
+  12% {
+    transform: translateY(-4px) scale(0.94, 1.06);
+  }
+  50% {
+    transform: translateY(-26px) scale(1, 1);
+  }
+  88% {
+    transform: translateY(-3px) scale(0.96, 1.04);
+  }
+}
+
+@keyframes boot-shadow {
+  0%,
+  100% {
+    transform: scaleX(1.1);
+    opacity: 0.18;
+  }
+  50% {
+    transform: scaleX(0.55);
+    opacity: 0.07;
+  }
+}
+
+.boot-label {
+  color: currentColor;
+  font-size: 13px;
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-block,
+  .boot-shadow {
+    animation: none;
+  }
+}
+
 .spinner {
   width: 28px;
   height: 28px;

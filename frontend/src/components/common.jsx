@@ -17,7 +17,25 @@ export function Toasts() {
   )
 }
 
-export function Loading({ label = '불러오는 중이에요…', dark }) {
+/**
+ * 화면 전체 로딩(새로고침 · 페이지 이동 · 로그인 확인 중): 화면 한가운데에서 H 블록이 통통 튄다.
+ * 생성 화면을 다크로 쓰던 사람에게는 다크 바탕으로 보여 줘서 번쩍이지 않게 한다.
+ */
+function FullLoading({ label }) {
+  const dark = typeof window !== 'undefined' && window.location.pathname.includes('/create') && localStorage.getItem('hf-theme') === 'dark'
+  return (
+    <div className={`boot ${dark ? 'is-dark' : ''}`} role="status" aria-live="polite">
+      <div className="boot-stage" aria-hidden>
+        <span className="boot-block">H</span>
+        <span className="boot-shadow" />
+      </div>
+      <span className="boot-label">{label}</span>
+    </div>
+  )
+}
+
+export function Loading({ label = '불러오는 중이에요…', dark, full }) {
+  if (full) return <FullLoading label={label} />
   return (
     <div className={`state ${dark ? 'dark' : ''}`} role="status">
       <span className="spinner" aria-hidden />
@@ -74,14 +92,14 @@ export function Pagination({ page, totalPages, onChange }) {
 export function RequireAuth({ children }) {
   const { token, ready } = useAuth()
   const location = useLocation()
-  if (!ready) return <Loading />
+  if (!ready) return <Loading full />
   if (!token) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
   return children
 }
 
 export function RequireAdmin({ children }) {
   const { user, ready, token } = useAuth()
-  if (!ready || (token && !user)) return <Loading />
+  if (!ready || (token && !user)) return <Loading full />
   if (!user) return <Navigate to="/login?next=/admin" replace />
   if (user.role !== 'ADMIN') return <Navigate to="/" replace />
   return children

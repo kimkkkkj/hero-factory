@@ -41,7 +41,7 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
-      <Suspense fallback={<Loading />}>
+      <Suspense fallback={<Loading full />}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
