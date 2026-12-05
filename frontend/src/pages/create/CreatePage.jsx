@@ -404,6 +404,8 @@ export default function CreatePage() {
 
       <main id="create-workspace" className="st-stage" role="tabpanel" aria-labelledby={`tab-${mode}`}>
         <div className="st-top">
+          {/* 결과를 볼 때는 그리기 도구가 쓸모없으니 숨긴다 */}
+          {!showResult && (
           <ToolBar
             tool={tool}
             setTool={chooseTool}
@@ -415,6 +417,7 @@ export default function CreatePage() {
             onUpload={toSketch(onUpload)}
             disabled={!!canvasDisabledText || busy}
           />
+          )}
           {panTip && (
             <div className="st-tip" role="status">
               <Icon name="hand" size={16} />
@@ -463,7 +466,7 @@ export default function CreatePage() {
             {showResult && resultReady && generation.mode === 'OBJECT' && (
               <button
                 type="button"
-                className="op-text"
+                className="tb-pill"
                 title="이 결과를 기준 캐릭터로 애니메이션 만들기"
                 onClick={() => {
                   setBaseId(generation.id)
@@ -489,9 +492,7 @@ export default function CreatePage() {
                   결과
                 </button>
               </div>
-            ) : (
-              <span className="st-view-label">스케치</span>
-            )}
+            ) : null}
             {mode === 'ANIMATION' && baseId && !showResult && (
               <label className="st-check">
                 <input type="checkbox" checked={useBase} onChange={(e) => setUseBase(e.target.checked)} />
@@ -506,7 +507,7 @@ export default function CreatePage() {
             !busy && (
               <div className="st-after" role="group" aria-label="결과 다음 단계">
                 <button type="button" className="st-after-btn" onClick={() => setView('sketch')}>
-                  <Icon name="pencil" size={14} /> 스케치 · 설명 고치기
+                  <Icon name="pencil" size={14} /> 고치기
                 </button>
                 <button type="button" className="st-after-btn is-primary" onClick={() => generate({ freshSeed: true })} title="같은 스케치 · 설명으로, 시드만 새로 뽑아요">
                   <Icon name="redo" size={14} /> 다시 만들기
@@ -541,6 +542,7 @@ export default function CreatePage() {
         setColor={setColor}
         setTool={pickTool}
         brushDisabled={!!canvasDisabledText || busy}
+        showBrush={!showResult}
       />
 
       <AlertModal open={!!alert} onClose={() => setAlert(null)} message={alert?.message} />

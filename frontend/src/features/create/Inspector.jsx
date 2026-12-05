@@ -51,6 +51,44 @@ function Segmented({ label, options, value, onChange }) {
 }
 
 /**
+ * 그림체마다 성격을 한눈에 보여 주는 작은 선 그림(색 대신 모양으로).
+ * 기본: 동그라미 · 픽셀아트: 계단진 동그라미 · 카툰: 굵은 외곽선과 하이라이트 · 다크 판타지: 초승달
+ * 치비: 큰 머리 작은 몸 · 수채화: 물방울 · 셀 셰이딩: 반만 칠한 동그라미
+ */
+const STYLE_ICON = {
+  '': <circle cx="12" cy="12" r="7" />,
+  pixel: <path d="M9 4.5h6v2h2v2h2v7h-2v2h-2v2H9v-2H7v-2H5v-7h2v-2h2z" strokeLinejoin="miter" strokeLinecap="square" />,
+  cartoon: (
+    <>
+      <circle cx="12" cy="12" r="7" strokeWidth="2.8" />
+      <path d="M9.2 10.2a3.2 3.2 0 0 1 2.4-2.1" />
+    </>
+  ),
+  dark_fantasy: <path d="M15.5 4.6a7.6 7.6 0 1 0 4 11.9 6.2 6.2 0 0 1-4-11.9z" />,
+  chibi: (
+    <>
+      <circle cx="12" cy="9" r="5.2" />
+      <path d="M8.8 20.2c0-2.2 1.4-3.7 3.2-3.7s3.2 1.5 3.2 3.7" />
+    </>
+  ),
+  watercolor: <path d="M12 4c2.8 3.5 5.4 6.5 5.4 9.8a5.4 5.4 0 0 1-10.8 0C6.6 10.5 9.2 7.5 12 4z" />,
+  cel_shading: (
+    <>
+      <circle cx="12" cy="12" r="7" />
+      <path d="M12 5a7 7 0 0 1 0 14z" fill="currentColor" stroke="none" />
+    </>
+  ),
+}
+
+function StyleIcon({ k }) {
+  return (
+    <svg className="in-style-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {STYLE_ICON[k] ?? STYLE_ICON['']}
+    </svg>
+  )
+}
+
+/**
  * 그림체 고르기: 한 줄짜리 단추(색 칩 · 이름 · ▾). 누르면 바로 아래로 목록이 펼쳐진다.
  * 목록에서는 이름 옆에 짧은 설명까지 보인다. 바깥을 누르거나 Esc 로 닫힌다. 위아래 화살표로 옮겨 다닐 수 있다.
  */
@@ -123,7 +161,7 @@ function StyleSelect({ value, onChange }) {
       >
         <span className="in-field-label">그림체</span>
         <span className="in-select-label">{cur.label}</span>
-        <span className="in-opt-chip" style={{ background: cur.swatch }} aria-hidden />
+        <StyleIcon k={cur.key} />
         <svg className="in-select-caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M7 10l5 5 5-5" />
         </svg>
@@ -142,7 +180,7 @@ function StyleSelect({ value, onChange }) {
                 onPointerEnter={() => setActive(i)}
                 onClick={() => pick(s.key)}
               >
-                <span className="in-opt-chip" style={{ background: s.swatch }} aria-hidden />
+                <StyleIcon k={s.key} />
                 <span className="in-menu-txt">
                   <b>{s.label}</b>
                   <small>{s.desc}</small>
@@ -196,6 +234,7 @@ export default function Inspector({
   setColor,
   setTool,
   brushDisabled,
+  showBrush = true,
   ink = '#ffffff',
 }) {
   const colors = [ink, ...PEN_COLORS]
@@ -205,9 +244,38 @@ export default function Inspector({
       <div className="in-scroll">
         {mode === 'SPRITE' && (
           <Group title="시트">
-            <RangeRow label="가로" value={spriteGrid.cols} min={2} max={6} unit="칸" onChange={(v) => setSpriteGrid({ ...spriteGrid, cols: v })} />
-            <RangeRow label="세로" value={spriteGrid.rows} min={1} max={6} unit="줄" onChange={(v) => setSpriteGrid({ ...spriteGrid, rows: v })} />
-            <p className="in-hint">줄마다 걷기 · 달리기 · 점프 · 공격 · 대기 동작이 들어가요.</p>
+            {/* 2~6 중 하나 고르는 값이라 막대 대신 숫자 칸 */}
+            <div className="in-prop">
+              <span className="in-prop-name">가로</span>
+              <Segmented
+                label="가로 칸 수"
+                options={[
+                  { value: 2, label: '2' },
+                  { value: 3, label: '3' },
+                  { value: 4, label: '4' },
+                  { value: 5, label: '5' },
+                  { value: 6, label: '6' },
+                ]}
+                value={spriteGrid.cols}
+                onChange={(v) => setSpriteGrid({ ...spriteGrid, cols: v })}
+              />
+            </div>
+            <div className="in-prop">
+              <span className="in-prop-name">세로</span>
+              <Segmented
+                label="세로 줄 수"
+                options={[
+                  { value: 1, label: '1' },
+                  { value: 2, label: '2' },
+                  { value: 3, label: '3' },
+                  { value: 4, label: '4' },
+                  { value: 5, label: '5' },
+                  { value: 6, label: '6' },
+                ]}
+                value={spriteGrid.rows}
+                onChange={(v) => setSpriteGrid({ ...spriteGrid, rows: v })}
+              />
+            </div>
           </Group>
         )}
 
@@ -262,30 +330,33 @@ export default function Inspector({
           </div>
         </Group>
 
-        <Group title="브러시">
-          <RangeRow label="굵기" value={penSize} min={2} max={40} unit="px" onChange={setPenSize} disabled={brushDisabled} />
-          <div className="in-swatches" role="radiogroup" aria-label="펜 색상">
-            {colors.map((c) => (
-              <button
-                key={c}
-                type="button"
-                role="radio"
-                aria-checked={color === c}
-                aria-label={`색상 ${c}`}
-                className="in-swatch"
-                style={{ background: c }}
-                onClick={() => {
-                  setColor(c)
-                  setTool('pen')
-                }}
-                disabled={brushDisabled}
-              />
-            ))}
-            <label className="in-swatch is-custom" title="다른 색 고르기">
-              <input type="color" value={color} onChange={(e) => setColor(e.target.value)} disabled={brushDisabled} aria-label="다른 색 고르기" />
-            </label>
-          </div>
-        </Group>
+        {/* 결과를 볼 때는 그릴 수 없으니 브러시를 숨긴다 */}
+        {showBrush && (
+          <Group title="브러시">
+            <RangeRow label="굵기" value={penSize} min={2} max={40} unit="px" onChange={setPenSize} disabled={brushDisabled} />
+            <div className="in-swatches" role="radiogroup" aria-label="펜 색상">
+              {colors.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  role="radio"
+                  aria-checked={color === c}
+                  aria-label={`색상 ${c}`}
+                  className="in-swatch"
+                  style={{ background: c }}
+                  onClick={() => {
+                    setColor(c)
+                    setTool('pen')
+                  }}
+                  disabled={brushDisabled}
+                />
+              ))}
+              <label className="in-swatch is-custom" title="다른 색 고르기">
+                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} disabled={brushDisabled} aria-label="다른 색 고르기" />
+              </label>
+            </div>
+          </Group>
+        )}
       </div>
     </aside>
   )

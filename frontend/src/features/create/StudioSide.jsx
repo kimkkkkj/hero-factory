@@ -124,6 +124,16 @@ function agoText(iso) {
 const STATUS_TEXT = { PENDING: '대기 중', RUNNING: '만드는 중', FAILED: '실패' }
 
 /** 최근에 만든 결과 16개를 글 목록으로: 상태 점 · 설명 · 모드와 시간. 누르면 그 작업을 다시 연다 */
+const MODE_NOUN = { OBJECT: '캐릭터', SPRITE: '스프라이트', UI: 'UI', ANIMATION: '애니메이션' }
+
+/** 설명 없이 스케치로만 만든 결과의 이름: '캐릭터 스케치 · 오후 3:12'(오늘이 아니면 '12/5 오후 3:12') */
+function sketchTitle(g) {
+  const d = new Date(g.createdAt)
+  const time = d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })
+  const today = new Date().toDateString() === d.toDateString()
+  return `${MODE_NOUN[g.mode] ?? ''} 스케치 · ${today ? time : `${d.getMonth() + 1}/${d.getDate()} ${time}`}`
+}
+
 /**
  * 지우기 확인 창: 스케치판 한가운데 뜬다. 무엇을 지우는지(설명) 보여 주고 '되돌릴 수 없다'를 알린다.
  * 생성 화면의 색(라이트 · 다크)을 그대로 쓰도록 .studio 안에 띄운다.
@@ -138,7 +148,7 @@ function ConfirmDelete({ item, busy, onCancel, onConfirm }) {
       <div ref={ref} className="cd" role="alertdialog" aria-modal="true" aria-labelledby="cd-title" aria-describedby="cd-desc">
         <h2 id="cd-title">이 결과를 지울까요?</h2>
         <p className="cd-item" title={item.prompt || ''}>
-          {item.prompt || '스케치로 만든 결과'}
+          {item.prompt || sketchTitle(item)}
         </p>
         <p id="cd-desc" className="cd-desc">
           지운 결과는 되돌릴 수 없어요. 공유 링크도 더 이상 열리지 않아요.
@@ -209,7 +219,7 @@ function Recent({ reloadKey, currentId, onDeleted }) {
       {data.items.map((g) => (
           <div key={g.id} className={`lp-row ${g.id === currentId ? 'is-on' : ''}`}>
             <button type="button" className="lp-row-main" onClick={() => navigate(`/create?open=${g.id}`)} title={`${MODE_LABEL[g.mode]} · ${g.prompt || '스케치만 사용'}`}>
-              <span className="lp-row-title">{g.prompt || '스케치로 만든 결과'}</span>
+              <span className="lp-row-title">{g.prompt || sketchTitle(g)}</span>
               <span className={`lp-row-when s-${g.status}`}>{STATUS_TEXT[g.status] ?? ago(g.createdAt, true)}</span>
             </button>
             {/* 마우스를 올리면 시간 자리에 휴지통이 나타난다 */}
