@@ -177,11 +177,19 @@ export default function CreatePage() {
         }
         toast('작업을 다시 열었어요. 프롬프트·스타일·시드가 복원됐어요.')
       })
-      .catch((e) => toast(e.message, 'error'))
+      .catch((e) => {
+        if (!alive) return
+        // 지운 작업 주소로 새로고침했을 때: 알림 없이 주소만 비우고 빈 작업대로 시작한다
+        if (e.status === 404 || e.code === 'NOT_FOUND') {
+          setParams({}, { replace: true })
+          return
+        }
+        toast(e.message, 'error')
+      })
     return () => {
       alive = false
     }
-  }, [openId, user, poll])
+  }, [openId, user, poll, setParams])
 
   // ---------- 캔버스 단축키 ----------
   // B 연필 · E 지우개 · H 손 · Shift+1 화면 맞춤 (포토샵 · 피그마와 같은 글자)
@@ -339,6 +347,8 @@ export default function CreatePage() {
     }
     if (hasSketch) fd.append('sketch', await canvasRef.current.toBlob(), 'sketch.png')
 
+    // 새로 만들기 시작하면 예전에 연 작업 주소(?open=)는 비운다: 새로고침해도 엉뚱한 옛 작업이 열리지 않게
+    if (params.get('open')) setParams({}, { replace: true })
     setPhase('loading')
     setError('')
     setGeneration({ mode })
@@ -383,6 +393,8 @@ export default function CreatePage() {
             setPhase('idle')
             setView('sketch')
           }
+          // 주소에 남은 ?open= 도 지운다(새로고침하면 지운 작업을 다시 열려고 하지 않도록)
+          if (params.get('open') === String(id)) setParams({}, { replace: true })
         }}
         mode={mode} onModeChange={changeMode} busy={busy} reloadKey={`${generation?.id ?? ''}-${generation?.status ?? ''}`} currentId={generation?.id} collapsed={leftCollapsed} onToggle={toggleLeft} guideOpen={guideOpen} theme={theme} onToggleTheme={toggleTheme} />
 
