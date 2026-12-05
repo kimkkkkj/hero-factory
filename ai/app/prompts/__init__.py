@@ -54,9 +54,22 @@ def build_generate_prompt(req: GenerateRequest, has_reference: bool) -> str:
             else "No sketch is attached. Design the subject from the description only."
         ),
         "reference_instruction": (
-            "use the attached image as the exact character design (same look, colors and proportions)."
+            "use the attached image as the exact character design (same look, colors and proportions). "
+            "If it is a rough sketch, follow its shape and proportions and redraw it as a clean finished character."
             if has_reference
             else "design a character from the extra direction below."
+        ),
+        "sheet_sketch_instruction": (
+            "A rough sketch of the character is attached. Use it as the character design "
+            "(silhouette, proportions, outfit and details) and draw that same character, polished, in every cell."
+            if has_reference
+            else "No sketch is attached. Design the character from the description only."
+        ),
+        "ui_sketch_instruction": (
+            "A rough sketch is attached. Use it as a guide for the shapes, frame style and arrangement "
+            "of the UI elements, and redraw everything as clean finished game UI."
+            if has_reference
+            else "No sketch is attached. Design the UI from the theme only."
         ),
     }
     return _template(req.mode.value).format_map(_SafeDict(values))

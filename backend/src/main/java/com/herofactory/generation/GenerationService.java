@@ -54,22 +54,17 @@ public class GenerationService {
             throw ApiException.badRequest("설명은 %d자 이내로 입력해 주세요.".formatted(MAX_PROMPT));
         }
 
-        byte[] sketch = null;
-        if (mode == Generation.Mode.OBJECT || mode == Generation.Mode.ANIMATION) {
-            sketch = readUpload(cmd.sketch());
-        }
+        // 모든 모드에서 스케치를 받는다(스프라이트 · 애니메이션은 캐릭터 디자인, UI 는 모양 · 배치 참고로 쓴다).
+        byte[] sketch = readUpload(cmd.sketch());
         if (mode == Generation.Mode.ANIMATION && cmd.baseGenerationId() != null) {
             Generation base = repository.findById(cmd.baseGenerationId())
                     .filter(g -> g.getUserId().equals(me.id()) && g.getStatus() == Generation.Status.SUCCEEDED)
                     .orElseThrow(() -> ApiException.badRequest("기준 캐릭터로 쓸 결과를 찾을 수 없습니다."));
             sketch = storage.read(base.getResultPath());
         }
-        if (mode == Generation.Mode.OBJECT && prompt.isEmpty() && sketch == null) {
+        if (prompt.isEmpty() && sketch == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "EMPTY_INPUT",
                     "이미지를 생성하려면 캔버스에 그림을 그리거나 설명을 입력해 주세요.");
-        }
-        if (mode != Generation.Mode.OBJECT && prompt.isEmpty()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "EMPTY_INPUT", "이미지를 생성하려면 설명을 입력해 주세요.");
         }
 
         String style = GenerationOptions.normalizeStyle(cmd.style());

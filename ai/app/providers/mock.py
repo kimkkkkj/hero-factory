@@ -166,9 +166,7 @@ class MockProvider(ImageProvider):
     def generate(self, req: GenerateRequest, sketch: bytes | None) -> GeneratedImage:
         if req.mode == Mode.OBJECT:
             img = self._object(req, sketch)
-        elif req.mode == Mode.SPRITE:
-            img = self._sheet(req, sketch=None)
-        elif req.mode == Mode.ANIMATION:
+        elif req.mode in (Mode.SPRITE, Mode.ANIMATION):
             img = self._sheet(req, sketch=sketch)
         else:
             img = self._ui(req)

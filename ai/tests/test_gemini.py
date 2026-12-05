@@ -73,6 +73,30 @@ def test_sprite_prompt_contains_grid_and_rows():
     assert "4 columns x 4 rows" in text and "walking, running, jumping, attacking" in text
 
 
+def test_sprite_with_sketch_sends_image_and_uses_it_as_character():
+    models = FakeModels(response=_image_response(_png()))
+    req = GenerateRequest(mode=Mode.SPRITE, prompt="", options={"cols": 4, "rows": 2})
+    _provider(models).generate(req, sketch=_png())
+    contents = models.calls[0]["contents"]
+    assert len(contents) == 2
+    assert "sketch of the character is attached" in contents[0] and "every cell" in contents[0]
+
+
+def test_ui_with_sketch_sends_image_and_follows_layout():
+    models = FakeModels(response=_image_response(_png()))
+    _provider(models).generate(GenerateRequest(mode=Mode.UI, prompt="HUD"), sketch=_png())
+    contents = models.calls[0]["contents"]
+    assert len(contents) == 2 and "arrangement of the UI elements" in contents[0]
+
+
+def test_sprite_and_ui_without_sketch_say_so():
+    models = FakeModels(response=_image_response(_png()))
+    _provider(models).generate(GenerateRequest(mode=Mode.SPRITE, prompt="모험가"), sketch=None)
+    _provider(models).generate(GenerateRequest(mode=Mode.UI, prompt="HUD"), sketch=None)
+    assert "No sketch is attached" in models.calls[0]["contents"][0]
+    assert "No sketch is attached" in models.calls[1]["contents"][0]
+
+
 def test_animation_prompt_uses_reference_and_action():
     models = FakeModels(response=_image_response(_png()))
     req = GenerateRequest(mode=Mode.ANIMATION, prompt="가볍게", options={"action": "attack", "frames": 8})

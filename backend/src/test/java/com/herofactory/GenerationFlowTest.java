@@ -88,6 +88,20 @@ class GenerationFlowTest extends ApiTestSupport {
     }
 
     @Test
+    void spriteAndUi_acceptSketch_evenWithoutPrompt() throws Exception {
+        String token = adminToken();
+        long sprite = json(mvc.perform(generation(token, "SPRITE", "").file(sketch()).param("cols", "4").param("rows", "2")))
+                .at("/data/id").asLong();
+        assertThat(waitDone(token, sprite).path("status").asText()).isEqualTo("SUCCEEDED");
+        assertThat(fakeAi.last.get().mode()).isEqualTo("sprite");
+        assertThat(fakeAi.last.get().sketchPng()).isNotNull();
+
+        long ui = json(mvc.perform(generation(token, "UI", "판타지 HUD").file(sketch()))).at("/data/id").asLong();
+        assertThat(waitDone(token, ui).path("hasSketch").asBoolean()).isTrue();
+        assertThat(fakeAi.last.get().sketchPng()).isNotNull();
+    }
+
+    @Test
     void invalidUploadIsRejected() throws Exception {
         String token = signup();
         var bad = new MockMultipartFile("sketch", "a.png", "image/png", "not an image at all".getBytes());

@@ -3,6 +3,8 @@ You are a game UI artist. Create ONE UI kit sheet for a 2D game.
 Theme from the developer (may be written in Korean, understand it directly):
 "{prompt}"
 
+{ui_sketch_instruction}
+
 Place these elements neatly on a single sheet with even spacing, like an asset atlas:
 - 3 buttons (normal, hover, pressed) of the same style
 - HP bar and MP bar (empty frame + fill)
