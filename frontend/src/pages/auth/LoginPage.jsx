@@ -46,7 +46,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthShell title="다시 만나서 반가워요." sub="지난번에 만든 리소스는 생성 기록에 그대로 남아 있어요." press="CONTINUE?">
+    <AuthShell title="다시 만나서 반가워요." sub="지난번에 만든 리소스는 생성 기록에 그대로 남아 있어요.">
       <form className="auth-form" onSubmit={submit} noValidate>
         <AuthField id="email" label="이메일" type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
         <AuthField id="password" label="비밀번호" type="password" autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
@@ -56,10 +56,11 @@ export default function LoginPage() {
           </p>
         )}
         <button type="submit" className="auth-primary" disabled={busy || !form.email || !form.password}>
-          <span aria-hidden>▶</span> 로그인
+          로그인
         </button>
       </form>
       <div className="auth-guest">
+        <p className="auth-or">또는</p>
         <button type="button" className="auth-demo" onClick={demo} disabled={busy}>
           데모 계정으로 둘러보기
         </button>
