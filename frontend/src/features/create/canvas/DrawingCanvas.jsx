@@ -65,6 +65,53 @@ function bounds(items) {
  * - 내보내기는 그린 것들이 있는 범위만 잘라 지금 스케치판 바탕(background) 위에 합친다
  * - 모눈은 CSS 배경 레이어라 전송되는 스케치에는 포함되지 않는다
  */
+/**
+ * 저장된 스케치에서 바탕을 빼낸 새 캔버스를 만든다.
+ * 네 귀퉁이 색을 바탕으로 보고, 바탕과 가까운 정도만큼 투명하게 한다(선 가장자리의 흐린 부분도 자연스럽게).
+ * 무채색(회색 계열) 선은 ink 로 바꿔 테마가 바뀌어도 잘 보이게 한다.
+ */
+function knockOut(img, ink) {
+  const w = img.naturalWidth || img.width
+  const h = img.naturalHeight || img.height
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const g = c.getContext('2d', { willReadFrequently: true })
+  g.drawImage(img, 0, 0)
+  let data
+  try {
+    data = g.getImageData(0, 0, w, h)
+  } catch {
+    return img
+  }
+  const d = data.data
+  const at = (x, y) => (y * w + x) * 4
+  const corners = [at(0, 0), at(w - 1, 0), at(0, h - 1), at(w - 1, h - 1)]
+  const bg = [0, 1, 2].map((k) => corners.reduce((sum, i) => sum + d[i + k], 0) / 4)
+  const inkRgb = ink && /^#[0-9a-f]{6}$/i.test(ink) ? [1, 3, 5].map((i) => parseInt(ink.slice(i, i + 2), 16)) : null
+  const SOFT = 90
+  for (let i = 0; i < d.length; i += 4) {
+    const dr = d[i] - bg[0]
+    const dg = d[i + 1] - bg[1]
+    const db = d[i + 2] - bg[2]
+    const dist = Math.sqrt(dr * dr + dg * dg + db * db)
+    if (dist < 12) {
+      d[i + 3] = 0
+      continue
+    }
+    const a = Math.min(1, dist / SOFT)
+    d[i + 3] = Math.round(d[i + 3] * a)
+    const neutral = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) < 28
+    if (inkRgb && neutral) {
+      d[i] = inkRgb[0]
+      d[i + 1] = inkRgb[1]
+      d[i + 2] = inkRgb[2]
+    }
+  }
+  g.putImageData(data, 0, 0)
+  return c
+}
+
 export default function DrawingCanvas({ ref, tool, size, color, disabled, onHistoryChange, label, view = NO_VIEW, getFocus, background = CANVAS_BG }) {
   const canvasRef = useRef(null)
   const items = useRef([])
@@ -248,10 +295,13 @@ export default function DrawingCanvas({ ref, tool, size, color, disabled, onHist
           out.toBlob((blob) => resolve(blob), 'image/png')
         }),
       /** 업로드한 이미지나 다시 열기한 스케치를 보이는 가운데에 맞춰 놓는다(기존 그림은 바꾼다). */
-      loadImage: (src) =>
+      // opts.knockout: 예전에 저장한 스케치를 되살릴 때. 그때의 바탕색을 투명하게 빼고(모눈이 보이도록)
+      // 무채색 선(기본 잉크)은 지금 테마의 잉크(opts.ink)로 바꾼다. 사용자가 올린 사진에는 쓰지 않는다
+      loadImage: (src, opts = {}) =>
         new Promise((resolve, reject) => {
-          const img = new Image()
-          img.onload = () => {
+          const raw = new Image()
+          raw.onload = () => {
+            const img = opts.knockout ? knockOut(raw, opts.ink) : raw
             const cv = canvasRef.current
             const f = getFocus?.() || { cx: cv.clientWidth / 2, cy: cv.clientHeight / 2, w: cv.clientWidth, h: cv.clientHeight }
             const v = viewRef.current
@@ -263,8 +313,8 @@ export default function DrawingCanvas({ ref, tool, size, color, disabled, onHist
             commit([{ type: 'image', img, x: cx - w / 2, y: cy - h / 2, w, h }])
             resolve()
           }
-          img.onerror = () => reject(new Error('이미지를 읽을 수 없어요.'))
-          img.src = src
+          raw.onerror = () => reject(new Error('이미지를 읽을 수 없어요.'))
+          raw.src = src
         }),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps

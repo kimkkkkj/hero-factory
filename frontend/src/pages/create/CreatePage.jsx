@@ -169,7 +169,7 @@ export default function CreatePage() {
           try {
             const res = await generationApi.image(g.id, 'sketch')
             const url = URL.createObjectURL(res.data)
-            await canvasRef.current?.loadImage(url)
+            await canvasRef.current?.loadImage(url, { knockout: true, ink: INK[localStorage.getItem('hf-theme') === 'light' ? 'light' : 'dark'] })
             URL.revokeObjectURL(url)
           } catch {
             /* 스케치 복원 실패는 무시 */
