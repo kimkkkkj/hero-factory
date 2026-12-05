@@ -175,7 +175,6 @@ export default function CreatePage() {
             /* 스케치 복원 실패는 무시 */
           }
         }
-        toast('작업을 다시 열었어요. 프롬프트·스타일·시드가 복원됐어요.')
       })
       .catch((e) => {
         if (!alive) return

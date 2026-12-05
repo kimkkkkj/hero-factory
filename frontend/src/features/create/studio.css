@@ -1870,31 +1870,6 @@
   box-shadow: none;
 }
 
-/* 만들 준비가 되면: 빛줄기가 버튼을 가끔 한 번씩 스친다 */
-.studio .cp-go.is-ready::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -60%;
-  width: 40%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-  transform: skewX(-18deg);
-  animation: cp-go-shine 3.2s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes cp-go-shine {
-  0%,
-  55% {
-    left: -60%;
-  }
-  85%,
-  100% {
-    left: 130%;
-  }
-}
-
 .studio .cp-go:hover:not(:disabled) {
   background: #1f6af0;
   box-shadow: 0 8px 22px -6px rgba(47, 123, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.22);
@@ -1904,18 +1879,10 @@
   transform: scale(0.97);
 }
 
-/* 만드는 중: 사선 줄무늬가 흐른다 */
+/* 만드는 중: 효과 없이 살짝 흐리게 */
 .studio .cp-go:disabled {
-  background: repeating-linear-gradient(-45deg, #2f7bff 0 10px, #4a8cff 10px 20px);
-  background-size: 28px 28px;
-  animation: cp-go-busy 0.8s linear infinite;
+  opacity: 0.75;
   cursor: progress;
-}
-
-@keyframes cp-go-busy {
-  to {
-    background-position: 28px 0;
-  }
 }
 
 
@@ -3059,8 +3026,7 @@
 }
 
 .studio .lp-idx .lp-mode.is-on .lp-mode-name small {
-  color: var(--s-on-ink);
-  opacity: 0.6;
+  color: var(--s-muted);
 }
 
 .studio .lp-idx .lp-mode-ic {
@@ -3072,7 +3038,7 @@
 }
 
 .studio .lp-idx .lp-mode.is-on .lp-mode-ic {
-  color: var(--s-on-ink);
+  color: var(--s-text);
 }
 
 .studio .lp-idx .lp-mode-desc {
@@ -3088,13 +3054,12 @@
 
 .studio .lp-idx .lp-mode.is-on,
 .studio .lp-idx .lp-mode.is-on:hover {
-  background: var(--s-ink);
-  color: var(--s-on-ink);
+  background: var(--s-raise-2);
+  color: var(--s-text);
 }
 
 .studio .lp-idx .lp-mode.is-on .lp-mode-desc {
-  color: var(--s-on-ink);
-  opacity: 0.6;
+  color: var(--s-muted);
 }
 
 .studio .lp-idx .lp-mode.is-on::before {
@@ -3797,4 +3762,30 @@
   right: 9px;
   width: 6px;
   height: 6px;
+}
+
+/* 시드: 한 칸 안에 이름 · 값 · 자물쇠 */
+.studio .in-field .in-lock {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-right: -6px;
+  border-radius: 7px;
+  color: var(--s-faint);
+}
+
+.studio .in-field .in-lock:hover {
+  background: var(--s-raise-2);
+  color: var(--s-text);
+}
+
+.studio .in-field .in-lock.is-on {
+  color: var(--s-accent, #2f7bff);
+}
+
+/* 묶음(세로 flex) 바로 아래에 둔 칸은 늘거나 줄지 않게: 다른 칸과 같은 38px */
+.studio .in-group > .in-field {
+  flex: none;
 }

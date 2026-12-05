@@ -132,11 +132,12 @@ export default function PromptPanel({ mode, prompt, setPrompt, onGenerate, busy,
         <Recommend prompt={prompt} mode={mode} onPick={setPrompt} loggedIn={loggedIn} onNeedLogin={onNeedLogin} />
         {!prompt && (
           <button type="button" className="prompt-link" onClick={() => setPrompt(placeholder)} aria-label="예시 문장 넣기 (Tab)">
-            <kbd>Tab</kbd> 예시
+            예시
           </button>
         )}
         <span id="charCount" className="cp-count" aria-live="polite" title="Ctrl+Enter로 바로 생성할 수 있어요">
-          {prompt.length}/{MAX_PROMPT}
+          {/* 거의 다 찼을 때만 글자 수를 보여 준다 */}
+          {prompt.length >= MAX_PROMPT - 50 && `${prompt.length}/${MAX_PROMPT}`}
         </span>
         <button type="button" className={`cp-go ${ready ? 'is-ready' : ''}`} onClick={onGenerate} disabled={busy} data-guide="generate">
           <LineIcon name="spark" size={19} />

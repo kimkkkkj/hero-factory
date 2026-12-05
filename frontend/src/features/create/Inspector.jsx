@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import Icon from '../../components/Icon'
-import { ACTIONS, STYLES, randomSeed } from './constants'
+import { ACTIONS, STYLES } from './constants'
 
 /** 펜 색. 첫 칸은 테마의 기본 잉크(다크: 흰색, 라이트: 검은색) */
 const PEN_COLORS = ['#0066ff', '#f55758', '#20c997', '#ffc83d', '#7873f5']
@@ -232,41 +232,37 @@ export default function Inspector({
         <Group title="생성" guide="styleseed">
           <StyleSelect value={style} onChange={setStyle} />
           <RangeRow label="강도" value={level} min={0} max={100} step={5} onChange={setLevel} />
-            <div className="in-seed">
-              <label className="in-field">
-                <span className="in-field-label">시드</span>
-                <input
-                id="seed-input"
-                className="in-input"
-                type="number"
-                min="0"
-                inputMode="numeric"
-                value={seed}
-                placeholder="자동"
-                onChange={(e) => {
-                  setSeed(e.target.value === '' ? '' : Math.max(0, Number(e.target.value)))
-                  setSeedLocked(true)
-                }}
-              />
-              </label>
-              <button type="button" className="in-icon" onClick={() => setSeed(randomSeed())} aria-label="랜덤 시드" title="랜덤 시드">
-                <Icon name="dice" size={13} />
-              </button>
-              <button
-                type="button"
-                className={`in-icon ${seedLocked ? 'is-on' : ''}`}
-                aria-pressed={seedLocked}
-                onClick={() => setSeedLocked(!seedLocked)}
-                aria-label="시드 고정"
-                title={seedLocked ? '고정한 시드로 만들어요' : '만들 때마다 새 시드를 써요'}
-              >
-                <Icon name={seedLocked ? 'lock' : 'unlock'} size={13} />
-              </button>
-            </div>
-          <p className="in-hint">{seedLocked ? '고정한 시드로 같은 결과를 다시 만들어요.' : '만들 때마다 새 시드를 써요.'}</p>
+          {/* 시드: 한 칸 안에 이름 · 값 · 자물쇠(잠그면 같은 결과를 다시 만든다). 비워 두면 매번 새로 */}
+          <div className="in-field" onClick={(e) => e.target === e.currentTarget && e.currentTarget.querySelector('input')?.focus()}>
+            <span className="in-field-label">시드</span>
+            <input
+              id="seed-input"
+              className="in-input"
+              type="number"
+              min="0"
+              inputMode="numeric"
+              value={seed}
+              placeholder="자동"
+              aria-label="시드"
+              onChange={(e) => {
+                setSeed(e.target.value === '' ? '' : Math.max(0, Number(e.target.value)))
+                setSeedLocked(true)
+              }}
+            />
+            <button
+              type="button"
+              className={`in-lock ${seedLocked ? 'is-on' : ''}`}
+              aria-pressed={seedLocked}
+              onClick={() => setSeedLocked(!seedLocked)}
+              aria-label="시드 고정"
+              title={seedLocked ? '고정한 시드로 만들어요' : '만들 때마다 새 시드를 써요'}
+            >
+              <Icon name={seedLocked ? 'lock' : 'unlock'} size={13} />
+            </button>
+          </div>
         </Group>
 
-        <Group title="브러시" aside={<code className="in-hex">{color.toUpperCase()}</code>}>
+        <Group title="브러시">
           <RangeRow label="굵기" value={penSize} min={2} max={40} unit="px" onChange={setPenSize} disabled={brushDisabled} />
           <div className="in-swatches" role="radiogroup" aria-label="펜 색상">
             {colors.map((c) => (
