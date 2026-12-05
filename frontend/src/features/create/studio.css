@@ -1,0 +1,3086 @@
+/* ==========================================================================
+   생성 스튜디오 (생성 화면 전용)
+   어두운 바탕 위에 둥근 카드 두 장(왼쪽 모드 · 오른쪽 설정)이 떠 있고, 가운데는 열린 작업대.
+   작업대 위쪽에 도구 막대, 가운데에 스케치 · 결과 보드, 아래쪽에 입력창이 뜬다.
+   글꼴은 하나(Pretendard)만 쓰고, 숫자는 tabular-nums 로 자리만 맞춘다.
+   create.css 의 .create-page 규칙은 내 작업함 · 마이페이지가 계속 쓰므로 건드리지 않고, 여기 .studio 아래에서만 정한다.
+   ========================================================================== */
+.studio {
+  --s-bg: #09090b;
+  --s-panel: #131316;
+  --s-raise: #1b1b1f;
+  --s-raise-2: #26262b;
+  --s-line: rgba(255, 255, 255, 0.07);
+  --s-line-2: rgba(255, 255, 255, 0.12);
+  --s-text: #ececef;
+  --s-muted: #9a9aa3;
+  --s-faint: #63636c;
+  --s-focus: #6eb1ff;
+  --s-danger: #ff7b72;
+  --s-raise-3: #303036;
+  --s-line-3: rgba(255, 255, 255, 0.28);
+  --s-line-strong: rgba(255, 255, 255, 0.5);
+  /* 가장 강한 글자 · 선택된 바탕(다크: 흰색) 과 그 위 글자 */
+  --s-ink: #fff;
+  --s-on-ink: #0b0b0d;
+  --s-ink-hover: #e4e4e8;
+  --s-thumb: #e8e8ec;
+  --s-skel-1: #17171b;
+  --s-skel-2: #212126;
+  --s-scroll: #2a2a30;
+  --s-tooltip: #1f1f24;
+  /* 스케치판 바탕(CANVAS_BG 와 같아야 보이는 그대로 전송된다) · 모눈 · 바깥 */
+  --s-canvas: #0f1014;
+  --s-dot: rgba(255, 255, 255, 0.08);
+  --s-void: #0a0a0d;
+  --s-canvas-veil: rgba(15, 16, 20, 0.9);
+  --s-glass: rgba(19, 19, 22, 0.9);
+  --s-tip: rgba(22, 30, 44, 0.95);
+  --s-shadow-lg: 0 24px 60px -24px rgba(0, 0, 0, 0.85);
+  color-scheme: dark;
+  --s-r-card: 18px;
+  --s-r-ctl: 10px;
+  /* 화면 전체가 스케치판이라, 가운데 칸 기준으로 맞출 때 양옆 패널이 덮는 폭 */
+  --lp-w: 240px;
+  --in-w: 272px;
+  --lp-off: var(--lp-w);
+  --in-off: var(--in-w);
+  --top-off: 136px;
+  --bottom-off: 176px;
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: var(--lp-w) minmax(0, 1fr) var(--in-w);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--s-canvas);
+  color: var(--s-text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* 라이트 모드: 같은 이름의 값만 바꾼다(왼쪽 패널의 해 · 달 단추) */
+.studio.is-light {
+  --s-bg: #ececef;
+  --s-panel: #ffffff;
+  --s-raise: #f2f2f4;
+  --s-raise-2: #e5e5ea;
+  --s-raise-3: #d9d9df;
+  --s-line: rgba(0, 0, 0, 0.08);
+  --s-line-2: rgba(0, 0, 0, 0.13);
+  --s-line-3: rgba(0, 0, 0, 0.26);
+  --s-line-strong: rgba(0, 0, 0, 0.45);
+  --s-text: #17171a;
+  --s-muted: #5c5c66;
+  --s-faint: #8d8d97;
+  --s-focus: #2f7de1;
+  --s-danger: #d33a2f;
+  --s-ink: #141417;
+  --s-on-ink: #ffffff;
+  --s-ink-hover: #2c2c32;
+  --s-thumb: #141417;
+  --s-skel-1: #ececef;
+  --s-skel-2: #f6f6f8;
+  --s-scroll: #cfcfd6;
+  --s-tooltip: #ffffff;
+  --s-canvas: #f7f7f5;
+  --s-dot: rgba(0, 0, 0, 0.13);
+  --s-void: #e6e6ea;
+  --s-canvas-veil: rgba(247, 247, 245, 0.92);
+  --s-glass: rgba(255, 255, 255, 0.92);
+  --s-tip: rgba(234, 243, 255, 0.97);
+  --s-shadow-lg: 0 18px 50px -24px rgba(20, 20, 30, 0.28);
+  color-scheme: light;
+}
+
+.studio button,
+.studio input,
+.studio select,
+.studio textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+.studio button:not(:disabled) {
+  cursor: pointer;
+}
+
+.studio :focus-visible {
+  outline: 2px solid var(--s-focus);
+  outline-offset: 2px;
+}
+
+.studio kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 5px;
+  background: var(--s-raise);
+  color: var(--s-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* 공통 버튼 */
+.studio .st-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--s-line-2);
+  border-radius: var(--s-r-ctl);
+  background: var(--s-raise);
+  color: var(--s-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.studio .st-btn:hover {
+  background: var(--s-raise-2);
+}
+
+.studio .st-btn.is-primary {
+  border-color: var(--s-ink);
+  background: var(--s-ink);
+  color: var(--s-on-ink);
+}
+
+.studio .st-btn.is-primary:hover {
+  background: var(--s-ink-hover);
+}
+
+.studio .st-iconbtn,
+.studio .bell .bell-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--s-r-ctl);
+  color: var(--s-muted);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.studio .st-iconbtn:hover,
+.studio .bell .bell-btn:hover {
+  color: var(--s-text);
+  background: var(--s-raise);
+}
+
+.studio .bell .bell-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.studio .bell-dot {
+  top: -3px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 16px;
+}
+
+/* 알림 창도 어둡게 */
+.studio .bell-panel {
+  border-color: var(--s-line-2);
+  border-radius: 14px;
+  background: var(--s-panel);
+  color: var(--s-text);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.studio .bell-head {
+  border-color: var(--s-line);
+  background: var(--s-panel);
+}
+
+.studio .bell-item {
+  color: var(--s-text);
+}
+
+.studio .bell-item:hover {
+  background: var(--s-raise);
+}
+
+.studio .bell-time,
+.studio .bell-empty {
+  color: var(--s-faint);
+}
+
+.studio .skeleton {
+  background: linear-gradient(90deg, var(--s-skel-1) 25%, var(--s-skel-2) 50%, var(--s-skel-1) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+
+/* 왼쪽 패널을 접으면 아이콘 띠(52px)만 남는다 */
+.studio.is-left-collapsed {
+  --lp-w: 52px;
+}
+
+/* ---------- 양옆 패널: 화면 가장자리에 붙은 납작한 판. 스케치판과는 가는 선 하나로 나뉜다 ---------- */
+.studio .lp,
+.studio .in {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--s-panel);
+}
+
+.studio .lp {
+  border-right: 1px solid var(--s-line-2);
+}
+
+.studio .in {
+  border-left: 1px solid var(--s-line-2);
+}
+
+/* 밑줄 탭(왼쪽 모드 | 내역, 오른쪽 스타일 | 브러시) */
+.studio .lp-tabs,
+.studio .in-tabs {
+  display: flex;
+  gap: 18px;
+  flex-shrink: 0;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--s-line);
+}
+
+.studio .lp-tabs button,
+.studio .in-tabs button {
+  position: relative;
+  height: 38px;
+  color: var(--s-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.studio .lp-tabs button:hover,
+.studio .in-tabs button:hover {
+  color: var(--s-text);
+}
+
+.studio .lp-tabs button.is-on,
+.studio .in-tabs button.is-on {
+  color: var(--s-ink);
+  font-weight: 600;
+}
+
+.studio .lp-tabs button.is-on::after,
+.studio .in-tabs button.is-on::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--s-ink);
+}
+
+/* ---------- 왼쪽: 로고 · 남은 횟수 · [모드 | 내역] · 계정 ---------- */
+.studio .lp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  height: 52px;
+  padding: 0 10px 0 16px;
+  border-bottom: 1px solid var(--s-line);
+}
+
+.studio .lp-logo img {
+  display: block;
+  width: 64px;
+}
+
+/* 흰 로고 → 라이트 모드에서는 검게 */
+.studio.is-light .lp-logo img {
+  filter: invert(1);
+}
+
+.studio .lp-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 14px 14px 14px 16px;
+}
+
+.studio .lp-title-txt {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.studio .lp-title strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.studio .lp-title span {
+  color: var(--s-muted);
+  font-size: 11.5px;
+}
+
+.studio .lp-title span.is-empty {
+  color: var(--s-danger);
+}
+
+/* 남은 횟수 막대 */
+.studio .lp-meter {
+  display: block;
+  height: 3px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--s-raise-2);
+}
+
+.studio .lp-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--s-ink);
+  transition: width 0.3s ease;
+}
+
+/* 라이트 · 다크 단추: 왼쪽 해 · 오른쪽 달 */
+/* 라이트 · 다크 단추: 넓은 알약 안에서 둥근 손잡이가 해(왼쪽) ↔ 달(오른쪽)로 미끄러진다.
+   라이트일 때는 밝은 회청색, 다크일 때는 짙은 남색. 고른 쪽 아이콘만 진하게 */
+.studio .lp-theme {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex-shrink: 0;
+  width: 92px;
+  height: 42px;
+  padding: 4px;
+  border: 1px solid #e3e7ee;
+  border-radius: 999px;
+  background: #f2f4f8;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.studio .lp-theme-knob {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: #e1e6ee;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+  transition: transform 0.32s cubic-bezier(0.3, 0.8, 0.25, 1), background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.studio .lp-theme-ic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: #9aa2b2;
+  transition: color 0.3s ease;
+}
+
+.studio .lp-theme.is-light .lp-theme-ic.is-sun {
+  color: #1d2233;
+}
+
+.studio .lp-theme.is-dark {
+  border-color: #1a2140;
+  background: #0b1024;
+}
+
+.studio .lp-theme.is-dark .lp-theme-knob {
+  background: #2a3254;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transform: translateX(100%);
+}
+
+.studio .lp-theme.is-dark .lp-theme-ic {
+  color: #6f7894;
+}
+
+.studio .lp-theme.is-dark .lp-theme-ic.is-moon {
+  color: #fff;
+}
+
+.studio .lp-theme:hover .lp-theme-ic {
+  color: #5d667c;
+}
+
+.studio .lp-theme.is-light:hover .lp-theme-ic.is-sun {
+  color: #1d2233;
+}
+
+.studio .lp-theme.is-dark:hover .lp-theme-ic.is-moon {
+  color: #fff;
+}
+
+.studio .lp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 8px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--s-scroll) transparent;
+}
+
+/* 모드: 아이콘 · 이름 · 숫자 단축키. 고른 줄은 바탕 + 왼쪽 가는 막대 */
+.studio .lp-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.studio .lp-mode {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 34px;
+  padding: 0 8px 0 12px;
+  border-radius: 6px;
+  color: var(--s-muted);
+  font-size: 13px;
+  text-align: left;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.studio .lp-mode:hover:not(:disabled) {
+  background: var(--s-raise);
+  color: var(--s-text);
+}
+
+.studio .lp-mode.is-on {
+  background: var(--s-raise-2);
+  color: var(--s-ink);
+  font-weight: 600;
+}
+
+.studio .lp-mode.is-on::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--s-ink);
+}
+
+.studio .lp-mode:disabled:not(.is-on) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.studio .lp-mode-ic {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  flex-shrink: 0;
+}
+
+.studio .lp-mode-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.studio .lp-mode-key {
+  min-width: 18px;
+  height: 18px;
+  font-size: 10.5px;
+  opacity: 0.8;
+}
+
+/* 내역: 상태 점 · 설명 · 모드와 시간(글만) */
+.studio .lp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.studio .lp-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 6px;
+  text-align: left;
+  transition: background-color 0.12s ease;
+}
+
+.studio .lp-row:hover {
+  background: var(--s-raise);
+}
+
+.studio .lp-row.is-on {
+  background: var(--s-raise-2);
+}
+
+.studio .lp-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--s-faint);
+}
+
+.studio .lp-dot.s-SUCCEEDED {
+  background: #34c38f;
+}
+
+.studio .lp-dot.s-FAILED {
+  background: var(--s-danger);
+}
+
+.studio .lp-dot.s-PENDING,
+.studio .lp-dot.s-RUNNING {
+  background: var(--s-focus);
+  animation: st-blink 1s ease-in-out infinite alternate;
+}
+
+.studio .lp-row-txt {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.studio .lp-row-txt b {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.studio .lp-row-txt small {
+  color: var(--s-faint);
+  font-size: 11px;
+}
+
+.studio .lp-row.is-skel {
+  pointer-events: none;
+}
+
+.studio .lp-skel-line {
+  display: block;
+  width: 80%;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.studio .lp-skel-line.is-short {
+  width: 45%;
+}
+
+.studio .lp-empty {
+  margin: 0;
+  padding: 10px;
+  color: var(--s-faint);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.studio .lp-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 10px 10px 0;
+  color: var(--s-muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.studio .lp-more:hover {
+  color: var(--s-text);
+}
+
+/* 아래: 계정 */
+.studio .lp-foot {
+  flex-shrink: 0;
+  padding: 8px;
+  border-top: 1px solid var(--s-line);
+}
+
+.studio .lp-auth {
+  display: flex;
+  gap: 6px;
+}
+
+.studio .lp-auth .st-btn {
+  flex: 1;
+}
+
+.studio .lp-account {
+  position: relative;
+}
+
+.studio .lp-me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  text-align: left;
+}
+
+.studio .lp-me:hover,
+.studio .lp-me[aria-expanded='true'] {
+  background: var(--s-raise);
+}
+
+.studio .lp-me > svg {
+  color: var(--s-faint);
+}
+
+.studio .lp-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--s-raise-2);
+  color: var(--s-text);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.studio .lp-avatar.is-btn {
+  width: 30px;
+  height: 30px;
+}
+
+.studio .lp-avatar.is-btn:hover,
+.studio .lp-avatar.is-btn[aria-expanded='true'] {
+  background: var(--s-raise-3);
+}
+
+.studio .lp-me-txt {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.studio .lp-me-txt b {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.studio .lp-me-txt small {
+  color: var(--s-faint);
+  font-size: 11px;
+}
+
+.studio .lp-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: var(--z-dropdown);
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 8px;
+  background: var(--s-panel);
+  box-shadow: var(--s-shadow-lg);
+}
+
+.studio .lp-account.is-compact .lp-menu {
+  right: auto;
+  width: 200px;
+}
+
+.studio .lp-menu a,
+.studio .lp-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 5px;
+  color: var(--s-text);
+  font-size: 12.5px;
+  text-align: left;
+  text-decoration: none;
+}
+
+.studio .lp-menu a:hover,
+.studio .lp-menu button:hover {
+  background: var(--s-raise);
+}
+
+.studio .lp-menu .is-danger {
+  color: var(--s-danger);
+}
+
+/* 접힌 띠: 펼치기 · 테마 · 모드 아이콘 · 내역 · 계정을 세로로 */
+.studio .lp.is-rail {
+  align-items: center;
+  gap: 4px;
+  padding: 10px 0;
+}
+
+.studio .lp.is-rail .lp-modes {
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.studio .lp.is-rail .lp-mode {
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+
+.studio .lp.is-rail .lp-mode.is-on::before {
+  display: none;
+}
+
+.studio .lp-rail-sep {
+  width: 20px;
+  height: 1px;
+  margin: 6px 0;
+  background: var(--s-line-2);
+}
+
+.studio .lp-rail-foot {
+  margin-top: auto;
+}
+
+/* ---------- 가운데: 한 장의 보드 ---------- */
+/* 위에 도구 막대, 아래로 남는 자리를 보드 한 장이 다 쓴다.
+   보드 위에는 보기 전환(왼쪽 위) · 결과 안내나 저장 · 공유(오른쪽 위) · 입력창(아래 가운데)이 떠 있다 */
+.studio .st-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  padding-top: 12px;
+}
+
+/* 도구 막대 */
+.studio .st-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.studio .tb {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 16px;
+  background: var(--s-panel);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8);
+}
+
+.studio .tb-tools,
+.studio .tb-zoom,
+.studio .tb-result {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.studio .tb-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  color: var(--s-muted);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.studio .tb-btn:hover:not(:disabled) {
+  color: var(--s-text);
+  background: var(--s-raise);
+}
+
+.studio .tb-btn[aria-pressed='true'] {
+  background: var(--s-raise-2);
+  color: var(--s-ink);
+  box-shadow: inset 0 0 0 1px var(--s-line-2);
+}
+
+.studio .tb-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* 도구 막대 말풍선: 이름 · 단축키 */
+.studio [data-tip] {
+  position: relative;
+}
+
+.studio .tb [data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  z-index: 5;
+  padding: 6px 9px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 8px;
+  background: var(--s-tooltip);
+  color: var(--s-text);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: pre;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% -4px;
+  transition: opacity 0.12s ease, translate 0.12s ease;
+}
+
+.studio .tb [data-tip]:hover::after,
+.studio .tb [data-tip]:focus-visible::after {
+  opacity: 1;
+  translate: -50% 0;
+  transition-delay: 0.35s;
+}
+
+/* 처음 확대 · 축소할 때 한 번 뜨는 안내 */
+.studio .st-tip {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(560px, 100%);
+  padding: 9px 10px 9px 14px;
+  border: 1px solid rgba(110, 177, 255, 0.4);
+  border-radius: 12px;
+  background: var(--s-tip);
+  color: var(--s-text);
+  font-size: 13px;
+  line-height: 1.5;
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.9);
+  animation: st-tip-in 0.25s ease;
+}
+
+.studio .st-tip > svg {
+  flex-shrink: 0;
+  color: var(--s-focus);
+}
+
+.studio .st-tip kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 5px;
+  background: var(--s-raise);
+  font-family: inherit;
+  font-size: 11.5px;
+}
+
+.studio .st-tip button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  color: var(--s-muted);
+}
+
+.studio .st-tip button:hover {
+  background: var(--s-raise);
+  color: var(--s-text);
+}
+
+@keyframes st-tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* 손 도구를 고른 상태 */
+.studio .drawing-canvas.tool-hand {
+  cursor: grab;
+}
+
+.studio .tb-btn.is-sm {
+  width: 32px;
+}
+
+.studio .tb-zoom[hidden] {
+  display: none;
+}
+
+.studio .tb-zoom-val {
+  min-width: 50px;
+  height: 40px;
+  padding: 0 6px;
+  border-radius: 11px;
+  color: var(--s-text);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.studio .tb-zoom-val:hover {
+  background: var(--s-raise);
+}
+
+.studio .tb-result {
+  gap: 6px;
+}
+
+.studio .tb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 13px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 11px;
+  background: var(--s-raise);
+  color: var(--s-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.studio .tb-pill:hover {
+  background: var(--s-raise-2);
+}
+
+.studio .tb-pill.is-primary {
+  border-color: var(--s-ink);
+  background: var(--s-ink);
+  color: var(--s-on-ink);
+}
+
+.studio .tb-pill.is-primary:hover {
+  background: var(--s-ink-hover);
+}
+
+.studio .tb-share {
+  position: relative;
+}
+
+.studio .tb-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: var(--z-dropdown);
+  display: flex;
+  flex-direction: column;
+  width: 210px;
+  padding: 5px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 12px;
+  background: var(--s-panel);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.studio .tb-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--s-text);
+  font-size: 13.5px;
+  text-align: left;
+}
+
+.studio .tb-menu button:hover:not(:disabled) {
+  background: var(--s-raise);
+}
+
+.studio .tb-menu button.is-danger {
+  color: var(--s-danger);
+}
+
+.studio .tb-menu img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.studio .tb-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 5px;
+  background: var(--s-line-2);
+}
+
+/* 보드는 가운데 칸이 아니라 화면 전체(.studio)를 덮고 맨 아래 층에 깔린다 */
+.studio .st-area {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.studio .st-board {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--s-void);
+}
+
+/* 가운데 칸 위의 투명한 층: 보기 전환 · 결과 버튼 · 입력창. 빈 곳은 클릭이 스케치판으로 통과 */
+.studio .st-hud {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.studio .st-hud > * {
+  pointer-events: auto;
+}
+
+/* 배율 층: 보드를 꽉 채우고, 배율은 가운데를 기준으로 건다 */
+.studio .st-zoom {
+  position: absolute;
+  inset: 0;
+  /* 무한 캔버스: 캔버스 자체는 늘 화면을 채우고, 그린 것과 모눈만 보기(배율 · 위치)를 따른다 */
+}
+
+/* Space 를 누르고 있는 동안: 손 도구 */
+.studio .st-board.is-hand,
+.studio .st-board.is-hand .drawing-canvas {
+  cursor: grab;
+}
+
+.studio .st-board.is-dragging,
+.studio .st-board.is-dragging .drawing-canvas {
+  cursor: grabbing;
+}
+
+
+/* 스케치판: DrawingCanvas 의 CANVAS_BG(#0F1014)와 같은 바탕이라 보이는 그대로 전송된다. 점 모눈은 배경 레이어 */
+.studio .st-canvas {
+  background-color: var(--s-canvas);
+  background-image: radial-gradient(circle, var(--s-dot) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+}
+
+.studio .drawing-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.studio .drawing-canvas.tool-eraser {
+  cursor: cell;
+}
+
+/* 빈 스케치판 안내: 그리기 시작하면 사라진다. 클릭은 캔버스로 통과 */
+/* 붓 커서: 지금 굵기 · 색 그대로의 동그라미가 마우스를 따라다닌다(DrawingCanvas) */
+.studio .drawing-canvas.has-brush {
+  cursor: none;
+}
+
+.studio .brush-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  border: 1.5px solid var(--brush, var(--s-ink));
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.studio .brush-cursor.is-on {
+  opacity: 1;
+}
+
+.studio .brush-cursor.is-eraser {
+  border: 1.5px dashed var(--s-ink);
+}
+
+.studio .st-overlay {
+  position: absolute;
+  inset: 0 var(--in-off) 0 var(--lp-off);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: var(--top-off) 24px var(--bottom-off);
+  background: var(--s-canvas-veil);
+  color: var(--s-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.studio .st-overlay p {
+  margin: 0;
+}
+
+.studio .st-base {
+  width: auto;
+  height: 40%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 10px;
+  background: var(--s-raise);
+}
+
+/* 입력창: 반투명 판 */
+.studio .cp {
+  border: 1px solid var(--s-line-2);
+  background: var(--s-glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* 결과를 볼 때 입력창 자리: 고치기 · 다시 만들기 */
+.studio .st-after {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  z-index: 4;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 14px;
+  background: var(--s-glass);
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  translate: -50% 0;
+}
+
+.studio .st-after-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9px;
+  color: var(--s-text);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.studio .st-after-btn:hover {
+  background: var(--s-raise-2);
+}
+
+.studio .st-after-btn.is-primary {
+  background: var(--s-ink);
+  color: var(--s-on-ink);
+  font-weight: 600;
+}
+
+.studio .st-after-btn.is-primary:hover {
+  background: var(--s-ink-hover);
+}
+
+/* 입력창이 접힌 만큼 결과를 아래로 더 크게 */
+.studio .st-board.is-result .st-result-in {
+  padding-bottom: 100px;
+}
+
+/* 왼쪽 위: 스케치 | 결과 (밑줄 글자) */
+.studio .st-viewbar {
+  position: absolute;
+  top: 10px;
+  left: 18px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.studio .st-view {
+  display: flex;
+  gap: 16px;
+}
+
+.studio .st-view button,
+.studio .st-view-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  color: var(--s-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.studio .st-view button:hover {
+  color: var(--s-text);
+}
+
+.studio .st-view button.is-on,
+.studio .st-view-label {
+  color: var(--s-ink);
+  font-weight: 600;
+}
+
+.studio .st-view button.is-on::after,
+.studio .st-view-label::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--s-ink);
+}
+
+.studio .st-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--s-focus);
+  animation: st-blink 1s ease-in-out infinite alternate;
+}
+
+@keyframes st-blink {
+  to {
+    opacity: 0.25;
+  }
+}
+
+.studio .st-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--s-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.studio .st-check input {
+  accent-color: var(--s-ink);
+}
+
+/* 오른쪽 위: 결과에서 이어 하기(애니메이션으로) */
+.studio .st-corner {
+  position: absolute;
+  top: 8px;
+  right: 18px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 모서리 배율 막대: 도구 막대보다 한 단계 작게 */
+.studio .tb.tb-mini {
+  padding: 3px;
+  border-radius: 12px;
+}
+
+.studio .tb-mini .tb-btn.is-sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.studio .tb-mini .tb-zoom-val {
+  min-width: 46px;
+  height: 30px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+/* 모서리의 내보내기 · 공유 */
+.studio .st-corner .tb-pill {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+/* ---------- 결과 층: 보드를 덮는다(아래 입력창 자리는 비워 둔다) ---------- */
+.studio .st-result {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  background: var(--s-canvas);
+}
+
+/* 보드와 같은 크기의 층에 배율 · 위치(translate · scale)를 건다 */
+.studio .st-result-in {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--top-off) calc(var(--in-off) + 24px) var(--bottom-off) calc(var(--lp-off) + 24px);
+  transform-origin: 0 0;
+}
+
+.studio .st-result-in.has-anim {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.studio .op-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.studio .op-img.checker {
+  border-radius: 8px;
+}
+
+.studio .op-empty,
+.studio .op-error,
+.studio .op-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px;
+  color: var(--s-faint);
+  text-align: center;
+}
+
+.studio .op-empty p,
+.studio .op-error p,
+.studio .op-loader p {
+  margin: 6px 0 0;
+  color: var(--s-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.studio .op-empty {
+  max-width: 300px;
+}
+
+.studio .op-empty-ic {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 12px;
+  background: var(--s-raise);
+  color: var(--s-muted);
+}
+
+.studio .op-empty > span:not(.op-empty-ic) {
+  color: var(--s-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.studio .op-empty small {
+  margin-top: 6px;
+  color: var(--s-faint);
+  font-size: 11.5px;
+}
+
+.studio .op-error {
+  color: var(--s-danger);
+}
+
+.studio .op-error p {
+  max-width: 360px;
+  color: #ffb4ab;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.studio .op-btn {
+  margin-top: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--s-line-2);
+  border-radius: var(--s-r-ctl);
+  background: var(--s-raise);
+  color: var(--s-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.studio .op-btn:hover {
+  background: var(--s-raise-2);
+}
+
+.studio .op-spin {
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--s-line-2);
+  border-top-color: var(--s-ink);
+  border-radius: 50%;
+  animation: st-spin 0.9s linear infinite;
+}
+
+@keyframes st-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.studio .op-sec {
+  color: var(--s-muted);
+  font-size: 12px;
+}
+
+.studio .op-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.studio .op-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--s-r-ctl);
+  color: var(--s-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.studio .op-text:hover {
+  color: var(--s-text);
+  background: var(--s-raise);
+}
+
+.studio .op-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--s-line-2);
+  border-radius: var(--s-r-ctl);
+  background: var(--s-raise);
+  color: var(--s-text);
+}
+
+.studio .op-icon:hover:not(:disabled) {
+  background: var(--s-raise-2);
+}
+
+.studio .op-icon img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  filter: grayscale(1) brightness(3);
+}
+
+.studio .op-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  margin-left: 2px;
+  padding: 0 12px;
+  border-radius: var(--s-r-ctl);
+  background: var(--s-ink);
+  color: var(--s-on-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.studio .op-save:hover {
+  background: var(--s-ink-hover);
+}
+
+/* 애니메이션 미리보기 (AnimationPreview 는 공유 화면도 쓰므로 여기서만 덮어쓴다) */
+.studio .anim-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 12px;
+}
+
+.studio .anim-stage {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.studio .anim-stage canvas {
+  width: auto;
+  height: 100%;
+  max-width: 80%;
+  max-height: 100%;
+  image-rendering: pixelated;
+}
+
+.studio .anim-controls,
+.studio .anim-downloads {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--s-muted);
+  font-size: 12.5px;
+}
+
+.studio .anim-controls .icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--s-ink);
+  color: var(--s-on-ink);
+}
+
+.studio .anim-frame {
+  min-width: 40px;
+  font-size: 12px;
+}
+
+.studio .anim-fps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  font-size: 12px;
+}
+
+.studio .anim-fps input {
+  flex: 1;
+  accent-color: var(--s-ink);
+}
+
+.studio .anim-downloads .btn {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 8px;
+  background: var(--s-raise);
+  color: var(--s-text);
+  font-size: 12.5px;
+}
+
+.studio .anim-downloads .btn:hover:not(:disabled) {
+  background: var(--s-raise-2);
+}
+
+/* ---------- 입력창: 보드 아래 가운데에 떠 있는 작은 상자 ---------- */
+.studio .cp {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  z-index: 4;
+  width: min(680px, calc(100% - 32px));
+  padding: 18px 10px 10px 22px;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8);
+  translate: -50% 0;
+  transition: border-color 0.2s ease;
+}
+
+.studio .cp:focus-within {
+  border-color: var(--s-line-3);
+}
+
+.studio .cp-input {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  max-height: 150px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--s-text);
+  font-size: 15px;
+  line-height: 1.6;
+  resize: none;
+  outline: none;
+  overflow-y: auto;
+}
+
+.studio .cp-input::placeholder {
+  color: var(--s-faint);
+}
+
+.studio .cp-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+/* 추천 받기 · 예시 넣기: 작은 칩 */
+.studio .prompt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 11px;
+  background: var(--s-raise);
+  color: var(--s-text);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.studio .prompt-link:hover:not(:disabled) {
+  background: var(--s-raise-2);
+}
+
+.studio .prompt-link kbd {
+  height: 18px;
+  min-width: 0;
+  padding: 0 4px;
+  font-size: 10.5px;
+}
+
+.studio .cp-count {
+  margin-left: auto;
+  margin-right: 4px;
+  color: var(--s-faint);
+  font-size: 12px;
+}
+
+.studio .cp-go {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  min-width: 148px;
+  padding: 0 24px;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #2f7bff;
+  box-shadow: 0 6px 18px -6px rgba(47, 123, 255, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, box-shadow 0.2s ease, transform 0.1s ease, opacity 0.2s ease;
+}
+
+/* 아직 그린 것도 설명도 없을 때: 파랑은 그대로, 조금 옅게 */
+.studio .cp-go:not(.is-ready):not(:disabled) {
+  opacity: 0.6;
+  box-shadow: none;
+}
+
+/* 만들 준비가 되면: 빛줄기가 버튼을 가끔 한 번씩 스친다 */
+.studio .cp-go.is-ready::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-18deg);
+  animation: cp-go-shine 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes cp-go-shine {
+  0%,
+  55% {
+    left: -60%;
+  }
+  85%,
+  100% {
+    left: 130%;
+  }
+}
+
+.studio .cp-go:hover:not(:disabled) {
+  background: #1f6af0;
+  box-shadow: 0 8px 22px -6px rgba(47, 123, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.studio .cp-go:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* 만드는 중: 사선 줄무늬가 흐른다 */
+.studio .cp-go:disabled {
+  background: repeating-linear-gradient(-45deg, #2f7bff 0 10px, #4a8cff 10px 20px);
+  background-size: 28px 28px;
+  animation: cp-go-busy 0.8s linear infinite;
+  cursor: progress;
+}
+
+@keyframes cp-go-busy {
+  to {
+    background-position: 28px 0;
+  }
+}
+
+
+
+/* 추천 문장: 입력창 위로 뜬다 */
+.studio .recommend {
+  position: static;
+}
+
+.studio .recommend-pop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 20;
+  padding: 12px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 14px;
+  background: var(--s-panel);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.studio .recommend-title {
+  margin: 0 2px 10px;
+  color: var(--s-muted);
+  font-size: 12px;
+}
+
+.studio .recommend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio .recommend-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.studio .recommend-item {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--s-line);
+  border-radius: var(--s-r-ctl);
+  background: var(--s-bg);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.studio .recommend-item:hover {
+  border-color: var(--s-line-2);
+  background: var(--s-raise);
+}
+
+.studio .recommend-copy {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--s-r-ctl);
+  color: var(--s-muted);
+}
+
+.studio .recommend-copy:hover {
+  color: var(--s-text);
+  background: var(--s-raise);
+}
+
+.studio .recommend-skeleton {
+  height: 40px;
+  border-radius: var(--s-r-ctl);
+  background: linear-gradient(90deg, var(--s-skel-1) 25%, var(--s-skel-2) 50%, var(--s-skel-1) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+
+.studio .recommend-error {
+  margin: 0;
+  color: var(--s-danger);
+  font-size: 13px;
+}
+
+/* ---------- 오른쪽: 속성 패널 ---------- */
+.studio .in-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  height: 52px;
+  padding: 0 10px 0 16px;
+  border-bottom: 1px solid var(--s-line);
+}
+
+.studio .in-head-txt {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.studio .in-head-txt strong {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.studio .in-head-txt span {
+  overflow: hidden;
+  color: var(--s-faint);
+  font-size: 11.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.studio .in-head-act {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.studio .in-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--s-scroll) transparent;
+}
+
+/* 묶음: 작은 회색 제목 + 내용, 아래 가는 선 */
+.studio .in-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border-bottom: 1px solid var(--s-line);
+}
+
+.studio .in-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.studio .in-group-head h3 {
+  margin: 0;
+  color: var(--s-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.studio .in-hex {
+  color: var(--s-faint);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+
+.studio .in-hint {
+  margin: 0;
+  color: var(--s-faint);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+/* 속성 줄: 이름 | 막대 | 숫자 칸 */
+.studio .in-prop {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+
+.studio .in-prop.is-disabled {
+  opacity: 0.4;
+}
+
+.studio .in-prop > .in-seed,
+.studio .in-prop > .in-seg {
+  grid-column: 2 / -1;
+}
+
+.studio .in-prop-name {
+  color: var(--s-muted);
+  font-size: 12px;
+}
+
+.studio .in-range {
+  width: 100%;
+  height: 4px;
+  margin: 0;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--s-ink) calc(var(--p) * 100%), var(--s-raise-3) 0);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.studio .in-range::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--s-ink);
+  border-radius: 50%;
+  background: var(--s-panel);
+  -webkit-appearance: none;
+}
+
+.studio .in-range::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--s-ink);
+  border-radius: 50%;
+  background: var(--s-panel);
+}
+
+.studio .in-range:disabled {
+  cursor: not-allowed;
+}
+
+.studio .in-num {
+  display: flex;
+  align-items: center;
+  width: 58px;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 6px;
+  background: var(--s-bg);
+}
+
+.studio .in-num:focus-within {
+  border-color: var(--s-focus);
+}
+
+.studio .in-num input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  text-align: right;
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.studio .in-num small {
+  margin-left: 2px;
+  color: var(--s-faint);
+  font-size: 10.5px;
+}
+
+.studio .in-num input::-webkit-outer-spin-button,
+.studio .in-num input::-webkit-inner-spin-button,
+.studio .in-input::-webkit-outer-spin-button,
+.studio .in-input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+/* 시드 */
+.studio .in-seed {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+
+.studio .in-input {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 6px;
+  background: var(--s-bg);
+  font-size: 12px;
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.studio .in-input:focus {
+  border-color: var(--s-focus);
+}
+
+.studio .in-input::placeholder {
+  color: var(--s-faint);
+}
+
+.studio .in-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 6px;
+  color: var(--s-muted);
+}
+
+.studio .in-icon:hover {
+  background: var(--s-raise);
+  color: var(--s-text);
+}
+
+.studio .in-icon.is-on {
+  border-color: var(--s-ink);
+  background: var(--s-ink);
+  color: var(--s-on-ink);
+}
+
+/* 그림체: 글 목록. 색 칩 · 이름, 고른 줄에는 설명과 체크 */
+.studio .in-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0 -8px;
+}
+
+.studio .in-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 6px;
+  text-align: left;
+  transition: background-color 0.12s ease;
+}
+
+.studio .in-opt:hover {
+  background: var(--s-raise);
+}
+
+.studio .in-opt.is-on {
+  background: var(--s-raise-2);
+}
+
+.studio .in-opt-chip {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  margin-top: 2px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--s-line-2);
+}
+
+.studio .in-opt-txt {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.studio .in-opt-txt b {
+  color: var(--s-text);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.studio .in-opt.is-on .in-opt-txt b {
+  color: var(--s-ink);
+  font-weight: 600;
+}
+
+.studio .in-opt-txt small {
+  color: var(--s-muted);
+  font-size: 11px;
+}
+
+.studio .in-opt-check {
+  margin-top: 3px;
+  color: var(--s-ink);
+}
+
+/* 글자 단추 묶음(동작 · 프레임 수) */
+.studio .in-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.studio .in-seg button {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 6px;
+  color: var(--s-muted);
+  font-size: 12px;
+}
+
+.studio .in-seg button:hover {
+  color: var(--s-text);
+}
+
+.studio .in-seg button.is-on {
+  border-color: var(--s-ink);
+  background: var(--s-ink);
+  color: var(--s-on-ink);
+  font-weight: 600;
+}
+
+/* 펜 색 */
+.studio .in-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.studio .in-swatch {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--s-line-2);
+}
+
+.studio .in-swatch[aria-checked='true'] {
+  box-shadow: 0 0 0 2px var(--s-panel), 0 0 0 3.5px var(--s-ink);
+}
+
+.studio .in-swatch:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.studio .in-swatch.is-custom {
+  background: conic-gradient(#f55758, #ffc83d, #20c997, #0066ff, #7873f5, #f55758);
+  cursor: pointer;
+}
+
+.studio .in-swatch.is-custom input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* 아래: 내 작업함 · 단축키 */
+.studio .in-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--s-line);
+  color: var(--s-faint);
+  font-size: 11.5px;
+}
+
+.studio .in-foot-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--s-muted);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+.studio .in-foot-link:hover {
+  color: var(--s-text);
+}
+
+.studio .in-keys-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.studio .in-keys-row > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.studio .in-keys-row kbd {
+  min-width: 18px;
+  height: 18px;
+  font-size: 10px;
+}
+
+/* ---------- 왼쪽(단순형): 탭 없이 [만들 것] → [최근 작업], 아래에 남은 횟수 · 테마 · 계정 ---------- */
+.studio .lp-sec {
+  margin: 14px 4px 8px;
+  color: var(--s-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.studio .lp-scroll > .lp-sec:first-child {
+  margin-top: 4px;
+}
+
+.studio .lp-sec-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 18px;
+}
+
+.studio .lp-sec-row .lp-sec {
+  margin-top: 0;
+}
+
+.studio .lp-sec-row .lp-more {
+  margin: 0 4px 0 0;
+  font-size: 11.5px;
+}
+
+.studio .lp-foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 4px 10px;
+}
+
+.studio .lp-usage {
+  color: var(--s-muted);
+  font-size: 12px;
+}
+
+.studio .lp-usage.is-empty {
+  color: var(--s-danger);
+}
+
+/* 접힌 띠: 아이콘 + 작은 이름 */
+.studio .lp.is-rail {
+  gap: 2px;
+}
+
+.studio .lp.is-rail .dk-item {
+  width: 64px;
+}
+
+.studio .lp.is-rail .dk-sep {
+  margin: 6px 0;
+}
+
+.studio .lp.is-rail .dk-item.is-on .dk-ic {
+  background: var(--s-accent, var(--s-ink));
+  color: #fff;
+}
+
+.studio .lp.is-rail .dk-item.is-on {
+  color: var(--s-accent, var(--s-ink));
+}
+
+/* ---------- 패널 모양 1: 캔버스 위에 떠 있는 작은 섬 ----------
+   양옆 판이 가장자리에서 떨어져 내용만큼만 높아지고, 반투명 유리판으로 스케치판 위에 뜬다 */
+@media (min-width: 1081px) {
+  .studio.ps-float {
+    --lp-w: 256px;
+    --in-w: 288px;
+  }
+  .studio.ps-float.is-left-collapsed {
+    --lp-w: 72px;
+  }
+  .studio.ps-float .lp,
+  .studio.ps-float .in {
+    align-self: start;
+    max-height: calc(100dvh - 24px);
+    margin: 12px;
+    overflow: hidden;
+    border: 1px solid var(--s-line-2);
+    border-radius: 18px;
+    background: var(--s-glass);
+    box-shadow: var(--s-shadow-lg);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  .studio.ps-float .lp-scroll {
+    max-height: 420px;
+  }
+  /* 접힌 띠: 세로 알약 */
+  .studio.ps-float .lp.is-rail {
+    padding: 8px 0;
+    border-radius: 24px;
+  }
+  .studio.ps-float .lp.is-rail .lp-rail-foot {
+    margin-top: 6px;
+  }
+  .studio.ps-float .lp-top,
+  .studio.ps-float .in-head {
+    border-bottom-color: transparent;
+  }
+  .studio.ps-float .lp-tabs,
+  .studio.ps-float .in-tabs {
+    margin: 0 12px;
+    padding: 3px;
+    gap: 2px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--s-raise);
+  }
+  .studio.ps-float .lp-tabs button,
+  .studio.ps-float .in-tabs button {
+    flex: 1;
+    height: 30px;
+    border-radius: 8px;
+  }
+  .studio.ps-float .lp-tabs button.is-on,
+  .studio.ps-float .in-tabs button.is-on {
+    background: var(--s-panel);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  }
+  .studio.ps-float .lp-tabs button.is-on::after,
+  .studio.ps-float .in-tabs button.is-on::after {
+    display: none;
+  }
+  .studio.ps-float .lp-foot,
+  .studio.ps-float .in-foot {
+    border-top-color: var(--s-line);
+  }
+  .studio.ps-float .in-group:last-child {
+    border-bottom: 0;
+  }
+  .studio.ps-float .lp-mode,
+  .studio.ps-float .lp-row,
+  .studio.ps-float .in-opt {
+    border-radius: 9px;
+  }
+}
+
+/* ---------- 패널 모양 2: 아이콘 독 + 펼침 서랍, 오른쪽은 카드 묶음 ---------- */
+.studio.ps-dock {
+  --lp-w: 76px;
+  --in-w: 296px;
+}
+
+.studio.ps-dock .lp.is-dock {
+  position: relative;
+  z-index: 5;
+  overflow: visible;
+}
+
+.studio .dk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  padding: 12px 0;
+}
+
+.studio .dk-logo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--s-ink);
+  color: var(--s-on-ink);
+  font-size: 19px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.studio .dk-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.studio .dk-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 60px;
+  padding: 6px 0 5px;
+  border-radius: 12px;
+  color: var(--s-muted);
+  text-decoration: none;
+  transition: color 0.12s ease;
+}
+
+.studio .dk-ic {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 32px;
+  border-radius: 10px;
+  transition: background-color 0.12s ease;
+}
+
+.studio .dk-label {
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.studio .dk-item:hover:not(:disabled) {
+  color: var(--s-text);
+}
+
+.studio .dk-item:hover:not(:disabled) .dk-ic {
+  background: var(--s-raise);
+}
+
+.studio .dk-item.is-on,
+.studio .dk-item.is-open {
+  color: var(--s-ink);
+}
+
+.studio .dk-item.is-on .dk-ic,
+.studio .dk-item.is-open .dk-ic {
+  background: var(--s-ink);
+  color: var(--s-on-ink);
+}
+
+.studio .dk-item.is-on .dk-label {
+  font-weight: 700;
+}
+
+.studio .dk-item:disabled:not(.is-on) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.studio .dk-sep {
+  width: 28px;
+  height: 1px;
+  margin: 8px 0;
+  background: var(--s-line-2);
+}
+
+.studio .dk-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+
+/* 서랍: 독 오른쪽으로 스케치판 위에 열린다 */
+.studio .dk-drawer {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: calc(100% + 8px);
+  display: flex;
+  flex-direction: column;
+  width: 280px;
+  overflow: hidden;
+  border: 1px solid var(--s-line-2);
+  border-radius: 16px;
+  background: var(--s-panel);
+  box-shadow: var(--s-shadow-lg);
+  animation: dk-in 0.18s ease-out;
+}
+
+@keyframes dk-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+.studio .dk-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 16px 12px 10px 16px;
+}
+
+.studio .dk-drawer-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.studio .dk-drawer-head strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.studio .dk-drawer-head span {
+  color: var(--s-faint);
+  font-size: 11.5px;
+}
+
+.studio .dk-more {
+  margin: 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--s-line);
+}
+
+/* 오른쪽: 바탕은 한 톤 어둡게, 묶음마다 카드 */
+.studio.ps-dock .in {
+  background: var(--s-bg);
+}
+
+.studio.ps-dock .in-head {
+  border-bottom: 0;
+}
+
+.studio.ps-dock .in-tabs {
+  margin: 0 12px 4px;
+  padding: 0 4px;
+}
+
+.studio.ps-dock .in-scroll {
+  padding: 8px 12px 12px;
+}
+
+.studio.ps-dock .in-group {
+  margin-bottom: 10px;
+  padding: 14px;
+  border: 1px solid var(--s-line);
+  border-radius: 14px;
+  background: var(--s-panel);
+}
+
+.studio.ps-dock .in-group-head h3 {
+  color: var(--s-text);
+  font-size: 12.5px;
+}
+
+.studio.ps-dock .in-foot {
+  background: var(--s-bg);
+}
+
+/* ---------- 패널 모양 3: 진한 대비 사이드바 ----------
+   양옆을 스케치판과 확실히 다른 진한 판으로. 라이트 모드에서도 양옆은 진한 색, 고른 것은 브랜드 파랑.
+   글씨는 크게, 묶음마다 카드 */
+.studio.ps-contrast {
+  --lp-w: 244px;
+  --in-w: 284px;
+}
+
+.studio.ps-contrast.is-left-collapsed {
+  --lp-w: 76px;
+}
+
+.studio.ps-contrast .lp,
+.studio.ps-contrast .in {
+  --s-accent: #2f7bff;
+  --s-accent-soft: rgba(47, 123, 255, 0.12);
+  background: var(--s-panel);
+}
+
+.studio.ps-contrast .lp {
+  border-right: 1px solid var(--s-line);
+}
+
+.studio.ps-contrast .in {
+  border-left: 1px solid var(--s-line);
+}
+
+.studio.ps-contrast .lp-top,
+.studio.ps-contrast .in-head {
+  height: 60px;
+  border-bottom: 0;
+}
+
+.studio.ps-contrast .lp-logo img {
+  width: 68px;
+}
+
+.studio.ps-contrast .lp-title strong,
+.studio.ps-contrast .in-head-txt strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.studio.ps-contrast .lp-title span,
+.studio.ps-contrast .in-head-txt span {
+  font-size: 12px;
+}
+
+/* 탭: 진한 홈 안의 칸 */
+.studio.ps-contrast .lp-tabs,
+.studio.ps-contrast .in-tabs {
+  gap: 2px;
+  margin: 0 14px 6px;
+  padding: 3px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--s-raise);
+}
+
+.studio.ps-contrast .lp-tabs button,
+.studio.ps-contrast .in-tabs button {
+  flex: 1;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.studio.ps-contrast .lp-tabs button.is-on,
+.studio.ps-contrast .in-tabs button.is-on {
+  background: var(--s-panel);
+  color: var(--s-text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.studio.ps-contrast .lp-tabs button.is-on::after,
+.studio.ps-contrast .in-tabs button.is-on::after {
+  display: none;
+}
+
+/* 모드: 큰 줄, 고른 것은 파랑으로 꽉 */
+.studio.ps-contrast .lp-scroll {
+  padding: 8px 14px 14px;
+}
+
+.studio.ps-contrast .lp-modes {
+  gap: 4px;
+}
+
+.studio.ps-contrast .lp-mode {
+  height: 40px;
+  padding: 0 10px 0 12px;
+  gap: 11px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.studio.ps-contrast .lp-mode-ic svg {
+  font-size: 15px !important;
+}
+
+.studio.ps-contrast .lp-mode.is-on {
+  background: var(--s-accent-soft);
+  color: var(--s-accent);
+}
+
+.studio.ps-contrast .lp-mode.is-on::before {
+  display: none;
+}
+
+.studio.ps-contrast .lp-mode.is-on .lp-mode-key {
+  border-color: transparent;
+  background: transparent;
+  color: var(--s-accent);
+}
+
+.studio.ps-contrast .lp.is-rail .lp-mode {
+  width: 40px;
+  height: 40px;
+}
+
+.studio.ps-contrast .lp-row {
+  padding: 9px 10px;
+  border-radius: 10px;
+}
+
+.studio.ps-contrast .lp-row-txt b {
+  font-size: 13.5px;
+}
+
+.studio.ps-contrast .lp-meter > span {
+  background: var(--s-accent);
+}
+
+.studio.ps-contrast .lp-foot {
+  padding: 10px 14px 14px;
+  border-top: 0;
+}
+
+.studio.ps-contrast .lp-me {
+  padding: 8px;
+  border-radius: 10px;
+}
+
+/* 오른쪽: 묶음마다 카드 */
+.studio.ps-contrast .in-scroll {
+  padding: 6px 14px 14px;
+}
+
+.studio.ps-contrast .in-group {
+  gap: 10px;
+  padding: 14px 4px 16px;
+  border-bottom: 1px solid var(--s-line);
+  background: transparent;
+}
+
+.studio.ps-contrast .in-group:last-child {
+  border-bottom: 0;
+}
+
+.studio.ps-contrast .in-group-head h3 {
+  color: var(--s-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.studio.ps-contrast .in-list {
+  margin: 0 -6px;
+}
+
+.studio.ps-contrast .in-opt {
+  padding: 9px 8px;
+  border-radius: 10px;
+}
+
+.studio.ps-contrast .in-opt-txt b {
+  font-size: 13.5px;
+}
+
+.studio.ps-contrast .in-opt-txt small {
+  font-size: 12px;
+}
+
+.studio.ps-contrast .in-opt.is-on {
+  background: var(--s-accent-soft);
+}
+
+.studio.ps-contrast .in-opt.is-on .in-opt-txt b,
+.studio.ps-contrast .in-opt.is-on .in-opt-check {
+  color: var(--s-accent);
+}
+
+.studio.ps-contrast .in-prop-name {
+  font-size: 13px;
+}
+
+.studio.ps-contrast .in-range {
+  background: linear-gradient(to right, var(--s-accent) calc(var(--p) * 100%), var(--s-raise-3) 0);
+}
+
+.studio.ps-contrast .in-range::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--s-accent);
+  background: var(--s-panel);
+}
+
+.studio.ps-contrast .in-range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--s-accent);
+  background: var(--s-panel);
+}
+
+.studio.ps-contrast .in-num,
+.studio.ps-contrast .in-input {
+  height: 30px;
+  border-color: transparent;
+  background: var(--s-raise);
+  font-size: 13px;
+}
+
+.studio.ps-contrast .in-icon {
+  width: 30px;
+  height: 30px;
+  border-color: transparent;
+  background: var(--s-raise);
+}
+
+.studio.ps-contrast .in-icon.is-on,
+.studio.ps-contrast .in-seg button.is-on {
+  border-color: var(--s-accent);
+  background: var(--s-accent);
+  color: #fff;
+}
+
+.studio.ps-contrast .in-hint {
+  font-size: 12px;
+}
+
+.studio.ps-contrast .in-foot {
+  border-top: 0;
+  padding: 12px 18px 16px;
+}
+
+/* ---------- 왼쪽 목록: 아이콘 · 색 점 없이 글자로만 ----------
+   모드는 이름 + 한 줄 설명, 고른 것은 잉크색으로 뒤집는다. 최근은 한 줄 제목 + 오른쪽 시간 */
+.studio .lp-sec {
+  margin: 18px 6px 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--s-line);
+  color: var(--s-faint);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.studio .lp-sec-row {
+  align-items: flex-end;
+  margin: 22px 6px 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--s-line);
+}
+
+.studio .lp-sec-row .lp-sec {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.studio .lp-sec-row .lp-more {
+  margin: 0;
+  color: var(--s-faint);
+}
+
+.studio .lp-idx {
+  gap: 2px;
+}
+
+.studio .lp-idx .lp-mode {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  height: 52px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--s-text);
+}
+
+.studio .lp-idx .lp-mode-name {
+  flex: none;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.studio .lp-idx .lp-mode-desc {
+  color: var(--s-faint);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.studio .lp-idx .lp-mode:hover:not(:disabled) {
+  background: var(--s-raise);
+  color: var(--s-text);
+}
+
+.studio .lp-idx .lp-mode.is-on,
+.studio .lp-idx .lp-mode.is-on:hover {
+  background: var(--s-ink);
+  color: var(--s-on-ink);
+}
+
+.studio .lp-idx .lp-mode.is-on .lp-mode-desc {
+  color: var(--s-on-ink);
+  opacity: 0.6;
+}
+
+.studio .lp-idx .lp-mode.is-on::before {
+  display: none;
+}
+
+.studio .lp .lp-list {
+  gap: 0;
+}
+
+.studio .lp .lp-row {
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 6px;
+  border-radius: 6px;
+}
+
+.studio .lp .lp-row.is-on {
+  background: var(--s-raise-2);
+}
+
+.studio .lp-row-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--s-text);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.studio .lp-row-when {
+  flex-shrink: 0;
+  color: var(--s-faint);
+  font-size: 11.5px;
+}
+
+.studio .lp-row-when.s-FAILED {
+  color: var(--s-danger);
+}
+
+.studio .lp-row-when.s-PENDING,
+.studio .lp-row-when.s-RUNNING {
+  color: var(--s-focus);
+}
+
+.studio .lp .lp-row.is-skel .lp-skel-line {
+  width: 85%;
+  height: 10px;
+}
+
+/* ---------- 좁은 화면 ---------- */
+@media (max-width: 1320px) {
+  .studio {
+    --lp-w: 220px;
+    --in-w: 256px;
+  }
+  .studio.is-left-collapsed {
+    --lp-w: 52px;
+  }
+}
+
+/* 좁은 화면: 패널 · 스케치판 · 설정을 위아래로 쌓고 화면 전체가 스크롤된다 */
+@media (max-width: 1080px) {
+  .studio {
+    --lp-off: 0px;
+    --in-off: 0px;
+    --top-off: 56px;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+  .studio .lp {
+    border-right: 0;
+    border-bottom: 1px solid var(--s-line-2);
+  }
+  .studio .in {
+    border-top: 1px solid var(--s-line-2);
+    border-left: 0;
+  }
+  .studio .lp.is-rail {
+    flex-direction: row;
+    padding: 8px 12px;
+  }
+  .studio .lp.is-rail .lp-modes {
+    flex-direction: row;
+    margin: 0;
+  }
+  .studio .lp-rail-sep {
+    width: 1px;
+    height: 20px;
+    margin: 0 6px;
+  }
+  .studio .lp-rail-foot {
+    margin: 0 0 0 auto;
+  }
+  .studio .lp-account.is-compact .lp-menu {
+    top: calc(100% + 6px);
+    right: 0;
+    bottom: auto;
+    left: auto;
+  }
+  .studio .lp-scroll,
+  .studio .in-scroll {
+    overflow: visible;
+  }
+  .studio .lp-modes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .studio .st-stage {
+    overflow: visible;
+    padding: 12px;
+  }
+  /* 쌓인 화면에서는 스케치판이 다시 한 장의 카드가 되고, 떠 있는 층이 그 위를 덮는다 */
+  .studio .st-area {
+    position: relative;
+    flex: none;
+    height: min(78dvh, 760px);
+  }
+  .studio .st-board {
+    border: 1px solid var(--s-line);
+    border-radius: 12px;
+  }
+  .studio .st-hud {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .studio .lp-modes {
+    grid-template-columns: 1fr 1fr;
+  }
+  .studio .st-area {
+    height: min(72dvh, 620px);
+  }
+  .studio .tb {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .studio .tb-btn {
+    width: 38px;
+    height: 38px;
+  }
+  .studio .cp-foot {
+    flex-wrap: wrap;
+  }
+  .studio .cp-go {
+    width: 100%;
+    justify-content: center;
+  }
+  .studio .in-foot {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio .cp-go,
+  .studio .cp-go::after {
+    animation: none !important;
+  }
+  .studio .op-spin {
+    animation-duration: 2.4s;
+  }
+}

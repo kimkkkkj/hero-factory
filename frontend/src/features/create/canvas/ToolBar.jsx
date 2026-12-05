@@ -1,33 +1,52 @@
 import { useRef } from 'react'
 import Icon from '../../../components/Icon'
-import LegacyIcon from '../LegacyIcon'
 
-/** 원본 캔버스가 어두운 바탕에 흰 펜이었으므로 흰색이 기본. */
-const COLORS = ['#ffffff', '#0066ff', '#f55758', '#20c997', '#ffc83d', '#7873f5']
+export const ZOOM_MIN = 0.25
+export const ZOOM_MAX = 3
 
-/** 원본 .toolbar: 연필·지우개·되돌리기·다음으로·모두 지우기(원본 PNG 아이콘) + 이미지 업로드·굵기·색. */
-export default function ToolBar({ tool, setTool, size, setSize, color, setColor, canUndo, canRedo, onUndo, onRedo, onClear, onUpload, disabled }) {
+/** 도구 막대 버튼. 마우스를 올리면 아래에 이름 · 단축키 말풍선(data-tip)이 뜬다 */
+function Btn({ icon, label, tip, size = 18, className = '', ...rest }) {
+  return (
+    <button type="button" className={`tb-btn ${className}`} aria-label={label} data-tip={tip || label} {...rest}>
+      <Icon name={icon} size={size} />
+    </button>
+  )
+}
+
+/** 배율 막대: 화면 맞춤 · − 100% +. 스케치판 오른쪽 위 모서리에 떠 있다(스케치를 볼 때만) */
+export function ZoomControl({ zoom, onZoom, onFit }) {
+  return (
+    <div className="tb tb-mini" role="group" aria-label="화면 배율">
+      <Btn icon="fit" label="화면 맞춤" tip="그린 것 전체 보기 · Shift 1" size={16} className="is-sm" onClick={onFit} />
+      <Btn icon="minus" label="축소" tip="축소 · Ctrl −  /  Ctrl + 휠" size={14} className="is-sm" onClick={() => onZoom(zoom / 1.25)} disabled={zoom <= ZOOM_MIN} />
+      <button type="button" className="tb-zoom-val" onClick={() => onZoom(1)} data-tip="100%로 · Ctrl 0" aria-label={`배율 ${Math.round(zoom * 100)}%, 누르면 100%`}>
+        {Math.round(zoom * 100)}%
+      </button>
+      <Btn icon="plus" label="확대" tip="확대 · Ctrl =  /  Ctrl + 휠" size={14} className="is-sm" onClick={() => onZoom(zoom * 1.25)} disabled={zoom >= ZOOM_MAX} />
+    </div>
+  )
+}
+
+/**
+ * 화면 위쪽 가운데에 떠 있는 그리기 도구 막대.
+ * 연필 · 지우개 · 손 | 되돌리기 · 다시 실행 | 모두 지우기 · 이미지 올리기.
+ * 배율은 스케치판 오른쪽 위(ZoomControl), 내보내기 · 공유는 결과를 볼 때 같은 자리에 뜬다. 굵기·색은 오른쪽 브러시 탭에 있다.
+ */
+export default function ToolBar({ tool, setTool, canUndo, canRedo, onUndo, onRedo, onClear, onUpload, disabled }) {
   const fileRef = useRef(null)
   return (
-    <div className="toolbar" role="toolbar" aria-label="작업도구" data-guide="tools">
-      <button type="button" className="tool-button" aria-label="연필" aria-pressed={tool === 'pen'} onClick={() => setTool('pen')} disabled={disabled}>
-        <LegacyIcon name="pencil" size={21} className="tool-icon" />
-      </button>
-      <button type="button" className="tool-button" aria-label="지우개" aria-pressed={tool === 'eraser'} onClick={() => setTool('eraser')} disabled={disabled}>
-        <LegacyIcon name="eraser" size={21} className="tool-icon" />
-      </button>
-      <button type="button" className="tool-button" aria-label="되돌리기 (Ctrl+Z)" onClick={onUndo} disabled={disabled || !canUndo}>
-        <LegacyIcon name="undo" size={21} className="tool-icon" />
-      </button>
-      <button type="button" className="tool-button" aria-label="다음으로 (Ctrl+Y)" onClick={onRedo} disabled={disabled || !canRedo}>
-        <LegacyIcon name="redo" size={21} className="tool-icon" />
-      </button>
-      <button type="button" className="tool-button" aria-label="모두 지우기" onClick={onClear} disabled={disabled}>
-        <LegacyIcon name="clear" size={21} className="tool-icon" />
-      </button>
-      <button type="button" className="tool-button" aria-label="이미지를 올려 스케치 대신하기" title="이미지 올리기" onClick={() => fileRef.current?.click()} disabled={disabled}>
-        <Icon name="upload" size={21} className="tool-icon" />
-      </button>
+    <div className="tb" role="toolbar" aria-label="작업도구">
+      <div className="tb-tools" data-guide="tools">
+        <Btn icon="pencil" label="연필" tip="연필 · B" aria-pressed={tool === 'pen'} onClick={() => setTool('pen')} disabled={disabled} />
+        <Btn icon="eraser" label="지우개" tip="지우개 · E" aria-pressed={tool === 'eraser'} onClick={() => setTool('eraser')} disabled={disabled} />
+        <Btn icon="hand" label="손 도구" tip="손 도구 · H  (Space를 누른 채 끌어도 돼요)" aria-pressed={tool === 'hand'} onClick={() => setTool('hand')} />
+        <span className="tb-sep" aria-hidden />
+        <Btn icon="undo" label="되돌리기" tip="되돌리기 · Ctrl Z" onClick={onUndo} disabled={disabled || !canUndo} />
+        <Btn icon="redo" label="다시 실행" tip="다시 실행 · Ctrl Y" onClick={onRedo} disabled={disabled || !canRedo} />
+        <span className="tb-sep" aria-hidden />
+        <Btn icon="trash" label="모두 지우기" onClick={onClear} disabled={disabled} />
+        <Btn icon="upload" label="이미지 올리기" tip="이미지 올리기 · 스케치 대신 써요" onClick={() => fileRef.current?.click()} disabled={disabled} />
+      </div>
       <input
         ref={fileRef}
         type="file"
@@ -39,34 +58,6 @@ export default function ToolBar({ tool, setTool, size, setSize, color, setColor,
           if (f) onUpload(f)
         }}
       />
-
-      <span className="tool-sep" aria-hidden />
-
-      <label className="tool-size" title="펜 굵기">
-        <span className="size-dot" style={{ width: Math.max(4, size / 2), height: Math.max(4, size / 2) }} aria-hidden />
-        <input type="range" min="2" max="40" value={size} onChange={(e) => setSize(Number(e.target.value))} disabled={disabled} aria-label="펜 굵기" />
-      </label>
-      <div className="swatches" role="radiogroup" aria-label="펜 색상">
-        {COLORS.map((c) => (
-          <button
-            key={c}
-            type="button"
-            role="radio"
-            aria-checked={color === c}
-            aria-label={`색상 ${c}`}
-            className="swatch"
-            style={{ background: c }}
-            onClick={() => {
-              setColor(c)
-              setTool('pen')
-            }}
-            disabled={disabled}
-          />
-        ))}
-        <label className="swatch swatch-custom" title="다른 색 고르기">
-          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} disabled={disabled} aria-label="다른 색 고르기" />
-        </label>
-      </div>
     </div>
   )
 }
