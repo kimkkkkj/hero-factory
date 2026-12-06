@@ -20,7 +20,9 @@ export default function SlidePill({ watch }) {
       return
     }
     if (!placed.current) pill.style.transition = 'none'
-    pill.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`
+    // transform 으로 옮기면 브라우저가 따로 층을 만들면서 옆 글자를 잠깐 다르게(파랗게) 그린다 → left · top 으로 옮긴다
+    pill.style.left = `${on.offsetLeft}px`
+    pill.style.top = `${on.offsetTop}px`
     pill.style.width = `${on.offsetWidth}px`
     pill.style.height = `${on.offsetHeight}px`
     pill.style.opacity = '1'

@@ -32,14 +32,15 @@ export function ZoomControl({ zoom, onZoom, onFit }) {
  * 연필 · 지우개 · 손 | 되돌리기 · 다시 실행 | 모두 지우기 · 이미지 올리기.
  * 배율은 스케치판 오른쪽 위(ZoomControl), 내보내기 · 공유는 결과를 볼 때 같은 자리에 뜬다. 굵기·색은 오른쪽 브러시 탭에 있다.
  */
-export default function ToolBar({ tool, setTool, canUndo, canRedo, onUndo, onRedo, onClear, onUpload, disabled }) {
+// locked: 기준 캐릭터로 만들 때처럼 스케치판을 아예 안 쓰면, 어떤 도구도 골라진 것처럼 보이지 않게 한다
+export default function ToolBar({ tool, setTool, canUndo, canRedo, onUndo, onRedo, onClear, onUpload, disabled, locked }) {
   const fileRef = useRef(null)
   return (
     <div className="tb" role="toolbar" aria-label="작업도구">
       <div className="tb-tools">
-        <Btn icon="pencil" label="연필" tip="연필 · B" aria-pressed={tool === 'pen'} onClick={() => setTool('pen')} disabled={disabled} />
-        <Btn icon="eraser" label="지우개" tip="지우개 · E" aria-pressed={tool === 'eraser'} onClick={() => setTool('eraser')} disabled={disabled} />
-        <Btn icon="hand" label="손 도구" tip="손 도구 · H  (Space를 누른 채 끌어도 돼요)" aria-pressed={tool === 'hand'} onClick={() => setTool('hand')} />
+        <Btn icon="pencil" label="연필" tip="연필 · B" aria-pressed={!locked && tool === 'pen'} onClick={() => setTool('pen')} disabled={disabled} />
+        <Btn icon="eraser" label="지우개" tip="지우개 · E" aria-pressed={!locked && tool === 'eraser'} onClick={() => setTool('eraser')} disabled={disabled} />
+        <Btn icon="hand" label="손 도구" tip="손 도구 · H  (Space를 누른 채 끌어도 돼요)" aria-pressed={!locked && tool === 'hand'} onClick={() => setTool('hand')} disabled={locked} />
         <span className="tb-sep" aria-hidden />
         <Btn icon="undo" label="되돌리기" tip="되돌리기 · Ctrl Z" onClick={onUndo} disabled={disabled || !canUndo} />
         <Btn icon="redo" label="다시 실행" tip="다시 실행 · Ctrl Y" onClick={onRedo} disabled={disabled || !canRedo} />

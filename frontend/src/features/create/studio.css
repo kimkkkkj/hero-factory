@@ -4169,7 +4169,8 @@
   opacity: 0;
   pointer-events: none;
   transition:
-    transform 0.32s cubic-bezier(0.3, 0.8, 0.25, 1),
+    left 0.32s cubic-bezier(0.3, 0.8, 0.25, 1),
+    top 0.32s cubic-bezier(0.3, 0.8, 0.25, 1),
     width 0.32s cubic-bezier(0.3, 0.8, 0.25, 1),
     height 0.32s cubic-bezier(0.3, 0.8, 0.25, 1),
     opacity 0.15s ease;
@@ -4246,4 +4247,26 @@
 .studio .st-view > button,
 .studio .st-view > button.is-on {
   font-weight: 600;
+}
+
+/* 펼친 모드 목록(이름 옆 설명이 있는 목록)은 원래대로 고른 칸이 회색이다 */
+.studio .lp-modes.lp-idx > .slide-pill,
+.studio.ps-contrast .lp-modes.lp-idx > .slide-pill {
+  border-radius: 8px;
+  background: var(--s-raise-2);
+}
+
+/* 고르는 목록 · 탭은 누를 때 글자가 선택(파랗게 칠해짐)되지 않게 */
+.studio .lp-modes,
+.studio .lp-sec-row,
+.studio .lp-list,
+.studio .st-view,
+.studio .in-seg {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 결과 보기: 도구 막대는 감추되 자리는 남긴다(탭 높이 고정) */
+.studio .st-tools.is-off {
+  visibility: hidden;
 }

@@ -388,8 +388,8 @@ export default function CreatePage() {
 
       <main ref={stageRef} id="create-workspace" className="st-stage" role="tabpanel" aria-labelledby={`tab-${mode}`}>
         <div className="st-top">
-          {/* 결과를 볼 때는 그리기 도구가 쓸모없으니 숨긴다 */}
-          {!showResult && (
+          {/* 결과를 볼 때는 그리기 도구를 숨긴다. 자리는 그대로 남겨서 스케치 · 결과 탭이 위아래로 움직이지 않게 */}
+          <div className={`st-tools ${showResult ? 'is-off' : ''}`} inert={showResult} aria-hidden={showResult || undefined}>
           <ToolBar
             tool={tool}
             setTool={chooseTool}
@@ -400,8 +400,9 @@ export default function CreatePage() {
             onClear={toSketch(() => canvasRef.current?.clear())}
             onUpload={toSketch(onUpload)}
             disabled={!!canvasDisabledText || busy}
+            locked={!!canvasDisabledText}
           />
-          )}
+          </div>
           {panTip && (
             <div className="st-tip" role="status">
               <LineIcon name="hand" size={16} />
