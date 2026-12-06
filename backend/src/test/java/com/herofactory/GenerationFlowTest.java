@@ -226,6 +226,29 @@ class GenerationFlowTest extends ApiTestSupport {
     }
 
     @Test
+    void avatarUploadCropsToSquare_thenRemove() throws Exception {
+        String token = signup();
+        mvc.perform(auth(get("/api/users/me/avatar"), token)).andExpect(status().isNotFound());
+        var bad = new MockMultipartFile("file", "a.png", "image/png", "not an image at all".getBytes());
+        mvc.perform(auth(multipart("/api/users/me/avatar").file(bad).with(r -> { r.setMethod("PUT"); return r; }), token))
+                .andExpect(status().isBadRequest());
+        var wide = new MockMultipartFile("file", "a.png", "image/png", FakeAiClientConfig.png(600, 300));
+        JsonNode up = json(mvc.perform(auth(multipart("/api/users/me/avatar").file(wide).with(r -> { r.setMethod("PUT"); return r; }), token)));
+        String version = up.at("/data/avatar").asText();
+        assertThat(version).isNotBlank();
+        byte[] img = mvc.perform(auth(get("/api/users/me/avatar"), token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+        var read = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(img));
+        assertThat(read.getWidth()).isEqualTo(256);
+        assertThat(read.getHeight()).isEqualTo(256);
+        JsonNode me = json(mvc.perform(auth(get("/api/users/me"), token)));
+        assertThat(me.at("/data/avatar").asText()).isEqualTo(version);
+        JsonNode removed = json(mvc.perform(auth(delete("/api/users/me/avatar"), token)));
+        assertThat(removed.at("/data/avatar").asText("")).isIn("", "null"); // null 이면 응답에서 빠진다
+        mvc.perform(auth(get("/api/users/me/avatar"), token)).andExpect(status().isNotFound());
+    }
+
+    @Test
     void exportAllResultsAsZip() throws Exception {
         String token = signup();
         mvc.perform(auth(get("/api/generations/export"), token)).andExpect(status().isNotFound());

@@ -58,6 +58,10 @@ public class User {
     @Column(name = "notify_failed", nullable = false)
     private boolean notifyFailed = true;
 
+    /** 프로필 사진(저장소 상대 경로). null 이면 이니셜 원 */
+    @Column(name = "avatar_path", length = 200)
+    private String avatarPath;
+
     public User(String email, String passwordHash, String nickname, Role role) {
         this.email = email;
         this.passwordHash = passwordHash;

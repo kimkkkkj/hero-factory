@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { generationApi } from '../../api'
 import { LOGO_SRC } from '../../components/Logo'
 import Icon from '../../components/Icon'
+import AvatarFace from '../../components/Avatar'
 import NotificationBell from '../../components/NotificationBell'
 import { roleLabel, useAuth } from '../../store/auth'
 import { toast } from '../../store/ui'
@@ -342,12 +343,12 @@ function Account({ user, compact, here }) {
       )}
       {compact ? (
         <button type="button" className={`lp-avatar is-btn ${here ? 'is-here' : ''}`} aria-haspopup="menu" aria-expanded={open} aria-label={`${user.nickname} 메뉴`} onClick={() => setOpen((v) => !v)}>
-          {user.nickname.slice(0, 1)}
+          <AvatarFace user={user} />
         </button>
       ) : (
         <button type="button" className={`lp-me ${here ? 'is-here' : ''}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           <span className="lp-avatar" aria-hidden>
-            {user.nickname.slice(0, 1)}
+            <AvatarFace user={user} />
           </span>
           <span className="lp-me-txt">
             <b>{user.nickname}</b>

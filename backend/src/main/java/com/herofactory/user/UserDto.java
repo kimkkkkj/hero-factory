@@ -16,5 +16,7 @@ public record UserDto(
         LocalDateTime lastLoginAt,
         LocalDateTime prevLoginAt,
         boolean notifyDone,
-        boolean notifyFailed
+        boolean notifyFailed,
+        /** 프로필 사진 버전(바뀔 때마다 달라짐). 사진이 없으면 null */
+        String avatar
 ) {}

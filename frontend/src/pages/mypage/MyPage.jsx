@@ -6,6 +6,7 @@ import { MODE_LABEL, shareUrl } from "../../utils/format";
 import { roleLabel, useAuth } from "../../store/auth";
 import { toast } from "../../store/ui";
 import useFocusTrap from "../../hooks/useFocusTrap";
+import AvatarFace from "../../components/Avatar";
 import StudioSide from "../../features/create/StudioSide";
 import WorkThumb from "../../features/create/WorkThumb";
 import { ago, sketchTitle } from "../../features/create/workItem";
@@ -35,6 +36,126 @@ const fmtDateTime = (s) => {
   const h = d.getHours();
   return `${fmtDay(s)} ${h < 12 ? "오전" : "오후"} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`;
 };
+
+// 프로필 사진으로 받는 파일
+const PHOTO_TYPES = "image/png,image/jpeg,image/webp";
+const PHOTO_MAX = 5 * 1024 * 1024;
+
+/**
+ * 프로필 사진: 원을 누르면 작은 메뉴(사진 고르기 · 기본 이미지로).
+ * 사진이 없으면 바로 파일 고르기. 데모 계정은 바꿀 수 없어 그냥 원만 보인다.
+ */
+function ProfilePhoto({ user, locked }) {
+  const patchUser = useAuth((s) => s.patchUser);
+  const fileRef = useRef(null);
+  const boxRef = useRef(null);
+  const [menu, setMenu] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!menu) return undefined;
+    const close = (e) => {
+      if (!boxRef.current?.contains(e.target)) setMenu(false);
+    };
+    const esc = (e) => e.key === "Escape" && setMenu(false);
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [menu]);
+
+  const pick = () => {
+    setMenu(false);
+    fileRef.current?.click();
+  };
+
+  const upload = async (file) => {
+    if (!file) return;
+    if (!PHOTO_TYPES.split(",").includes(file.type)) {
+      toast("PNG, JPG, WebP 사진만 올릴 수 있습니다.", "error");
+      return;
+    }
+    if (file.size > PHOTO_MAX) {
+      toast("5MB 이하의 사진을 올려 주세요.", "error");
+      return;
+    }
+    setBusy(true);
+    try {
+      const u = await authApi.uploadAvatar(file);
+      patchUser({ avatar: u.avatar });
+      toast("프로필 사진을 바꿨어요.");
+    } catch (e) {
+      toast(e.message, "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    setMenu(false);
+    setBusy(true);
+    try {
+      await authApi.removeAvatar();
+      patchUser({ avatar: null });
+      toast("기본 이미지로 바꿨어요.");
+    } catch (e) {
+      toast(e.message, "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (locked) {
+    return (
+      <span className="mp-avatar" aria-hidden>
+        <AvatarFace user={user} />
+      </span>
+    );
+  }
+  return (
+    <div className="mp-photo" ref={boxRef}>
+      <button
+        type="button"
+        className={`mp-avatar is-btn ${busy ? "is-busy" : ""}`}
+        aria-label="프로필 사진 바꾸기"
+        aria-haspopup={user.avatar ? "menu" : undefined}
+        aria-expanded={user.avatar ? menu : undefined}
+        disabled={busy}
+        onClick={() => (user.avatar ? setMenu((v) => !v) : pick())}
+      >
+        <AvatarFace user={user} />
+        <span className="mp-photo-badge" aria-hidden>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.2-2h6.6l1.2 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" />
+            <circle cx="12" cy="13" r="3.2" />
+          </svg>
+        </span>
+      </button>
+      {menu && (
+        <div className="mp-photo-menu" role="menu">
+          <button type="button" role="menuitem" onClick={pick}>
+            사진 고르기
+          </button>
+          <button type="button" role="menuitem" onClick={remove}>
+            기본 이미지로
+          </button>
+        </div>
+      )}
+      <input
+        ref={fileRef}
+        type="file"
+        accept={PHOTO_TYPES}
+        hidden
+        onChange={(e) => {
+          upload(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+    </div>
+  );
+}
 
 /** 자정까지 남은 시간: '5시간 12분' */
 function untilMidnight() {
@@ -594,9 +715,7 @@ export default function MyPage() {
           <div className="mp-col">
             {/* 프로필 */}
             <header className="mp-profile">
-              <span className="mp-avatar" aria-hidden>
-                {user.nickname.slice(0, 1)}
-              </span>
+              <ProfilePhoto user={user} locked={locked} />
               <h1>{user.nickname}</h1>
               <p>{user.email}</p>
             </header>

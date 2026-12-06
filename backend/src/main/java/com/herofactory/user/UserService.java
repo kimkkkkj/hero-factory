@@ -2,6 +2,7 @@ package com.herofactory.user;
 
 import com.herofactory.common.config.AppProperties;
 import com.herofactory.common.exception.ApiException;
+import com.herofactory.common.storage.ImageUtil;
 import com.herofactory.common.storage.StorageService;
 import com.herofactory.generation.Generation;
 import com.herofactory.generation.GenerationRepository;
@@ -11,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.awt.image.BufferedImage;
 import java.util.List;
 
 @Service
@@ -34,7 +36,51 @@ public class UserService {
                 isDemo(u),
                 usageLimitService.usageOf(u),
                 u.getLastLoginAt(), u.getPrevLoginAt(),
-                u.isNotifyDone(), u.isNotifyFailed());
+                u.isNotifyDone(), u.isNotifyFailed(),
+                avatarVersion(u.getAvatarPath()));
+    }
+
+    /** 경로의 파일 이름(uuid)을 버전으로 쓴다: 사진을 바꾸면 화면이 새로 받는다 */
+    private static String avatarVersion(String path) {
+        if (path == null) return null;
+        String name = path.substring(path.lastIndexOf('/') + 1);
+        int dot = name.indexOf('.');
+        return dot > 0 ? name.substring(0, dot) : name;
+    }
+
+    /** 프로필 사진 크기(정사각형 한 변) */
+    private static final int AVATAR_SIDE = 256;
+
+    /** 프로필 사진 바꾸기: 가운데를 정사각형으로 잘라 256px PNG 로 저장하고, 전 사진은 지운다. */
+    @Transactional
+    public UserDto changeAvatar(Long id, byte[] bytes) {
+        User u = get(id);
+        if (isDemo(u)) throw ApiException.forbidden("데모 계정은 프로필 사진을 바꿀 수 없습니다.");
+        if (bytes == null || bytes.length == 0) throw ApiException.badRequest("사진 파일을 골라 주세요.");
+        if (ImageUtil.detectFormat(bytes) == null) throw ApiException.badRequest("PNG, JPG, WebP 사진만 올릴 수 있습니다.");
+        BufferedImage src = ImageUtil.read(bytes);
+        int side = Math.min(src.getWidth(), src.getHeight());
+        BufferedImage square = src.getSubimage((src.getWidth() - side) / 2, (src.getHeight() - side) / 2, side, side);
+        String old = u.getAvatarPath();
+        u.setAvatarPath(storage.save("avatars", "png", ImageUtil.writePng(ImageUtil.resize(square, AVATAR_SIDE))));
+        storage.delete(old);
+        return toDto(u);
+    }
+
+    @Transactional
+    public UserDto removeAvatar(Long id) {
+        User u = get(id);
+        if (isDemo(u)) throw ApiException.forbidden("데모 계정은 프로필 사진을 바꿀 수 없습니다.");
+        storage.delete(u.getAvatarPath());
+        u.setAvatarPath(null);
+        return toDto(u);
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] avatar(Long id) {
+        String path = get(id).getAvatarPath();
+        if (path == null || !storage.exists(path)) throw ApiException.notFound("프로필 사진");
+        return storage.read(path);
     }
 
     @Transactional(readOnly = true)
@@ -100,6 +146,7 @@ public class UserService {
             storage.delete(g.getThumbPath());
         }
         generationRepository.deleteAll(mine);
+        storage.delete(u.getAvatarPath());
         userRepository.delete(u);
     }
 }

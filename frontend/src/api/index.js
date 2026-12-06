@@ -9,6 +9,14 @@ export const authApi = {
   changePassword: (current, next) => http.patch('/users/me/password', { current, next }),
   withdraw: (password) => http.del('/users/me', { password }),
   notifyPrefs: (prefs) => http.patch('/users/me/notifications', prefs),
+  // 프로필 사진: v 는 캐시를 나누는 버전(바꿀 때마다 달라짐)
+  avatar: (v) => http.blob('/users/me/avatar', { v }),
+  uploadAvatar: (file) => {
+    const form = new FormData()
+    form.append('file', file)
+    return http.put('/users/me/avatar', form)
+  },
+  removeAvatar: () => http.del('/users/me/avatar'),
 }
 
 export const generationApi = {

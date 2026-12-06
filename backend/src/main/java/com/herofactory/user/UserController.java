@@ -7,8 +7,15 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import java.io.IOException;
+import java.time.Duration;
 
 @RestController
 @RequestMapping("/api/users")
@@ -53,6 +60,26 @@ public class UserController {
     @PatchMapping("/me/notifications")
     public ApiResponse<UserDto> notifications(@AuthenticationPrincipal AuthUser me, @RequestBody NotifyRequest req) {
         return ApiResponse.ok(userService.changeNotify(me.id(), req.done(), req.failed()));
+    }
+
+    /** 프로필 사진 올리기(PNG · JPG · WebP, 5MB 이하). 가운데를 정사각형으로 잘라 저장한다. */
+    @PutMapping(value = "/me/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse<UserDto> uploadAvatar(@AuthenticationPrincipal AuthUser me, @RequestParam("file") MultipartFile file) throws IOException {
+        return ApiResponse.ok(userService.changeAvatar(me.id(), file.getBytes()));
+    }
+
+    @DeleteMapping("/me/avatar")
+    public ApiResponse<UserDto> removeAvatar(@AuthenticationPrincipal AuthUser me) {
+        return ApiResponse.ok(userService.removeAvatar(me.id()));
+    }
+
+    /** 내 프로필 사진(로그인 필요). 주소에 버전이 붙어 바뀌면 새로 받으므로 오래 캐시해도 된다. */
+    @GetMapping("/me/avatar")
+    public ResponseEntity<byte[]> avatar(@AuthenticationPrincipal AuthUser me) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_PNG)
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePrivate())
+                .body(userService.avatar(me.id()));
     }
 
     /** 회원 탈퇴: 비밀번호 확인 후 계정과 만든 결과를 모두 지운다. */
