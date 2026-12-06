@@ -30,7 +30,8 @@ __pycache__/
 # runtime data
 uploads/
 backend/uploads/
-storage/
+/storage/
+backend/storage/
 *.log
 
 # ide / os
