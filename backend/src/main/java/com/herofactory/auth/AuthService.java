@@ -34,11 +34,13 @@ public class AuthService {
         if (userRepository.existsByNickname(nickname)) {
             throw ApiException.conflict("이미 사용 중인 닉네임입니다.");
         }
-        User user = userRepository.save(new User(email, passwordEncoder.encode(req.password()), nickname, User.Role.USER));
+        User user = new User(email, passwordEncoder.encode(req.password()), nickname, User.Role.USER);
+        user.markLogin();
+        userRepository.save(user);
         return token(user);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthController.TokenResponse login(AuthController.LoginRequest req) {
         User user = userRepository.findByEmail(req.email().trim().toLowerCase(Locale.ROOT))
                 .filter(u -> passwordEncoder.matches(req.password(), u.getPasswordHash()))
@@ -47,6 +49,7 @@ public class AuthService {
         if (user.getStatus() == User.Status.SUSPENDED) {
             throw new ApiException(HttpStatus.FORBIDDEN, "SUSPENDED", "이용이 정지된 계정입니다. 고객센터로 문의해 주세요.");
         }
+        user.markLogin();
         return token(user);
     }
 

@@ -9,9 +9,12 @@ public record UserDto(
         String email,
         String nickname,
         String role,
-        boolean guideDone,
         String status,
         LocalDateTime createdAt,
         boolean demo,
-        UsageDto usage
+        UsageDto usage,
+        LocalDateTime lastLoginAt,
+        LocalDateTime prevLoginAt,
+        boolean notifyDone,
+        boolean notifyFailed
 ) {}

@@ -736,26 +736,6 @@ html .legacy-home *::after {
     gap: 6px;
 }
 
-.legacy-home .site-button .hb-ghost {
-    display: inline-flex;
-    align-items: center;
-    height: 40px;
-    padding: 0 18px;
-    border-radius: 999px;
-    color: rgba(255, 255, 255, 0.62);
-    font-size: 15px;
-    font-weight: 500;
-    letter-spacing: -0.2px;
-    text-decoration: none;
-    transition: color 0.25s ease, background-color 0.25s ease;
-}
-
-.legacy-home .site-button .hb-ghost:hover {
-    color: #fff;
-    text-decoration: none;
-    background-color: rgba(255, 255, 255, 0.1);
-}
-
 .legacy-home .site-button .consult-btn {
     display: inline-flex;
     align-items: center;
@@ -803,11 +783,6 @@ html .legacy-home *::after {
     .legacy-home .site-button .consult-btn {
         height: 36px;
         padding: 0 16px 0 20px;
-        font-size: 14px;
-    }
-    .legacy-home .site-button .hb-ghost {
-        height: 36px;
-        padding: 0 14px;
         font-size: 14px;
     }
 }
@@ -1395,16 +1370,6 @@ html .legacy-home *::after {
         display: flex;
         flex-direction: column;
         gap: 20px;
-    }
-    .legacy-home .m-menu-account {
-        display: flex;
-        gap: 24px;
-    }
-    .legacy-home .m-menu-account a {
-        color: rgba(255, 255, 255, 0.72);
-        font-size: 16px;
-        font-weight: 600;
-        text-decoration: none;
     }
     .legacy-home .m-menu-cta {
         display: inline-flex;

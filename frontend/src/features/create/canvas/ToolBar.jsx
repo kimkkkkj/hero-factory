@@ -36,7 +36,7 @@ export default function ToolBar({ tool, setTool, canUndo, canRedo, onUndo, onRed
   const fileRef = useRef(null)
   return (
     <div className="tb" role="toolbar" aria-label="작업도구">
-      <div className="tb-tools" data-guide="tools">
+      <div className="tb-tools">
         <Btn icon="pencil" label="연필" tip="연필 · B" aria-pressed={tool === 'pen'} onClick={() => setTool('pen')} disabled={disabled} />
         <Btn icon="eraser" label="지우개" tip="지우개 · E" aria-pressed={tool === 'eraser'} onClick={() => setTool('eraser')} disabled={disabled} />
         <Btn icon="hand" label="손 도구" tip="손 도구 · H  (Space를 누른 채 끌어도 돼요)" aria-pressed={tool === 'hand'} onClick={() => setTool('hand')} />

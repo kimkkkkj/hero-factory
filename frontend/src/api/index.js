@@ -5,7 +5,10 @@ export const authApi = {
   login: (body) => http.post('/auth/login', body),
   demo: () => http.post('/auth/demo'),
   me: () => http.get('/users/me'),
-  guideDone: (done = true) => http.patch('/users/me/guide', { done }),
+  rename: (nickname) => http.patch('/users/me', { nickname }),
+  changePassword: (current, next) => http.patch('/users/me/password', { current, next }),
+  withdraw: (password) => http.del('/users/me', { password }),
+  notifyPrefs: (prefs) => http.patch('/users/me/notifications', prefs),
 }
 
 export const generationApi = {
@@ -17,6 +20,7 @@ export const generationApi = {
   recommend: (prompt, mode) => http.post('/generations/recommend', { prompt, mode }, { timeout: 60000 }),
   image: (id, variant = 'result') => http.blob(`/generations/${id}/image`, { variant }),
   usage: () => http.get('/generations/usage'),
+  exportAll: () => http.blob('/generations/export'),
 }
 
 export const shareApi = {

@@ -6,9 +6,9 @@ import { ACTIONS, STYLES } from './constants'
 const PEN_COLORS = ['#0066ff', '#f55758', '#20c997', '#ffc83d', '#7873f5']
 
 /** 묶음: 작은 제목 + 내용. 묶음끼리는 가는 선으로 나뉜다 */
-function Group({ title, children, guide, aside }) {
+function Group({ title, children, aside }) {
   return (
-    <section className="in-group" data-guide={guide}>
+    <section className="in-group">
       <div className="in-group-head">
         <h3>{title}</h3>
         {aside}
@@ -320,7 +320,7 @@ export default function Inspector({
           </Group>
         )}
 
-        <Group title="생성" guide="styleseed">
+        <Group title="생성">
           <StyleSelect value={style} onChange={setStyle} />
           <RangeRow label="강도" value={level} min={0} max={100} step={5} onChange={setLevel} />
           {/* 시드: 한 칸 안에 이름 · 값 · 자물쇠(잠그면 같은 결과를 다시 만든다). 비워 두면 매번 새로 */}

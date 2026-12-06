@@ -46,12 +46,30 @@ public class User {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "last_login_at")
+    private LocalDateTime lastLoginAt;
+
+    @Column(name = "prev_login_at")
+    private LocalDateTime prevLoginAt;
+
+    @Column(name = "notify_done", nullable = false)
+    private boolean notifyDone = true;
+
+    @Column(name = "notify_failed", nullable = false)
+    private boolean notifyFailed = true;
+
     public User(String email, String passwordHash, String nickname, Role role) {
         this.email = email;
         this.passwordHash = passwordHash;
         this.nickname = nickname;
         this.role = role;
         this.createdAt = LocalDateTime.now();
+    }
+
+    /** 로그인할 때마다: 지난번 시각을 한 칸 뒤로 밀고 지금을 적는다. */
+    public void markLogin() {
+        this.prevLoginAt = this.lastLoginAt;
+        this.lastLoginAt = LocalDateTime.now();
     }
 
     public boolean isAdmin() {

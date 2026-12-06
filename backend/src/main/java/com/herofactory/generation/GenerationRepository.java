@@ -29,6 +29,8 @@ public interface GenerationRepository extends JpaRepository<Generation, Long> {
 
     List<Generation> findByStatusIn(Collection<Generation.Status> statuses);
 
+    List<Generation> findByUserId(Long userId);
+
     List<Generation> findByStatusAndCreatedAtBefore(Generation.Status status, LocalDateTime before);
 
     @Query("select g from Generation g where (:status is null or g.status = :status) and (:mode is null or g.mode = :mode)")

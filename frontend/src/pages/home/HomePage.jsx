@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../store/auth'
 import './home.css'
 
 /*
@@ -570,7 +569,6 @@ function SpriteStudio({ onZoom }) {
 
 export default function HomePage() {
   const navigate = useNavigate()
-  const user = useAuth((s) => s.user)
   const brows = useRef(null)
   const eyes = useRef(null)
   const mouth = useRef(null)
@@ -696,25 +694,6 @@ export default function HomePage() {
             <HeaderMenu active={active} onGo={scrollToId} />
           </div>
           <div className="site-button">
-            {user ? (
-              <>
-                <Link to="/create/history" className="hb-ghost">
-                  내 작업함
-                </Link>
-                <Link to="/mypage" className="hb-ghost">
-                  마이페이지
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link to="/login?next=/create" className="hb-ghost">
-                  로그인
-                </Link>
-                <Link to="/signup" className="hb-ghost">
-                  회원가입
-                </Link>
-              </>
-            )}
             <button className="consult-btn" onClick={goCreate}>
               생성하기
               <Arrow />
@@ -746,19 +725,6 @@ export default function HomePage() {
           ))}
         </ul>
         <div className="m-menu-foot">
-          <div className="m-menu-account">
-            {user ? (
-              <>
-                <Link to="/create/history">내 작업함</Link>
-                <Link to="/mypage">마이페이지</Link>
-              </>
-            ) : (
-              <>
-                <Link to="/login?next=/create">로그인</Link>
-                <Link to="/signup">회원가입</Link>
-              </>
-            )}
-          </div>
           <button className="m-menu-cta" onClick={goCreate}>
             생성하기
             <Arrow />

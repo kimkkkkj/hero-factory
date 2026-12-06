@@ -72,7 +72,7 @@ function ModeList({ mode, onModeChange, busy, rail }) {
     items.current[next]?.focus()
   }
   return (
-    <div className={`lp-modes ${rail ? '' : 'lp-idx'}`} role="tablist" aria-label="생성 모드" aria-orientation="vertical" data-guide="modes">
+    <div className={`lp-modes ${rail ? '' : 'lp-idx'}`} role="tablist" aria-label="생성 모드" aria-orientation="vertical">
       {MODES.map((m, i) => (
         <button
           key={m.key}
@@ -193,18 +193,18 @@ function Recent({ reloadKey, currentId, onDeleted }) {
   return (
     <div className="lp-list">
       {data.items.map((g) => (
-          <div key={g.id} className={`lp-row ${g.id === currentId ? 'is-on' : ''}`}>
-            <button type="button" className="lp-row-main" onClick={() => navigate(`/create?open=${g.id}`)} title={`${MODE_LABEL[g.mode]} · ${g.prompt || '스케치만 사용'}`}>
-              <span className="lp-row-title">{g.prompt || sketchTitle(g, false)}</span>
-              <span className={`lp-row-when s-${g.status}`}>{STATUS_TEXT[g.status] ?? ago(g.createdAt, true)}</span>
-            </button>
-            {/* 마우스를 올리면 시간 자리에 휴지통이 나타난다 */}
-            <button type="button" className="lp-row-del" onClick={() => setAsking(g.id)} aria-label="이 결과 지우기" title="지우기">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M10 3.8h4M4.5 7h15M6.8 7v11a2.5 2.5 0 0 0 2.5 2.5h5.4a2.5 2.5 0 0 0 2.5-2.5V7" />
-              </svg>
-            </button>
-          </div>
+        <div key={g.id} className={`lp-row ${g.id === currentId ? 'is-on' : ''}`}>
+          <button type="button" className="lp-row-main" onClick={() => navigate(`/create?open=${g.id}`)} title={`${MODE_LABEL[g.mode]} · ${g.prompt || '스케치만 사용'}`}>
+            <span className="lp-row-title">{g.prompt || sketchTitle(g, false)}</span>
+            <span className={`lp-row-when s-${g.status}`}>{STATUS_TEXT[g.status] ?? ago(g.createdAt, true)}</span>
+          </button>
+          {/* 마우스를 올리면 시간 자리에 휴지통이 나타난다 */}
+          <button type="button" className="lp-row-del" onClick={() => setAsking(g.id)} aria-label="이 결과 지우기" title="지우기">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M10 3.8h4M4.5 7h15M6.8 7v11a2.5 2.5 0 0 0 2.5 2.5h5.4a2.5 2.5 0 0 0 2.5-2.5V7" />
+            </svg>
+          </button>
+        </div>
       ))}
       {data.totalElements > RECENT_MAX && (
         <p className="lp-recent-note">
@@ -222,7 +222,15 @@ function Recent({ reloadKey, currentId, onDeleted }) {
 function ThemeSwitch({ theme, onToggle }) {
   const light = theme === 'light'
   return (
-    <button type="button" role="switch" aria-checked={!light} aria-label="다크 모드" className={`lp-theme ${light ? 'is-light' : 'is-dark'}`} onClick={onToggle} title={light ? '다크 모드로' : '라이트 모드로'}>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={!light}
+      aria-label="다크 모드"
+      className={`lp-theme ${light ? 'is-light' : 'is-dark'}`}
+      onClick={onToggle}
+      title={light ? '다크 모드로' : '라이트 모드로'}
+    >
       <span className="lp-theme-knob" aria-hidden />
       {/* 참고 이미지처럼 가는 선 아이콘(Font Awesome 의 해는 톱니처럼 보여서 직접 그린다) */}
       <span className="lp-theme-ic is-sun" aria-hidden>
@@ -241,7 +249,7 @@ function ThemeSwitch({ theme, onToggle }) {
 }
 
 /** 아래 계정 줄. 누르면 위로 메뉴가 열린다 */
-function Account({ user, compact }) {
+function Account({ user, compact, here }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   const logout = useAuth((s) => s.logout)
@@ -265,7 +273,7 @@ function Account({ user, compact }) {
           <Link role="menuitem" to="/create/history" onClick={() => setOpen(false)}>
             <Icon name="folder" size={15} /> 내 작업함
           </Link>
-          <Link role="menuitem" to="/mypage" onClick={() => setOpen(false)}>
+          <Link role="menuitem" to="/mypage" onClick={() => setOpen(false)} aria-current={here ? 'page' : undefined}>
             <Icon name="user" size={15} /> 마이페이지
           </Link>
           {user.role === 'ADMIN' && (
@@ -273,17 +281,25 @@ function Account({ user, compact }) {
               <Icon name="star" size={15} /> 관리자
             </Link>
           )}
-          <button type="button" role="menuitem" className="is-danger" onClick={() => { logout(); navigate('/') }}>
+          <button
+            type="button"
+            role="menuitem"
+            className="is-danger"
+            onClick={() => {
+              logout()
+              navigate('/')
+            }}
+          >
             <Icon name="logout" size={15} /> 로그아웃
           </button>
         </div>
       )}
       {compact ? (
-        <button type="button" className="lp-avatar is-btn" aria-haspopup="menu" aria-expanded={open} aria-label={`${user.nickname} 메뉴`} onClick={() => setOpen((v) => !v)}>
+        <button type="button" className={`lp-avatar is-btn ${here ? 'is-here' : ''}`} aria-haspopup="menu" aria-expanded={open} aria-label={`${user.nickname} 메뉴`} onClick={() => setOpen((v) => !v)}>
           {user.nickname.slice(0, 1)}
         </button>
       ) : (
-        <button type="button" className="lp-me" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <button type="button" className={`lp-me ${here ? 'is-here' : ''}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           <span className="lp-avatar" aria-hidden>
             {user.nickname.slice(0, 1)}
           </span>
@@ -316,6 +332,8 @@ function SidebarIcon({ open }) {
 export default function StudioSide({ theme, onToggleTheme, mode, onModeChange, busy, reloadKey, currentId, collapsed, onToggle, onDeleted, place }) {
   // place === 'work': 작업함 화면. 최근 목록 대신 '작업함' 줄을 고른 상태로 보여 준다
   const atWork = place === 'work'
+  // place === 'my': 마이페이지. 아래 계정 줄을 고른 상태로 보여 준다
+  const atMy = place === 'my'
   const user = useAuth((s) => s.user)
   const usage = user?.usage
   const empty = usage && !usage.unlimited && usage.remaining === 0
@@ -327,7 +345,7 @@ export default function StudioSide({ theme, onToggleTheme, mode, onModeChange, b
         <button type="button" className="rl-btn" onClick={onToggle} aria-label="왼쪽 패널 펼치기" data-tip="펼치기">
           <SidebarIcon />
         </button>
-        <div className="rl-modes" role="tablist" aria-label="생성 모드" aria-orientation="vertical" data-guide="modes">
+        <div className="rl-modes" role="tablist" aria-label="생성 모드" aria-orientation="vertical">
           {MODES.map((m) => (
             <button
               key={m.key}
@@ -357,7 +375,7 @@ export default function StudioSide({ theme, onToggleTheme, mode, onModeChange, b
         )}
         <div className="rl-foot">
           {user && <NotificationBell placement="up" />}
-          {user && <Account user={user} compact />}
+          {user && <Account user={user} compact here={atMy} />}
         </div>
       </aside>
     )
@@ -400,7 +418,7 @@ export default function StudioSide({ theme, onToggleTheme, mode, onModeChange, b
         </div>
         {user ? (
           <div className="lp-me-row">
-            <Account user={user} />
+            <Account user={user} here={atMy} />
             <NotificationBell placement="up" />
           </div>
         ) : (

@@ -62,7 +62,7 @@ export const http = {
   post: (url, data, config = {}) => request({ method: 'post', url, data, ...config }),
   put: (url, data) => request({ method: 'put', url, data }),
   patch: (url, data) => request({ method: 'patch', url, data }),
-  del: (url) => request({ method: 'delete', url }),
+  del: (url, data) => request({ method: 'delete', url, data }),
   blob: (url, params) => request({ method: 'get', url, params, responseType: 'blob', timeout: 60000 }),
 }
 

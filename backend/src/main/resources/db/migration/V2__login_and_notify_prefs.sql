@@ -1,0 +1,5 @@
+-- 마이페이지: 최근 로그인 시각과 알림 받기 설정
+ALTER TABLE users ADD COLUMN last_login_at DATETIME(6) NULL;
+ALTER TABLE users ADD COLUMN prev_login_at DATETIME(6) NULL;
+ALTER TABLE users ADD COLUMN notify_done BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE users ADD COLUMN notify_failed BOOLEAN NOT NULL DEFAULT TRUE;

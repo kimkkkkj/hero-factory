@@ -155,15 +155,118 @@ class GenerationFlowTest extends ApiTestSupport {
     }
 
     @Test
-    void recommendAndGuideFlag() throws Exception {
+    void recommend() throws Exception {
         String token = signup();
         mvc.perform(auth(post("/api/generations/recommend"), token).contentType(MediaType.APPLICATION_JSON)
                         .content(body(Map.of("prompt", "기사", "mode", "OBJECT"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.suggestions.length()").value(3));
-        mvc.perform(auth(patch("/api/users/me/guide"), token).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"done\":true}"))
-                .andExpect(jsonPath("$.data.guideDone").value(true));
+    }
+
+    @Test
+    void changeNicknameAndPassword() throws Exception {
+        String token = signup();
+        String other = signup();
+        String taken = json(mvc.perform(auth(get("/api/users/me"), other))).at("/data/nickname").asText();
+        String name = "새이름" + (int) (Math.random() * 1000);
+
+        mvc.perform(auth(patch("/api/users/me"), token).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("nickname", " " + name + " "))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.nickname").value(name));
+        mvc.perform(auth(patch("/api/users/me"), token).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("nickname", taken))))
+                .andExpect(status().isConflict());
+        mvc.perform(auth(patch("/api/users/me"), token).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("nickname", "a"))))
+                .andExpect(status().isBadRequest());
+
+        mvc.perform(auth(patch("/api/users/me/password"), token).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("current", "wrong1234", "next", "newpass123"))))
+                .andExpect(status().isBadRequest());
+        mvc.perform(auth(patch("/api/users/me/password"), token).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("current", "password123", "next", "short"))))
+                .andExpect(status().isBadRequest());
+        mvc.perform(auth(patch("/api/users/me/password"), token).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("current", "password123", "next", "newpass123"))))
+                .andExpect(status().isOk());
+
+        String email = json(mvc.perform(auth(get("/api/users/me"), token))).at("/data/email").asText();
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("email", email, "password", "newpass123"))))
+                .andExpect(status().isOk());
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("email", email, "password", "password123"))))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void notifyPrefsAndLoginTime() throws Exception {
+        String token = signup();
+        JsonNode me = json(mvc.perform(auth(get("/api/users/me"), token)));
+        assertThat(me.at("/data/lastLoginAt").isNull()).isFalse();
+        assertThat(me.at("/data/notifyDone").asBoolean()).isTrue();
+
+        mvc.perform(auth(patch("/api/users/me/notifications"), token).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("done", false))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.notifyDone").value(false))
+                .andExpect(jsonPath("$.data.notifyFailed").value(true));
+
+        long id = json(mvc.perform(generation(token, "OBJECT", "나무 상자"))).at("/data/id").asLong();
+        waitDone(token, id);
+        mvc.perform(auth(get("/api/notifications"), token))
+                .andExpect(jsonPath("$.data.items.length()").value(0));
+
+        String email = me.at("/data/email").asText();
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content(body(Map.of("email", email, "password", "password123")))).andExpect(status().isOk());
+        JsonNode after = json(mvc.perform(auth(get("/api/users/me"), token)));
+        assertThat(after.at("/data/prevLoginAt").asText()).isEqualTo(me.at("/data/lastLoginAt").asText());
+    }
+
+    @Test
+    void exportAllResultsAsZip() throws Exception {
+        String token = signup();
+        mvc.perform(auth(get("/api/generations/export"), token)).andExpect(status().isNotFound());
+        long a = json(mvc.perform(generation(token, "OBJECT", "나무 상자"))).at("/data/id").asLong();
+        long b = json(mvc.perform(generation(token, "UI", "체력 바"))).at("/data/id").asLong();
+        waitDone(token, a);
+        waitDone(token, b);
+        byte[] zip = mvc.perform(auth(get("/api/generations/export"), token))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/zip"))
+                .andReturn().getResponse().getContentAsByteArray();
+        int entries = 0;
+        try (var in = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(zip))) {
+            while (in.getNextEntry() != null) entries++;
+        }
+        assertThat(entries).isEqualTo(2);
+    }
+
+    @Test
+    void withdrawRemovesAccountAndResults() throws Exception {
+        String token = signup();
+        long id = json(mvc.perform(generation(token, "OBJECT", "나무 상자"))).at("/data/id").asLong();
+        waitDone(token, id);
+        String email = json(mvc.perform(auth(get("/api/users/me"), token))).at("/data/email").asText();
+
+        mvc.perform(auth(delete("/api/users/me"), token).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("password", "wrong1234"))))
+                .andExpect(status().isBadRequest());
+        mvc.perform(auth(delete("/api/users/me"), adminToken()).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("password", "admin1234!"))))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(auth(delete("/api/users/me"), token).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("password", "password123"))))
+                .andExpect(status().isOk());
+
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("email", email, "password", "password123"))))
+                .andExpect(status().isUnauthorized());
+        String other = signup();
+        mvc.perform(auth(get("/api/generations/" + id), other)).andExpect(status().is4xxClientError());
     }
 
     @Test

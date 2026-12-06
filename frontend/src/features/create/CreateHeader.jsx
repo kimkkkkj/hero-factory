@@ -122,7 +122,7 @@ export function Sidebar({ mode, onModeChange, onGuide, busy }) {
         </div>
       )}
       {onModeChange && (
-      <div className="sidebar-modes" role="tablist" aria-label="생성 모드" aria-orientation="vertical" data-guide="modes">
+      <div className="sidebar-modes" role="tablist" aria-label="생성 모드" aria-orientation="vertical">
         {MODES.map((m, i) => (
           <button
             key={m.key}

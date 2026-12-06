@@ -4089,3 +4089,23 @@
     top: -57px;
   }
 }
+
+/* 마이페이지에 있을 때: 아래 계정 줄을 '지금 여기'로 칠해 둔다(작업함의 폴더 줄과 같은 방식) */
+.studio .lp-me.is-here {
+  background: var(--s-raise);
+}
+
+.studio .lp-me.is-here .lp-avatar {
+  background: var(--s-accent);
+  color: #fff;
+}
+
+.studio .lp-avatar.is-btn.is-here {
+  background: var(--s-accent);
+  color: #fff;
+}
+
+.studio .lp-menu [aria-current='page'] {
+  color: var(--s-text);
+  font-weight: 600;
+}

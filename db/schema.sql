@@ -14,6 +14,10 @@ CREATE TABLE users (
   guide_done     BOOLEAN      NOT NULL DEFAULT FALSE COMMENT '생성 페이지 가이드 완료 여부',
   status         VARCHAR(16)  NOT NULL DEFAULT 'ACTIVE' COMMENT 'ACTIVE | SUSPENDED',
   created_at     DATETIME(6)  NOT NULL,
+  last_login_at  DATETIME(6)  NULL     COMMENT '가장 최근 로그인',
+  prev_login_at  DATETIME(6)  NULL     COMMENT '그 앞 로그인',
+  notify_done    BOOLEAN      NOT NULL DEFAULT TRUE COMMENT '생성 완료 알림 받기',
+  notify_failed  BOOLEAN      NOT NULL DEFAULT TRUE COMMENT '생성 실패 알림 받기',
   PRIMARY KEY (id),
   CONSTRAINT uk_users_email UNIQUE (email)
 );

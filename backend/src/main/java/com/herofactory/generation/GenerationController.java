@@ -65,6 +65,15 @@ public class GenerationController {
         return ApiResponse.ok(userService.me(me.id()).usage());
     }
 
+    /** 내 결과 이미지 전부를 ZIP 으로 받기(마이페이지). */
+    @GetMapping("/export")
+    public ResponseEntity<byte[]> export(@AuthenticationPrincipal AuthUser me) {
+        HttpHeaders h = new HttpHeaders();
+        h.setContentType(MediaType.parseMediaType("application/zip"));
+        h.setContentDisposition(ContentDisposition.attachment().filename("herofactory-resources.zip", StandardCharsets.UTF_8).build());
+        return ResponseEntity.ok().headers(h).body(service.exportZip(me));
+    }
+
     @GetMapping("/{id}")
     public ApiResponse<GenerationDto> get(@AuthenticationPrincipal AuthUser me, @PathVariable Long id) {
         return ApiResponse.ok(service.get(me, id));

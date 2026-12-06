@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { authApi, generationApi } from '../../api'
+import { generationApi } from '../../api'
 import { AuthImage } from '../../components/common'
 import Icon from '../../components/Icon'
 import Modal, { AlertModal } from '../../components/Modal'
@@ -13,11 +13,10 @@ import DrawingCanvas from '../../features/create/canvas/DrawingCanvas'
 import ToolBar, { ZoomControl } from '../../features/create/canvas/ToolBar'
 import LineIcon from '../../features/create/LineIcon'
 import useBoardView from '../../features/create/canvas/useBoardView'
-import Guide from '../../features/create/guide/Guide'
 import ResultActions from '../../features/create/output/ResultActions'
 import OutputPanel from '../../features/create/output/OutputPanel'
 import { CANVAS_BG } from '../../features/create/canvas/DrawingCanvas'
-import { ACTIONS, GUIDE_LOCAL_KEY, LAST_OBJECT_KEY, MODES } from '../../features/create/constants'
+import { ACTIONS, LAST_OBJECT_KEY, MODES, readGenDefaults } from '../../features/create/constants'
 import '../../features/create/create.css'
 import '../../features/create/studio.css'
 
@@ -30,17 +29,15 @@ const CANVAS = { dark: CANVAS_BG, light: '#F7F7F5' }
 
 export default function CreatePage() {
   const user = useAuth((s) => s.user)
-  const ready = useAuth((s) => s.ready)
   const refresh = useAuth((s) => s.refresh)
-  const patchUser = useAuth((s) => s.patchUser)
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
 
   const initialMode = MODES.some((m) => m.key === params.get('mode')) ? params.get('mode') : 'OBJECT'
   const [mode, setMode] = useState(initialMode)
   const [prompt, setPrompt] = useState('')
-  const [style, setStyle] = useState('')
-  const [level, setLevel] = useState(50)
+  const [style, setStyle] = useState(() => readGenDefaults().style)
+  const [level, setLevel] = useState(() => readGenDefaults().level)
   const [seed, setSeed] = useState('')
   const [seedLocked, setSeedLocked] = useState(false)
   const [spriteGrid, setSpriteGrid] = useState({ cols: 4, rows: 4 })
@@ -70,27 +67,7 @@ export default function CreatePage() {
   const [alert, setAlert] = useState(null)
   const [limit, setLimit] = useState(null)
   const [needLogin, setNeedLogin] = useState(false)
-  const [guideOpen, setGuideOpen] = useState(false)
   const pollToken = useRef(0)
-
-  // ---------- 가이드: 처음 들어오면 자동으로, 끝까지 보면 다시 안 뜸 ----------
-  useEffect(() => {
-    if (!ready) return
-    const done = user ? user.guideDone : localStorage.getItem(GUIDE_LOCAL_KEY) === '1'
-    if (!done) setGuideOpen(true)
-    // 로그인 상태가 정해졌을 때 한 번만 판단한다
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, user?.id])
-
-  const closeGuide = useCallback(() => {
-    setGuideOpen(false)
-    localStorage.setItem(GUIDE_LOCAL_KEY, '1')
-    const u = useAuth.getState().user
-    if (u && !u.guideDone) {
-      authApi.guideDone(true).catch(() => {})
-      patchUser({ guideDone: true })
-    }
-  }, [patchUser])
 
   // ---------- 폴링 ----------
   const poll = useCallback(
@@ -208,11 +185,6 @@ export default function CreatePage() {
         if (e.shiftKey && e.code === 'Digit1') {
           e.preventDefault()
           toolKeys.current.fit()
-        }
-        // ? : 사용 둘러보기(오른쪽 위 i 단추 대신 단축키로)
-        if (e.key === '?') {
-          e.preventDefault()
-          setGuideOpen(true)
         }
         return
       }
@@ -405,7 +377,7 @@ export default function CreatePage() {
           // 주소에 남은 ?open= 도 지운다(새로고침하면 지운 작업을 다시 열려고 하지 않도록)
           if (params.get('open') === String(id)) setParams({}, { replace: true })
         }}
-        mode={mode} onModeChange={changeMode} busy={busy} reloadKey={`${generation?.id ?? ''}-${generation?.status ?? ''}`} currentId={generation?.id} collapsed={leftCollapsed} onToggle={toggleLeft} guideOpen={guideOpen} theme={theme} onToggleTheme={toggleTheme} />
+        mode={mode} onModeChange={changeMode} busy={busy} reloadKey={`${generation?.id ?? ''}-${generation?.status ?? ''}`} currentId={generation?.id} collapsed={leftCollapsed} onToggle={toggleLeft} theme={theme} onToggleTheme={toggleTheme} />
 
       <main id="create-workspace" className="st-stage" role="tabpanel" aria-labelledby={`tab-${mode}`}>
         <div className="st-top">
@@ -472,7 +444,7 @@ export default function CreatePage() {
         </div>
 
         {/* 가운데 칸 위에 떠 있는 것들. 빈 곳의 클릭은 아래 스케치판으로 통과한다 */}
-        <div ref={hudRef} className="st-hud" data-guide="draw" aria-busy={busy}>
+        <div ref={hudRef} className="st-hud" aria-busy={busy}>
           {/* 오른쪽 위 모서리: 스케치를 볼 때는 배율, 결과를 볼 때는 애니메이션으로 · 내보내기 · 공유 */}
           <div className="st-corner">
             {!showResult && !usesBase && <ZoomControl zoom={board.view.z} onZoom={board.setZoom} onFit={fitView} />}
@@ -494,7 +466,7 @@ export default function CreatePage() {
             {showResult && resultReady && <ResultActions generation={generation} onShareChange={setGeneration} />}
           </div>
 
-          <div className="st-viewbar" data-guide="output">
+          <div className="st-viewbar">
             {hasResult ? (
               <div className="st-view" role="tablist" aria-label="보기">
                 <button type="button" role="tab" aria-selected={!showResult} className={!showResult ? 'is-on' : ''} onClick={() => setView('sketch')}>
@@ -592,7 +564,6 @@ export default function CreatePage() {
         </div>
       </Modal>
 
-      <Guide open={guideOpen} onClose={closeGuide} />
     </div>
   )
 }

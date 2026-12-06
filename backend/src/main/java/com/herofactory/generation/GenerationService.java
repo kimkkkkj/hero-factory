@@ -20,7 +20,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.Map;
@@ -170,6 +174,27 @@ public class GenerationService {
     }
 
     public record ImageFile(byte[] bytes, String contentType, String filename) {}
+
+    /** 내 결과 이미지(완성된 것) 전부를 ZIP 하나로 묶는다. */
+    @Transactional(readOnly = true)
+    public byte[] exportZip(AuthUser me) {
+        List<Generation> done = repository.findByUserId(me.id()).stream()
+                .filter(g -> g.getStatus() == Generation.Status.SUCCEEDED && g.getResultPath() != null && storage.exists(g.getResultPath()))
+                .toList();
+        if (done.isEmpty()) throw ApiException.notFound("받을 결과");
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(out)) {
+            for (Generation g : done) {
+                ImageFile f = imageOf(g, "result");
+                zip.putNextEntry(new ZipEntry(f.filename()));
+                zip.write(f.bytes());
+                zip.closeEntry();
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return out.toByteArray();
+    }
 
     @Transactional
     public AiClient.Recommendation recommend(AuthUser me, String prompt, String mode) {

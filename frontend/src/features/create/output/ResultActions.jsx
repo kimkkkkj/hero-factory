@@ -84,7 +84,7 @@ export default function ResultActions({ generation, onShareChange }) {
   }
 
   return (
-    <div className="tb-result" data-guide="actions">
+    <div className="tb-result">
       <button type="button" id="download-button" className="tb-pill" onClick={download} title={`PNG로 저장 · 시드 ${generation.seed}`}>
         <Icon name="download" size={16} /> 내보내기
       </button>

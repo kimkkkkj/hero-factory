@@ -1,71 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { generationApi, saveBlob } from '../../api'
-import { AuthImage } from '../../components/common'
-import useAuthImage from '../../hooks/useAuthImage'
 import { MODE_LABEL } from '../../utils/format'
 import { toast } from '../../store/ui'
 import { MODES } from '../../features/create/constants'
 import StudioSide, { ConfirmDelete, ModeIcon } from '../../features/create/StudioSide'
 import LineIcon from '../../features/create/LineIcon'
 import { ago, dayGroup, sketchTitle } from '../../features/create/workItem'
+import WorkThumb from '../../features/create/WorkThumb'
 import '../../features/create/studio.css'
 import './work.css'
 
 const PAGE_SIZE = 24
-const WAITING = { QUEUED: '대기 중', PENDING: '대기 중', RUNNING: '만드는 중' }
-const FPS = 8
-
-/**
- * 시트(스프라이트 · 애니메이션) 썸네일: 시트 전체 대신 첫 칸 하나를 크게 보여 주고,
- * 카드에 마우스를 올리면 칸을 넘기며 재생한다(애니메이션은 전체 프레임, 스프라이트는 첫 줄).
- */
-function SheetThumb({ id, cols, rows, frames, playing }) {
-  const { url } = useAuthImage(id, 'thumb')
-  const [aspect, setAspect] = useState(1)
-  const [frame, setFrame] = useState(0)
-  useEffect(() => {
-    if (!playing) return undefined
-    const t = setInterval(() => setFrame((f) => (f + 1) % frames), 1000 / FPS)
-    return () => {
-      clearInterval(t)
-      setFrame(0)
-    }
-  }, [playing, frames])
-  if (!url) return <span className="wk-sheet-wait skeleton" />
-  const c = frame % cols
-  const r = Math.floor(frame / cols)
-  return (
-    <span className="wk-sheet" style={{ aspectRatio: aspect }}>
-      <img
-        src={url}
-        alt=""
-        onLoad={(e) => setAspect(e.currentTarget.naturalWidth / cols / (e.currentTarget.naturalHeight / rows))}
-        style={{ width: `${cols * 100}%`, height: `${rows * 100}%`, transform: `translate(${(-c * 100) / cols}%, ${(-r * 100) / rows}%)` }}
-      />
-    </span>
-  )
-}
-
-function Thumb({ g, playing }) {
-  if (g.status === 'FAILED') return <span className="wk-state is-fail">만들지 못했어요</span>
-  if (g.status !== 'SUCCEEDED')
-    return (
-      <span className="wk-state">
-        <span className="op-spin" aria-hidden />
-        {WAITING[g.status] ?? '만드는 중'}
-      </span>
-    )
-  const o = g.options || {}
-  if (g.mode === 'ANIMATION' || g.mode === 'SPRITE') {
-    const cols = o.cols || 4
-    const rows = o.rows || (g.mode === 'ANIMATION' ? 2 : 1)
-    const frames = g.mode === 'ANIMATION' ? Math.min(o.frames || cols * rows, cols * rows) : cols
-    return <SheetThumb id={g.id} cols={cols} rows={rows} frames={frames} playing={playing} />
-  }
-  return <AuthImage id={g.id} variant="thumb" alt="" />
-}
-
 /**
  * 작업함: 생성 화면과 같은 틀(왼쪽 패널 · 라이트/다크)에 만든 결과를 날짜별 카드 격자로 모아 둔다.
  * 위에서 모드로 거르고 설명으로 찾는다. 끝까지 내리면 다음 것을 이어서 불러온다.
@@ -75,7 +21,9 @@ export default function HistoryPage() {
   const navigate = useNavigate()
   const [theme, setTheme] = useState(() => (localStorage.getItem('hf-theme') === 'light' ? 'light' : 'dark'))
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('hf-left-collapsed') === '1')
-  const [mode, setMode] = useState('ALL')
+  const [params] = useSearchParams()
+  // 마이페이지의 모드별 줄에서 들어오면 그 모드로 거른 채 시작한다
+  const [mode, setMode] = useState(() => (MODES.some((m) => m.key === params.get('mode')) ? params.get('mode') : 'ALL'))
   const [text, setText] = useState('')
   const [q, setQ] = useState('')
   const [items, setItems] = useState(null)
@@ -350,7 +298,7 @@ export default function HistoryPage() {
                         aria-pressed={selecting ? picked.has(g.id) : undefined}
                       >
                         <span className="wk-thumb">
-                          <Thumb g={g} playing={hover === g.id} />
+                          <WorkThumb g={g} playing={hover === g.id} />
                         </span>
                       </button>
                       {deletable(g) && (

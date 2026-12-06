@@ -54,20 +54,24 @@ export const ACTIONS = [
 
 export const MAX_PROMPT = 300
 
-/** 사용자 가이드 9단계. STEP1·3·7 문구는 원본 시안 그대로. */
-export const GUIDE_STEPS = [
-  { target: 'draw', title: '드로잉영역', text: '여기에 캐릭터를 스케치하면 AI가 이를 기반으로 완성된 리소스를 제공합니다.' },
-  { target: 'modes', title: '모드 선택', text: '왼쪽 목록에서 Object · Sprite Sheet · UI/UX · Animation 중 만들 리소스 종류를 고르세요. 방향키로도 바꿀 수 있어요.' },
-  { target: 'prompt', title: '입력영역', text: '원하는 리소스를 만들기 위해 상세 설명을 입력해 주세요. 스케치와 결합해 결과물을 생성합니다.' },
-  { target: 'tools', title: '작업도구', text: '펜, 지우개, 실행취소, 다시실행, 전체 지우기로 스케치를 다듬어요. Ctrl + 휠이나 Ctrl + = / − 로 마우스 자리를 기준으로 확대 · 축소하고(Ctrl + 0은 100%), 손 도구(H)나 Space를 누른 채 끌면 화면을 옮겨요. 그린 것을 놓치면 화면 맞춤(Shift+1)을 눌러요. 이미지를 올려 스케치를 대신할 수도 있고, 펜 굵기·색은 오른쪽 브러시에서 바꿔요.' },
-  { target: 'generate', title: '생성하기', text: '준비가 끝나면 생성하기를 눌러 주세요(Ctrl+Enter). 오늘 남은 생성 횟수는 왼쪽 위에 표시돼요.' },
-  { target: 'recommend', title: '추천', text: '추천 받기를 누르면 입력한 설명을 게임 리소스에 맞게 다듬은 문장을 보여 드려요. 클릭하면 입력칸에 들어가고, 복사도 할 수 있어요.' },
-  { target: 'output', title: '이미지 출력영역', text: '완성된 이미지가 여기에 표시됩니다.' },
-  { target: 'styleseed', title: '스타일 · 시드', text: '그림체를 고르고 강도와 시드를 바꿔 같은 설명으로 다른 결과를 만들어 보세요. 자물쇠로 시드를 고정하면 같은 결과를 다시 만들 수 있어요.' },
-  { target: 'actions', title: '저장 · 공유', text: '결과가 나오면 위 도구 막대의 내보내기로 PNG를 저장하고, 공유로 링크를 복사하거나 X에 올릴 수 있어요. 만든 결과는 왼쪽 최근 작업과 내 작업함에서 언제든 다시 열 수 있어요.' },
-]
-
-export const GUIDE_LOCAL_KEY = 'hf_guide_done'
 export const LAST_OBJECT_KEY = 'hf_last_object'
+
+/** 생성 화면을 열 때 처음 고를 그림체 · 강도(마이페이지 설정, 이 브라우저에만 저장) */
+export const GEN_DEFAULTS_KEY = 'hf-gen-defaults'
+export const DEFAULT_LEVEL = 50
+export function readGenDefaults() {
+  try {
+    const d = JSON.parse(localStorage.getItem(GEN_DEFAULTS_KEY) || '{}')
+    return {
+      style: STYLES.some((s) => s.key === d.style) ? d.style : '',
+      level: Number.isFinite(d.level) && d.level >= 0 && d.level <= 100 ? d.level : DEFAULT_LEVEL,
+    }
+  } catch {
+    return { style: '', level: DEFAULT_LEVEL }
+  }
+}
+export function saveGenDefaults(next) {
+  localStorage.setItem(GEN_DEFAULTS_KEY, JSON.stringify({ ...readGenDefaults(), ...next }))
+}
 
 export const randomSeed = () => Math.floor(Math.random() * 2_000_000_000)

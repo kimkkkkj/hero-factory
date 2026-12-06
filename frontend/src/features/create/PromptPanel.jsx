@@ -39,7 +39,7 @@ function Recommend({ prompt, mode, onPick, loggedIn, onNeedLogin }) {
   }
 
   return (
-    <div className="recommend" ref={ref} data-guide="recommend">
+    <div className="recommend" ref={ref}>
       <button type="button" className="prompt-link" onClick={load} disabled={state === 'loading'} aria-expanded={open}>
         <LineIcon name="idea" size={14} />
         <span>{state === 'done' ? '다시 추천' : '추천'}</span>
@@ -111,7 +111,7 @@ export default function PromptPanel({ mode, prompt, setPrompt, onGenerate, busy,
       <textarea
         id="user-text"
         className="cp-input"
-        data-guide="prompt"
+       
         ref={inputRef}
         rows={2}
         value={prompt}
@@ -132,7 +132,7 @@ export default function PromptPanel({ mode, prompt, setPrompt, onGenerate, busy,
           {/* 거의 다 찼을 때만 글자 수를 보여 준다 */}
           {prompt.length >= MAX_PROMPT - 50 && `${prompt.length}/${MAX_PROMPT}`}
         </span>
-        <button type="button" className={`cp-go ${ready ? 'is-ready' : ''}`} onClick={onGenerate} disabled={busy} data-guide="generate">
+        <button type="button" className={`cp-go ${ready ? 'is-ready' : ''}`} onClick={onGenerate} disabled={busy}>
           <LineIcon name="spark" size={19} />
           {busy ? '생성 중…' : '생성하기'}
         </button>
