@@ -57,11 +57,11 @@ public class UsageLimitService {
         if (user.isAdmin()) return;
         LocalDate date = today();
         take(DailyUsage.Scope.USER, String.valueOf(user.getId()), date, limitFor(user), "LIMIT_USER",
-                "오늘 생성 횟수(%d회)를 모두 사용했어요. 내일 다시 만들 수 있어요.".formatted(limitFor(user)));
+                "오늘 생성 횟수(%d회)를 모두 사용했습니다. 자정(한국 시간)에 다시 채워집니다.".formatted(limitFor(user)));
         take(DailyUsage.Scope.IP, ip, date, props.limits().ipDaily(), "LIMIT_IP",
-                "같은 네트워크에서 오늘 만들 수 있는 횟수를 모두 사용했어요. 내일 다시 시도해 주세요.");
+                "이 네트워크의 오늘 생성 횟수를 모두 사용했습니다. 자정(한국 시간) 이후에 다시 이용해 주세요.");
         take(DailyUsage.Scope.GLOBAL, GLOBAL_KEY, date, props.limits().globalDaily(), "LIMIT_GLOBAL",
-                "오늘 서비스 전체 생성 한도에 도달했어요. 내일 다시 이용해 주세요. (포트폴리오 데모라 하루 생성량을 제한하고 있어요)");
+                "오늘 준비된 생성량이 모두 소진되었습니다. 포트폴리오 데모라 하루 생성량을 제한하고 있습니다.");
     }
 
     /** ai 서버 장애 등으로 실패한 생성은 횟수를 돌려준다. */
@@ -77,7 +77,7 @@ public class UsageLimitService {
     public void reserveRecommend(User user) {
         if (user.isAdmin()) return;
         take(DailyUsage.Scope.REC, String.valueOf(user.getId()), today(), props.limits().recommendDaily(), "LIMIT_RECOMMEND",
-                "오늘 추천 받기 횟수를 모두 사용했어요. 내일 다시 이용해 주세요.");
+                "오늘 추천 횟수를 모두 사용했습니다. 자정(한국 시간) 이후에 다시 이용해 주세요.");
     }
 
     /** 상한이 음수(-1 등)면 무제한: 세지도 막지도 않는다. */

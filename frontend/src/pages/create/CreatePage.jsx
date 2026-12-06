@@ -3,9 +3,18 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { generationApi } from '../../api'
 import useFadeOnChange from '../../features/create/useFadeOnChange'
 import SlidePill from '../../features/create/SlidePill'
+import Notice from '../../features/create/Notice'
+
+// 하루 한도 안내(서버 코드별). 제목은 한 줄, 설명은 문장마다 한 줄
+const AT_MIDNIGHT = '생성 횟수는 매일 자정(한국 시간)에 다시 채워집니다.'
+const LIMIT_TEXT = {
+  LIMIT_USER: { title: '오늘 생성 횟수를 모두 사용했습니다', lines: [AT_MIDNIGHT, '실패한 생성은 횟수에 포함되지 않습니다.'] },
+  LIMIT_IP: { title: '이 네트워크의 생성 횟수를 모두 사용했습니다', lines: ['같은 네트워크에서는 하루에 만들 수 있는 횟수가 정해져 있습니다.', AT_MIDNIGHT] },
+  LIMIT_GLOBAL: { title: '오늘 준비된 생성량이 모두 소진되었습니다', lines: ['포트폴리오 데모라 하루 생성량을 제한하고 있습니다.', '자정(한국 시간) 이후에 다시 이용해 주세요.'] },
+}
 import { AuthImage } from '../../components/common'
 import Icon from '../../components/Icon'
-import Modal, { AlertModal } from '../../components/Modal'
+import { AlertModal } from '../../components/Modal'
 import { useAuth } from '../../store/auth'
 import { toast } from '../../store/ui'
 import StudioSide from '../../features/create/StudioSide'
@@ -314,7 +323,7 @@ export default function CreatePage() {
     }
     const usage = user.usage
     if (usage && !usage.unlimited && usage.remaining <= 0) {
-      setLimit({ code: 'LIMIT_USER', message: '오늘 생성 횟수를 모두 사용했어요. 내일 다시 만들 수 있어요.' })
+      setLimit({ code: 'LIMIT_USER' })
       return
     }
 
@@ -349,7 +358,7 @@ export default function CreatePage() {
     } catch (e) {
       setPhase('idle')
       setGeneration(null)
-      if (e.code?.startsWith('LIMIT_')) setLimit({ code: e.code, message: e.message })
+      if (e.code?.startsWith('LIMIT_')) setLimit({ code: e.code })
       else if (e.code === 'EMPTY_INPUT') setAlert({ message: e.message })
       else if (e.status === 401) setNeedLogin(true)
       else {
@@ -544,34 +553,24 @@ export default function CreatePage() {
 
       <AlertModal open={!!alert} onClose={() => setAlert(null)} message={alert?.message} />
 
-      <Modal open={!!limit} onClose={() => setLimit(null)} title="오늘은 여기까지!" tone="dark" size="sm">
-        <div className="limit-body">
-          <div className="limit-icon" aria-hidden>
-            <Icon name="sparkle" size={28} fill="currentColor" stroke={0} />
-          </div>
-          <p>{limit?.message}</p>
-          <p className="limit-sub">생성 횟수는 매일 자정(한국 시간)에 다시 채워져요. 실패한 생성은 횟수에서 빠져요.</p>
-          <div className="limit-actions">
-            <button type="button" className="btn btn-ghost-dark btn-block" onClick={() => setLimit(null)}>
-              확인
-            </button>
-          </div>
-        </div>
-      </Modal>
+      <Notice
+        open={!!limit}
+        title={(LIMIT_TEXT[limit?.code] ?? LIMIT_TEXT.LIMIT_USER).title}
+        lines={(LIMIT_TEXT[limit?.code] ?? LIMIT_TEXT.LIMIT_USER).lines}
+        actions={[{ label: '확인', onClick: () => setLimit(null), primary: true }]}
+        onClose={() => setLimit(null)}
+      />
 
-      <Modal open={needLogin} onClose={() => setNeedLogin(false)} title="로그인이 필요해요" tone="dark" size="sm">
-        <div className="limit-body">
-          <p>이미지 생성과 추천은 회원만 이용할 수 있어요. 데모 계정으로 바로 둘러볼 수도 있어요.</p>
-          <div className="limit-actions">
-            <button type="button" className="btn btn-primary btn-block" onClick={() => navigate('/login?next=/create')}>
-              로그인 / 데모 계정
-            </button>
-            <button type="button" className="btn btn-ghost-dark btn-block" onClick={() => navigate('/signup')}>
-              회원가입
-            </button>
-          </div>
-        </div>
-      </Modal>
+      <Notice
+        open={needLogin}
+        title="로그인이 필요합니다"
+        lines={['이미지 생성과 추천은 회원만 이용할 수 있습니다.', '로그인 화면에서 데모 계정으로 바로 둘러볼 수 있습니다.']}
+        actions={[
+          { label: '회원가입', onClick: () => navigate('/signup') },
+          { label: '로그인', onClick: () => navigate('/login?next=/create'), primary: true },
+        ]}
+        onClose={() => setNeedLogin(false)}
+      />
 
     </div>
   )

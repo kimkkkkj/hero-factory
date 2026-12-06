@@ -4308,3 +4308,75 @@
     animation-duration: 2.4s;
   }
 }
+
+/* ---------- 가운데 안내창(하루 한도 · 로그인 필요) ----------
+   카카오 알림창처럼: 가운데 정렬 제목 · 설명, 아래 꽉 찬 단추(반반이면 가운데 세로줄) */
+.studio .st-notice {
+  width: min(360px, 100%);
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--s-panel);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.55);
+  color: var(--s-text);
+  text-align: center;
+  animation: cd-pop 0.18s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+.studio.is-light .st-notice {
+  background: #fff;
+}
+
+.studio .st-notice-body {
+  padding: 30px 24px 24px;
+}
+
+.studio .st-notice h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+
+.studio .st-notice-desc {
+  margin-top: 10px;
+}
+
+.studio .st-notice-desc p {
+  margin: 0;
+  color: var(--s-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+
+.studio .st-notice-btns {
+  display: grid;
+  border-top: 1px solid var(--s-line);
+}
+
+.studio .st-notice-btns.is-two {
+  grid-template-columns: 1fr 1fr;
+}
+
+.studio .st-notice-btns button {
+  height: 54px;
+  color: var(--s-muted);
+  font-size: 15px;
+  transition: background-color 0.15s ease;
+}
+
+.studio .st-notice-btns button + button {
+  border-left: 1px solid var(--s-line);
+}
+
+.studio .st-notice-btns button:hover {
+  background: color-mix(in srgb, var(--s-text) 4%, transparent);
+}
+
+.studio .st-notice-btns .is-primary {
+  color: var(--s-accent);
+  font-weight: 700;
+}
