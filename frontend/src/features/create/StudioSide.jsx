@@ -14,6 +14,9 @@ import { MODES } from './constants'
 import { STATUS_TEXT, ago, sketchTitle } from './workItem'
 import LineIcon from './LineIcon'
 
+// 아직 끝나지 않은 생성(대기 · 만드는 중)
+const WORKING = new Set(['QUEUED', 'PENDING', 'RUNNING'])
+
 /** 모드 아이콘: 가는 선으로 직접 그린 것(테마 토글 · 접기 아이콘과 같은 선 굵기) */
 const MODE_PATHS = {
   // 캐릭터·오브젝트: 모서리가 둥근 입체 정육면체(세 면이 보이는 상자). 다른 아이콘보다 살짝(1px쯤) 크게 그린다
@@ -235,7 +238,12 @@ function Recent({ reloadKey, currentId, onDeleted }) {
         <div key={g.id} className={`lp-row ${g.id === currentId ? 'is-on' : ''}`}>
           <button type="button" className="lp-row-main" onClick={() => navigate(`/create?open=${g.id}`)} title={`${MODE_LABEL[g.mode]} · ${g.prompt || '스케치만 사용'}`}>
             <span className="lp-row-title">{g.prompt || sketchTitle(g, false)}</span>
-            <span className={`lp-row-when s-${g.status}`}>{STATUS_TEXT[g.status] ?? ago(g.createdAt, true)}</span>
+            {WORKING.has(g.status) ? (
+              // 만드는 중: 글자 대신 핑크 고리가 돈다
+              <span className="lp-row-spin" role="status" aria-label="만드는 중" />
+            ) : (
+              <span className={`lp-row-when s-${g.status}`}>{STATUS_TEXT[g.status] ?? ago(g.createdAt, true)}</span>
+            )}
           </button>
           {/* 마우스를 올리면 시간 자리에 휴지통이 나타난다 */}
           <button type="button" className="lp-row-del" onClick={() => setAsking(g.id)} aria-label="이 결과 지우기" title="지우기">
