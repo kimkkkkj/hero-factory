@@ -1,0 +1,54 @@
+# kgjdev.com/herofactory — pupoo · pixely 와 같은 Lightsail 서버에 올린다
+#   브라우저 ─HTTPS→ pupoo 의 web(Caddy) ─/herofactory 를 떼고→ herofactory-web(Caddy :80) ─/api→ backend(:8082) ─→ ai(:8000)
+# pupoo 를 먼저 띄워야 한다 (pupoo_default 네트워크를 같이 쓴다). 사용법은 deploy/README.md
+name: herofactory
+
+services:
+  ai:
+    build: ../ai
+    restart: unless-stopped
+    env_file: ./.env
+    mem_limit: 256m
+
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    env_file: ./.env
+    depends_on:
+      - ai
+    environment:
+      TZ: Asia/Seoul
+      JAVA_OPTS: -Dfile.encoding=UTF-8 -Xms96m -Xmx320m -XX:MaxMetaspaceSize=160m -XX:+UseSerialGC
+      SERVER_PORT: 8082
+      # DB: H2 파일 (MySQL 모드). 작은 서버에서 MySQL 을 하나 더 띄우지 않으려고
+      DB_URL: jdbc:h2:file:/app/data/herofactory;MODE=MySQL;DATABASE_TO_LOWER=TRUE;NON_KEYWORDS=VALUE,MODE
+      STORAGE_DIR: /app/uploads
+      AI_SERVER_URL: http://ai:8000
+      CORS_ALLOWED_ORIGINS: https://${DOMAIN:?deploy/.env 에 DOMAIN 을 설정하세요}
+    volumes:
+      - data:/app/data
+      - uploads:/app/uploads
+    mem_limit: 520m
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - backend
+    networks:
+      default:
+      pupoo:
+        aliases:
+          - herofactory-web
+    mem_limit: 64m
+
+volumes:
+  data:
+  uploads:
+
+networks:
+  pupoo:
+    external: true
+    name: pupoo_default
