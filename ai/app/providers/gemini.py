@@ -23,7 +23,26 @@ log = logging.getLogger(__name__)
 ASPECT = {Mode.OBJECT: "1:1", Mode.SPRITE: "1:1", Mode.UI: "4:3"}
 
 
-def _aspect(req: GenerateRequest) -> str:
+# Gemini 이미지가 받는 비율들
+RATIOS = ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"]
+
+
+def _nearest_ratio(w: int, h: int) -> str:
+    """그림의 가로 · 세로 비에 가장 가까운 지원 비율"""
+    import math
+
+    target = math.log(w / h)
+    return min(RATIOS, key=lambda r: abs(math.log(int(r.split(":")[0]) / int(r.split(":")[1])) - target))
+
+
+def _aspect(req: GenerateRequest, sketch: bytes | None = None) -> str:
+    # UI 는 스케치를 그대로 옮기므로, 그린 범위의 모양(가로로 긴 HUD, 세로 패널 등)을 따른다
+    if req.mode == Mode.UI and sketch is not None:
+        try:
+            with Image.open(io.BytesIO(sketch)) as im:
+                return _nearest_ratio(*im.size)
+        except Exception:  # noqa: BLE001 - 못 읽으면 기본 비율
+            pass
     if req.mode == Mode.ANIMATION:
         cols, rows = req.grid()
         return "1:1" if cols == rows else ("4:1" if rows == 1 else "16:9")
@@ -67,7 +86,7 @@ class GeminiProvider(ImageProvider):
             contents.append(types.Part.from_bytes(data=sketch, mime_type="image/png"))
         config = types.GenerateContentConfig(
             response_modalities=["IMAGE"],
-            image_config=types.ImageConfig(aspect_ratio=_aspect(req)),
+            image_config=types.ImageConfig(aspect_ratio=_aspect(req, sketch)),
             seed=req.seed % 2_147_483_647,
             temperature=0.4 + req.style_level / 250,
         )

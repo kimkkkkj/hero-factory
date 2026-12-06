@@ -87,6 +87,9 @@ def test_ui_with_sketch_sends_image_and_follows_layout():
     _provider(models).generate(GenerateRequest(mode=Mode.UI, prompt="HUD"), sketch=_png())
     contents = models.calls[0]["contents"]
     assert len(contents) == 2 and "arrangement of the UI elements" in contents[0]
+    # 스케치가 있으면 그린 것만: 기본 UI 묶음 목록은 넣지 않는다
+    assert "Recreate exactly the UI elements drawn in the sketch" in contents[0]
+    assert "inventory slots" not in contents[0]
 
 
 def test_sprite_and_ui_without_sketch_say_so():
@@ -155,3 +158,17 @@ def test_gemini_without_key_falls_back_to_mock(monkeypatch):
         monkeypatch.setenv("AI_PROVIDER", "mock")
         providers._fallback_reason = None
         providers.get_provider.cache_clear()
+
+
+def test_ui_without_sketch_uses_default_kit():
+    models = FakeModels(response=_image_response(_png()))
+    _provider(models).generate(GenerateRequest(mode=Mode.UI, prompt="HUD"), sketch=None)
+    assert "inventory slots" in models.calls[0]["contents"][0]
+
+
+def test_ui_aspect_follows_wide_sketch():
+    models = FakeModels(response=_image_response(_png()))
+    _provider(models).generate(GenerateRequest(mode=Mode.UI, prompt="HUD"), sketch=_png(320, 100))
+    assert models.calls[0]["config"].image_config.aspect_ratio == "21:9"
+    _provider(models).generate(GenerateRequest(mode=Mode.UI, prompt="panel"), sketch=_png(100, 150))
+    assert models.calls[1]["config"].image_config.aspect_ratio == "2:3"
