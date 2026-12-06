@@ -3461,6 +3461,38 @@
   }
 }
 
+/* 페이지를 옮기면 가운데 내용만 스르륵 떠오른다(왼쪽 패널은 그대로). 생성 · 작업함 · 마이페이지 공통 */
+@keyframes st-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.studio .st-stage,
+.studio .in-scroll,
+.studio .wk-main > *,
+.studio .mp-col {
+  animation: st-page-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.studio .in-scroll {
+  animation-delay: 0.04s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio .st-stage,
+  .studio .in-scroll,
+  .studio .wk-main > *,
+  .studio .mp-col {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .studio .cp-go,
   .studio .cp-go::after {

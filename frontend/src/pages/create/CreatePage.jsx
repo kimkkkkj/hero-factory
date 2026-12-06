@@ -35,6 +35,17 @@ export default function CreatePage() {
 
   const initialMode = MODES.some((m) => m.key === params.get('mode')) ? params.get('mode') : 'OBJECT'
   const [mode, setMode] = useState(initialMode)
+  // 모드 탭을 바꾸면 가운데 화면이 살짝 떠오르며 바뀐다(처음 열 때는 CSS 가 맡는다)
+  const stageRef = useRef(null)
+  const firstMode = useRef(true)
+  useEffect(() => {
+    if (firstMode.current) {
+      firstMode.current = false
+      return
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    stageRef.current?.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' })
+  }, [mode])
   const [prompt, setPrompt] = useState('')
   const [style, setStyle] = useState(() => readGenDefaults().style)
   const [level, setLevel] = useState(() => readGenDefaults().level)
@@ -379,7 +390,7 @@ export default function CreatePage() {
         }}
         mode={mode} onModeChange={changeMode} busy={busy} reloadKey={`${generation?.id ?? ''}-${generation?.status ?? ''}`} currentId={generation?.id} collapsed={leftCollapsed} onToggle={toggleLeft} theme={theme} onToggleTheme={toggleTheme} />
 
-      <main id="create-workspace" className="st-stage" role="tabpanel" aria-labelledby={`tab-${mode}`}>
+      <main ref={stageRef} id="create-workspace" className="st-stage" role="tabpanel" aria-labelledby={`tab-${mode}`}>
         <div className="st-top">
           {/* 결과를 볼 때는 그리기 도구가 쓸모없으니 숨긴다 */}
           {!showResult && (
