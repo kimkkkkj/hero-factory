@@ -4,14 +4,8 @@ import { generationApi } from '../../api'
 import useFadeOnChange from '../../features/create/useFadeOnChange'
 import SlidePill from '../../features/create/SlidePill'
 import Notice from '../../features/create/Notice'
+import LimitNotice from '../../features/create/LimitNotice'
 
-// 하루 한도 안내(서버 코드별). 제목은 한 줄, 설명은 문장마다 한 줄
-const AT_MIDNIGHT = '생성 횟수는 매일 자정(한국 시간)에 다시 채워집니다.'
-const LIMIT_TEXT = {
-  LIMIT_USER: { title: '오늘 생성 횟수를 모두 사용했습니다', lines: [AT_MIDNIGHT, '실패한 생성은 횟수에 포함되지 않습니다.'] },
-  LIMIT_IP: { title: '이 네트워크의 생성 횟수를 모두 사용했습니다', lines: ['같은 네트워크에서는 하루에 만들 수 있는 횟수가 정해져 있습니다.', AT_MIDNIGHT] },
-  LIMIT_GLOBAL: { title: '오늘 준비된 생성량이 모두 소진되었습니다', lines: ['포트폴리오 데모라 하루 생성량을 제한하고 있습니다.', '자정(한국 시간) 이후에 다시 이용해 주세요.'] },
-}
 import { AuthImage } from '../../components/common'
 import Icon from '../../components/Icon'
 import { AlertModal } from '../../components/Modal'
@@ -553,13 +547,7 @@ export default function CreatePage() {
 
       <AlertModal open={!!alert} onClose={() => setAlert(null)} message={alert?.message} />
 
-      <Notice
-        open={!!limit}
-        title={(LIMIT_TEXT[limit?.code] ?? LIMIT_TEXT.LIMIT_USER).title}
-        lines={(LIMIT_TEXT[limit?.code] ?? LIMIT_TEXT.LIMIT_USER).lines}
-        actions={[{ label: '확인', onClick: () => setLimit(null), primary: true }]}
-        onClose={() => setLimit(null)}
-      />
+      <LimitNotice code={limit?.code} usage={user?.usage} onClose={() => setLimit(null)} />
 
       <Notice
         open={needLogin}
