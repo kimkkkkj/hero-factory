@@ -4270,3 +4270,19 @@
 .studio .st-tools.is-off {
   visibility: hidden;
 }
+
+/* 접힌 띠의 모드: 고른 칸 바탕이 미끄러진다 */
+.studio .rl-modes > .slide-pill {
+  border-radius: 10px;
+  background: var(--s-raise-2);
+}
+
+.studio .rl-modes.has-pill > .rl-btn.is-on,
+.studio .rl-modes.has-pill > .rl-btn.is-on:hover {
+  background: transparent;
+}
+
+.studio .rl-modes {
+  -webkit-user-select: none;
+  user-select: none;
+}

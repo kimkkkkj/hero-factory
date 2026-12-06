@@ -113,6 +113,36 @@ function ModeList({ mode, onModeChange, busy, rail }) {
   )
 }
 
+/** 접힌 띠의 모드 아이콘. 펼친 목록처럼 고른 칸 바탕이 미끄러진다(직접 누를 때만) */
+function RailModes({ mode, onModeChange, busy }) {
+  const [picked, setPicked] = useState(mode)
+  return (
+    <div className="rl-modes has-pill" role="tablist" aria-label="생성 모드" aria-orientation="vertical">
+      <SlidePill watch={mode} jump={picked !== mode} />
+      {MODES.map((m) => (
+        <button
+          key={m.key}
+          type="button"
+          role="tab"
+          id={`tab-${m.key}`}
+          aria-selected={mode === m.key}
+          aria-controls="create-workspace"
+          aria-label={m.label}
+          className={`rl-btn ${mode === m.key ? 'is-on' : ''}`}
+          onClick={() => {
+            setPicked(m.key)
+            onModeChange(m.key)
+          }}
+          disabled={busy}
+          data-tip={m.label}
+        >
+          <ModeIcon mode={m.key} size={19} />
+        </button>
+      ))}
+    </div>
+  )
+}
+
 /**
  * 지우기 확인 창: 스케치판 한가운데 뜬다. 무엇을 지우는지(설명) 보여 주고 '되돌릴 수 없다'를 알린다.
  * 생성 화면의 색(라이트 · 다크)을 그대로 쓰도록 .studio 안에 띄운다.
@@ -354,25 +384,7 @@ export default function StudioSide({ theme, onToggleTheme, mode, onModeChange, b
         <button type="button" className="rl-btn" onClick={onToggle} aria-label="왼쪽 패널 펼치기" data-tip="펼치기">
           <SidebarIcon />
         </button>
-        <div className="rl-modes" role="tablist" aria-label="생성 모드" aria-orientation="vertical">
-          {MODES.map((m) => (
-            <button
-              key={m.key}
-              type="button"
-              role="tab"
-              id={`tab-${m.key}`}
-              aria-selected={mode === m.key}
-              aria-controls="create-workspace"
-              aria-label={m.label}
-              className={`rl-btn ${mode === m.key ? 'is-on' : ''}`}
-              onClick={() => onModeChange(m.key)}
-              disabled={busy}
-              data-tip={m.label}
-            >
-              <ModeIcon mode={m.key} size={19} />
-            </button>
-          ))}
-        </div>
+        <RailModes mode={mode} onModeChange={onModeChange} busy={busy} />
         {atWork ? (
           <Link to="/create/history" className="rl-btn is-on" aria-label="작업함" aria-current="page" data-tip="작업함">
             <LineIcon name="folder" size={19} stroke={2} />
