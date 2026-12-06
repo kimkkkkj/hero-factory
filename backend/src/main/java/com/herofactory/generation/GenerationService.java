@@ -121,7 +121,7 @@ public class GenerationService {
     /** 프런트 작업함이 설명 없는 결과에 붙이는 이름(workItem.js 의 sketchTitle 과 같게) */
     private static final Map<Generation.Mode, String> SKETCH_NAME = Map.of(
             Generation.Mode.OBJECT, "캐릭터 스케치",
-            Generation.Mode.SPRITE, "스프라이트 스케치",
+            Generation.Mode.SPRITE, "스프라이트 시트 스케치",
             Generation.Mode.UI, "UI 스케치",
             Generation.Mode.ANIMATION, "애니메이션 스케치");
 

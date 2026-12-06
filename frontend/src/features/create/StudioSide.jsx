@@ -50,7 +50,7 @@ const MODE_PATHS = {
 }
 
 /** 목록에서 이름 옆에 붙는 짧은 한국어 이름(한 줄에 들어가도록) */
-const MODE_KO = { OBJECT: '캐릭터·오브젝트', SPRITE: '스프라이트', UI: '게임 UI', ANIMATION: '애니메이션' }
+const MODE_KO = { OBJECT: '캐릭터·오브젝트', SPRITE: '스프라이트 시트', UI: '게임 UI', ANIMATION: '애니메이션' }
 
 export function ModeIcon({ mode, size = 18 }) {
   return (
@@ -63,18 +63,24 @@ export function ModeIcon({ mode, size = 18 }) {
 /** 모드 목록: 아이콘 + 이름 + 숫자 단축키(1~4). 방향키로도 옮겨 다닌다 */
 function ModeList({ mode, onModeChange, busy, rail }) {
   const items = useRef([])
+  // 이 목록에서 직접 고른 모드. 다른 곳(최근 목록에서 결과 열기 등)에서 모드가 바뀌면 바탕이 미끄러지지 않고 바로 옮겨 간다
+  const [picked, setPicked] = useState(mode)
+  const pick = (key) => {
+    setPicked(key)
+    onModeChange(key)
+  }
   const onKey = (e, i) => {
     let next = null
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (i + 1) % MODES.length
     if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (i - 1 + MODES.length) % MODES.length
     if (next === null) return
     e.preventDefault()
-    onModeChange(MODES[next].key)
+    pick(MODES[next].key)
     items.current[next]?.focus()
   }
   return (
     <div className={`lp-modes has-pill ${rail ? '' : 'lp-idx'}`} role="tablist" aria-label="생성 모드" aria-orientation="vertical">
-      <SlidePill watch={`${mode}-${rail}`} />
+      <SlidePill watch={`${mode}-${rail}`} jump={picked !== mode} />
       {MODES.map((m, i) => (
         <button
           key={m.key}
@@ -86,7 +92,7 @@ function ModeList({ mode, onModeChange, busy, rail }) {
           aria-controls="create-workspace"
           tabIndex={mode === m.key || (!MODES.some((x) => x.key === mode) && i === 0) ? 0 : -1}
           className={`lp-mode ${mode === m.key ? 'is-on' : ''}`}
-          onClick={() => onModeChange(m.key)}
+          onClick={() => pick(m.key)}
           onKeyDown={(e) => onKey(e, i)}
           disabled={busy}
           title={rail ? m.label : m.desc}

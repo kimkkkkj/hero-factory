@@ -19,7 +19,7 @@ function agoText(iso) {
 
 export const STATUS_TEXT = { PENDING: '대기 중', RUNNING: '만드는 중', FAILED: '실패' }
 
-export const MODE_NOUN = { OBJECT: '캐릭터', SPRITE: '스프라이트', UI: 'UI', ANIMATION: '애니메이션' }
+export const MODE_NOUN = { OBJECT: '캐릭터', SPRITE: '스프라이트 시트', UI: 'UI', ANIMATION: '애니메이션' }
 
 /**
  * 설명 없이 스케치로만 만든 결과의 이름: '캐릭터 스케치 · 오후 3:12'(오늘이 아니면 '12/5 오후 3:12').
