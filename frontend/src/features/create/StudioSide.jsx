@@ -181,7 +181,7 @@ export function ConfirmDelete({ item, busy, onCancel, onConfirm, title = '이 �
   )
 }
 
-/** 왼쪽에는 최근 10개만. 더 있으면 목록 끝에 '나머지는 작업함에' 한 줄 */
+/** 왼쪽에는 최근 10개만. 더 있으면 목록 끝에 'N개 더 보기'(작업함으로) 한 줄 */
 const RECENT_MAX = 10
 
 function Recent({ reloadKey, currentId, onDeleted }) {
@@ -254,11 +254,10 @@ function Recent({ reloadKey, currentId, onDeleted }) {
         </div>
       ))}
       {data.totalElements > RECENT_MAX && (
-        <p className="lp-recent-note">
-          최근 {RECENT_MAX}개만 보여요.
-          <br />
-          <Link to="/create/history">나머지 {data.totalElements - RECENT_MAX}개는 작업함에</Link>
-        </p>
+        <Link to="/create/history" className="lp-recent-more">
+          {data.totalElements - RECENT_MAX}개 더 보기
+          <Icon name="right" size={11} />
+        </Link>
       )}
       <ConfirmDelete item={data.items.find((x) => x.id === asking)} busy={removing !== null} onCancel={() => setAsking(null)} onConfirm={() => remove(asking)} />
     </div>
