@@ -4310,31 +4310,42 @@
 }
 
 /* ---------- 가운데 안내창(하루 한도 · 로그인 필요) ----------
-   카카오 알림창처럼: 가운데 정렬 제목 · 설명, 아래 꽉 찬 단추(반반이면 가운데 세로줄) */
+   토스 알림창처럼: 가운데 제목 · 설명, 아래 꽉 찬 둥근 단추.
+   다크에서는 창을 바탕보다 한 단계 밝게 띄우고, 뒤를 더 어둡게 눌러 묻히지 않게 한다 */
+.studio .cd-backdrop.is-notice {
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.studio.is-light .cd-backdrop.is-notice {
+  background: rgba(20, 20, 26, 0.4);
+}
+
 .studio .st-notice {
   width: min(360px, 100%);
-  overflow: hidden;
-  border-radius: 18px;
-  background: var(--s-panel);
-  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.55);
+  padding: 30px 20px 20px;
+  border-radius: 22px;
+  background: #222227;
+  /* 위쪽 가장자리에 아주 옅은 빛 + 바깥 테두리로 창 모양이 또렷하게 */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 30px 80px -20px rgba(0, 0, 0, 0.8);
   color: var(--s-text);
   text-align: center;
-  animation: cd-pop 0.18s cubic-bezier(0.3, 0.8, 0.3, 1);
+  animation: cd-pop 0.2s cubic-bezier(0.3, 0.8, 0.3, 1);
 }
 
 .studio.is-light .st-notice {
   background: #fff;
-}
-
-.studio .st-notice-body {
-  padding: 30px 24px 24px;
+  box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.3);
 }
 
 .studio .st-notice h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.4;
+  letter-spacing: -0.01em;
   word-break: keep-all;
   text-wrap: balance;
 }
@@ -4346,7 +4357,7 @@
 .studio .st-notice-desc p {
   margin: 0;
   color: var(--s-muted);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.6;
   word-break: keep-all;
   text-wrap: balance;
@@ -4354,7 +4365,8 @@
 
 .studio .st-notice-btns {
   display: grid;
-  border-top: 1px solid var(--s-line);
+  gap: 8px;
+  margin-top: 26px;
 }
 
 .studio .st-notice-btns.is-two {
@@ -4362,21 +4374,35 @@
 }
 
 .studio .st-notice-btns button {
-  height: 54px;
-  color: var(--s-muted);
+  height: 50px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--s-text);
   font-size: 15px;
-  transition: background-color 0.15s ease;
+  font-weight: 600;
+  transition: background-color 0.15s ease, filter 0.15s ease;
 }
 
-.studio .st-notice-btns button + button {
-  border-left: 1px solid var(--s-line);
+.studio.is-light .st-notice-btns button {
+  background: #f0f0f3;
 }
 
 .studio .st-notice-btns button:hover {
-  background: color-mix(in srgb, var(--s-text) 4%, transparent);
+  background: rgba(255, 255, 255, 0.12);
 }
 
-.studio .st-notice-btns .is-primary {
-  color: var(--s-accent);
-  font-weight: 700;
+.studio.is-light .st-notice-btns button:hover {
+  background: #e7e7eb;
+}
+
+.studio .st-notice-btns .is-primary,
+.studio.is-light .st-notice-btns .is-primary {
+  background: var(--s-accent);
+  color: #fff;
+}
+
+.studio .st-notice-btns .is-primary:hover,
+.studio.is-light .st-notice-btns .is-primary:hover {
+  background: var(--s-accent);
+  filter: brightness(1.08);
 }

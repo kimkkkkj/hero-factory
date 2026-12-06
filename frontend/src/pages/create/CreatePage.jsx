@@ -564,7 +564,7 @@ export default function CreatePage() {
       <Notice
         open={needLogin}
         title="로그인이 필요합니다"
-        lines={['이미지 생성과 추천은 회원만 이용할 수 있습니다.', '로그인 화면에서 데모 계정으로 바로 둘러볼 수 있습니다.']}
+        lines={['이미지 생성과 추천은 회원만 이용할 수 있습니다.', '데모 계정으로도 바로 둘러볼 수 있습니다.']}
         actions={[
           { label: '회원가입', onClick: () => navigate('/signup') },
           { label: '로그인', onClick: () => navigate('/login?next=/create'), primary: true },

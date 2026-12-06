@@ -13,7 +13,7 @@ export default function Notice({ open, title, lines = [], actions, onClose }) {
   const host = typeof document !== 'undefined' && document.querySelector('.studio')
   if (!open || !host) return null
   return createPortal(
-    <div className="cd-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="cd-backdrop is-notice" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} className="st-notice" role="alertdialog" aria-modal="true" aria-labelledby="st-notice-title" aria-describedby="st-notice-desc">
         <div className="st-notice-body">
           <h2 id="st-notice-title">{title}</h2>
