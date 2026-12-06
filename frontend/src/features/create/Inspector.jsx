@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import LineIcon from './LineIcon'
 import { ACTIONS, STYLES } from './constants'
+import useFadeOnChange from './useFadeOnChange'
+import SlidePill from './SlidePill'
 
 /** 펜 색. 첫 칸은 테마의 기본 잉크(다크: 흰색, 라이트: 검은색) */
 const PEN_COLORS = ['#0066ff', '#f55758', '#20c997', '#ffc83d', '#7873f5']
@@ -40,7 +42,8 @@ function RangeRow({ label, value, min, max, step = 1, onChange, unit, disabled }
 /** 글자로 된 작은 단추 묶음 */
 function Segmented({ label, options, value, onChange, className = '' }) {
   return (
-    <div className={`in-seg ${className}`} role="radiogroup" aria-label={label}>
+    <div className={`in-seg has-pill ${className}`} role="radiogroup" aria-label={label}>
+      <SlidePill watch={value} />
       {options.map((o) => (
         <button key={o.value} type="button" role="radio" aria-checked={value === o.value} className={value === o.value ? 'is-on' : ''} onClick={() => onChange(o.value)}>
           {o.label}
@@ -260,10 +263,13 @@ export default function Inspector({
   ink = '#ffffff',
 }) {
   const colors = [ink, ...PEN_COLORS]
+  // 모드가 바뀌거나 브러시 칸이 나타나고 사라지면 패널 내용도 살짝 떠오르게
+  const scrollRef = useRef(null)
+  useFadeOnChange(scrollRef, `${mode}-${showBrush}`, 4)
 
   return (
     <aside className="in" aria-label="생성 설정">
-      <div className="in-scroll">
+      <div className="in-scroll" ref={scrollRef}>
         {mode === 'SPRITE' && (
           <Group title="시트">
             {/* 2~6 중 하나 고르는 값이라 막대 대신 숫자 칸 */}

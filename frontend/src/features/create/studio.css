@@ -3484,11 +3484,19 @@
   animation-delay: 0.04s;
 }
 
+/* 아래 입력창 ↔ 결과 다음 단계(고치기 · 다시 만들기) 가 바뀔 때. 가운데 정렬은 translate 라서 transform 과 겹치지 않는다 */
+.studio .cp,
+.studio .st-after {
+  animation: st-page-in 0.26s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .studio .st-stage,
   .studio .in-scroll,
   .studio .wk-main > *,
-  .studio .mp-col {
+  .studio .mp-col,
+  .studio .cp,
+  .studio .st-after {
     animation: none;
   }
 }
@@ -4139,5 +4147,103 @@
 
 .studio .lp-menu [aria-current='page'] {
   color: var(--s-text);
+  font-weight: 600;
+}
+
+/* ---------- 미끄러지는 선택 바탕(SlidePill) ----------
+   고른 칸 자체의 바탕은 지우고, 그 뒤에 깔린 바탕 하나가 고른 자리로 옮겨 간다 */
+.studio .has-pill {
+  position: relative;
+}
+
+.studio .has-pill > :not(.slide-pill) {
+  position: relative;
+  z-index: 1;
+}
+
+.studio .slide-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.32s cubic-bezier(0.3, 0.8, 0.25, 1),
+    width 0.32s cubic-bezier(0.3, 0.8, 0.25, 1),
+    height 0.32s cubic-bezier(0.3, 0.8, 0.25, 1),
+    opacity 0.15s ease;
+}
+
+/* 왼쪽 모드 목록 */
+.studio .lp-modes > .slide-pill {
+  border-radius: 6px;
+  background: var(--s-raise-2);
+}
+
+.studio.ps-contrast .lp-modes > .slide-pill {
+  border-radius: 10px;
+  background: var(--s-accent-soft);
+}
+
+.studio .lp-modes.has-pill > .lp-mode.is-on,
+.studio.ps-contrast .lp-modes.has-pill > .lp-mode.is-on {
+  background: transparent;
+}
+
+/* 왼쪽 최근 목록 */
+.studio .lp-list > .slide-pill {
+  border-radius: 10px;
+  background: var(--s-raise-2);
+}
+
+.studio .lp .lp-list.has-pill > .lp-row.is-on {
+  background: transparent;
+}
+
+.studio .lp .lp-list.has-pill > .lp-row.is-on:hover {
+  background: var(--s-raise);
+}
+
+/* 오른쪽 · 작업함 두세 칸 고르기 */
+.studio .in-seg > .slide-pill {
+  border-radius: 7px;
+  background: var(--s-panel);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 0 0 1px var(--s-line-2);
+}
+
+.studio .in-seg.has-pill > button.is-on,
+.studio.ps-contrast .in-seg.has-pill > button.is-on {
+  background: transparent;
+  box-shadow: none;
+}
+
+.studio .in-seg.has-pill > button {
+  transition: color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio .slide-pill {
+    transition: none;
+  }
+}
+
+/* 스케치 · 결과 탭: 밑줄이 고른 탭 아래로 미끄러진다 */
+.studio .st-view > .slide-pill {
+  border-bottom: 2px solid var(--s-ink);
+  border-radius: 1px;
+}
+
+.studio .st-view.has-pill > button.is-on::after {
+  display: none;
+}
+
+.studio .st-view.has-pill > button {
+  transition: color 0.2s ease;
+}
+
+/* 스케치 · 결과: 고른 탭만 굵어지면 글자 폭이 바뀌어 옆 글자가 밀린다 → 굵기는 같게, 색으로만 구분 */
+.studio .st-view > button,
+.studio .st-view > button.is-on {
   font-weight: 600;
 }

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { generationApi } from '../../api'
+import useFadeOnChange from '../../features/create/useFadeOnChange'
+import SlidePill from '../../features/create/SlidePill'
 import { AuthImage } from '../../components/common'
 import Icon from '../../components/Icon'
 import Modal, { AlertModal } from '../../components/Modal'
@@ -37,15 +39,7 @@ export default function CreatePage() {
   const [mode, setMode] = useState(initialMode)
   // 모드 탭을 바꾸면 가운데 화면이 살짝 떠오르며 바뀐다(처음 열 때는 CSS 가 맡는다)
   const stageRef = useRef(null)
-  const firstMode = useRef(true)
-  useEffect(() => {
-    if (firstMode.current) {
-      firstMode.current = false
-      return
-    }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    stageRef.current?.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' })
-  }, [mode])
+  useFadeOnChange(stageRef, mode)
   const [prompt, setPrompt] = useState('')
   const [style, setStyle] = useState(() => readGenDefaults().style)
   const [level, setLevel] = useState(() => readGenDefaults().level)
@@ -233,6 +227,8 @@ export default function CreatePage() {
 
   // 화면 배율 · 위치: 포토샵처럼 Ctrl + 휠 / Ctrl + = − 0 / Space + 끌기 (useBoardView)
   const boardRef = useRef(null)
+  // 스케치 ↔ 결과 보기, 다른 결과 열기: 가운데 판만 부드럽게 바꾼다
+  useFadeOnChange(boardRef, `${showResult}-${generation?.id ?? ''}`, 4)
   const hudRef = useRef(null)
   // 결과를 보는 동안에는 보기가 잠긴다: 결과는 가운데에 맞춰 고정, 확대 · 옮기기는 스케치에서만
   // 기준 캐릭터를 쓰는 동안에는 스케치판이 덮여 있으니 확대 · 옮기기도 멈춘다
@@ -479,7 +475,8 @@ export default function CreatePage() {
 
           <div className="st-viewbar">
             {hasResult ? (
-              <div className="st-view" role="tablist" aria-label="보기">
+              <div className="st-view has-pill" role="tablist" aria-label="보기">
+                <SlidePill watch={showResult} />
                 <button type="button" role="tab" aria-selected={!showResult} className={!showResult ? 'is-on' : ''} onClick={() => setView('sketch')}>
                   스케치
                 </button>

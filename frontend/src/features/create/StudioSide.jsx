@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import SlidePill from './SlidePill'
 import { createPortal } from 'react-dom'
 import useFocusTrap from '../../hooks/useFocusTrap'
 import { Link, useNavigate } from 'react-router-dom'
@@ -72,7 +73,8 @@ function ModeList({ mode, onModeChange, busy, rail }) {
     items.current[next]?.focus()
   }
   return (
-    <div className={`lp-modes ${rail ? '' : 'lp-idx'}`} role="tablist" aria-label="생성 모드" aria-orientation="vertical">
+    <div className={`lp-modes has-pill ${rail ? '' : 'lp-idx'}`} role="tablist" aria-label="생성 모드" aria-orientation="vertical">
+      <SlidePill watch={`${mode}-${rail}`} />
       {MODES.map((m, i) => (
         <button
           key={m.key}
@@ -191,7 +193,8 @@ function Recent({ reloadKey, currentId, onDeleted }) {
     )
   if (data.items.length === 0) return <p className="lp-empty">아직 만든 결과가 없어요. 첫 리소스를 만들어 보세요.</p>
   return (
-    <div className="lp-list">
+    <div className="lp-list has-pill">
+      <SlidePill watch={`${currentId}-${data.items.length}`} />
       {data.items.map((g) => (
         <div key={g.id} className={`lp-row ${g.id === currentId ? 'is-on' : ''}`}>
           <button type="button" className="lp-row-main" onClick={() => navigate(`/create?open=${g.id}`)} title={`${MODE_LABEL[g.mode]} · ${g.prompt || '스케치만 사용'}`}>

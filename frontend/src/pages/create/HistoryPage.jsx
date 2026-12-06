@@ -8,6 +8,7 @@ import StudioSide, { ConfirmDelete, ModeIcon } from '../../features/create/Studi
 import LineIcon from '../../features/create/LineIcon'
 import { ago, dayGroup, sketchTitle } from '../../features/create/workItem'
 import WorkThumb from '../../features/create/WorkThumb'
+import SlidePill from '../../features/create/SlidePill'
 import '../../features/create/studio.css'
 import './work.css'
 
@@ -211,7 +212,8 @@ export default function HistoryPage() {
             </div>
           )}
           <div className="wk-bar">
-            <div className="in-seg wk-seg" role="tablist" aria-label="모드로 거르기">
+            <div className="in-seg wk-seg has-pill" role="tablist" aria-label="모드로 거르기">
+              <SlidePill watch={mode} />
               <button type="button" role="tab" aria-selected={mode === 'ALL'} className={mode === 'ALL' ? 'is-on' : ''} onClick={() => setMode('ALL')}>
                 전체
               </button>
