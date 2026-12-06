@@ -11,6 +11,17 @@ server:
 spring:
   application:
     name: hero-factory-backend
+  # 비밀번호 찾기 메일(app.mail.provider=smtp 일 때만 씀). Gmail 이면 앱 비밀번호를 넣는다
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
   autoconfigure:
     exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
   datasource:
@@ -77,3 +88,9 @@ app:
     enabled: ${SEED_ENABLED:true}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  # 비밀번호 찾기 메일. none 이면 기능이 꺼지고 로그인 화면에 링크도 안 보인다
+  # log: 메일 대신 링크를 서버 로그에 남김(로컬 확인용) / smtp: spring.mail.* 로 실제 발송
+  mail:
+    provider: ${MAIL_PROVIDER:none}
+    from: ${MAIL_FROM:HERO FACTORY <noreply@herofactory.dev>}
+    public-url: ${PUBLIC_URL:http://localhost:5173/herofactory}

@@ -14,8 +14,12 @@ public record AppProperties(
         Limits limits,
         Storage storage,
         Seed seed,
-        Cors cors
+        Cors cors,
+        Mail mail
 ) {
+    /** 메일: provider 는 none(끔) · log(로그에만) · smtp. publicUrl 은 메일 속 링크의 사이트 주소 */
+    public record Mail(String provider, String from, String publicUrl) {}
+
     public record Jwt(String secret, int expirationHours) {}
 
     public record Account(String email, String password) {}

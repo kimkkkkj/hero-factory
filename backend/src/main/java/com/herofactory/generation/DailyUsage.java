@@ -14,7 +14,8 @@ import java.time.LocalDate;
 public class DailyUsage {
 
     /** USER=회원 id, IP=요청 IP, GLOBAL=사이트 전체, REC=추천 호출(회원 id). */
-    public enum Scope { USER, IP, GLOBAL, REC }
+    /** PWMAIL · PWIP: 비밀번호 찾기 메일(계정별 · IP별). scope_type 칸이 8자라 이름을 짧게 둔다 */
+    public enum Scope { USER, IP, GLOBAL, REC, PWMAIL, PWIP }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

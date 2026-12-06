@@ -4,6 +4,10 @@ export const authApi = {
   signup: (body) => http.post('/auth/signup', body),
   login: (body) => http.post('/auth/login', body),
   demo: () => http.post('/auth/demo'),
+  // 비밀번호 찾기: 메일 설정이 있을 때만 켜진다
+  resetStatus: () => http.get('/auth/password-reset'),
+  requestReset: (email) => http.post('/auth/password-reset', { email }),
+  confirmReset: (token, password) => http.post('/auth/password-reset/confirm', { token, password }),
   me: () => http.get('/users/me'),
   rename: (nickname) => http.patch('/users/me', { nickname }),
   changePassword: (current, next) => http.patch('/users/me/password', { current, next }),

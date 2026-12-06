@@ -46,7 +46,7 @@ function SignupBrand() {
  * 두 화면이 헷갈리지 않게 왼쪽 패널을 화면마다 다르게 두고, 폼 위에 로그인 | 회원가입 탭을 둔다.
  * 좁은 화면에서는 브랜드 패널을 숨기고 폼만 보인다.
  */
-export function AuthShell({ mode, title, sub, children }) {
+export function AuthShell({ mode, title, sub, tabs = true, children }) {
   const [params] = useSearchParams()
   const next = params.get('next')
   const q = next?.startsWith('/') ? `?next=${encodeURIComponent(next)}` : ''
@@ -65,6 +65,7 @@ export function AuthShell({ mode, title, sub, children }) {
         </header>
 
         <main className="auth-window" key={mode}>
+          {tabs && (
           <nav className="auth-tabs" aria-label="로그인 또는 회원가입">
             <Link to={`/login${q}`} replace aria-current={mode === 'login' ? 'page' : undefined}>
               로그인
@@ -73,6 +74,7 @@ export function AuthShell({ mode, title, sub, children }) {
               회원가입
             </Link>
           </nav>
+          )}
           <h1>{title}</h1>
           {sub && <p className="auth-sub">{sub}</p>}
           {children}

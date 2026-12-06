@@ -8,6 +8,9 @@ spring:
     enabled: true
 
 app:
+  mail:
+    provider: log
+    public-url: http://test.local/herofactory
   storage:
     dir: ./build/test-uploads
   seed:

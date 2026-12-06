@@ -35,10 +35,19 @@
 
 카카오 계정 화면처럼 목록형으로 정리했습니다.
 
-- 닉네임 · 비밀번호 변경, 최근 로그인 시각, 회원 탈퇴(만든 리소스 파일까지 삭제)
+- 프로필 사진(가운데를 정사각형으로 잘라 저장), 닉네임 · 비밀번호 변경, 최근 로그인 시각, 회원 탈퇴(만든 리소스 파일까지 삭제)
 - 오늘 남은 생성 횟수, 공유 중인 링크 관리(복사 · 끄기)
 - 만든 결과 이미지를 ZIP 하나로 받기
 - 알림 목록과 알림 받기 설정(완성 · 실패), 화면 테마, 생성 화면의 기본 그림체 · 강도
+
+## 비밀번호 찾기
+
+로그인 화면의 '비밀번호를 잊으셨나요?'에서 가입한 이메일로 재설정 링크를 받습니다. 메일 설정(`MAIL_PROVIDER`)이 없으면 기능이 꺼지고 링크도 보이지 않습니다. 배포 사이트는 지금 꺼 두었습니다.
+
+- 가입 여부를 알려 주지 않습니다(가입되지 않은 이메일도 같은 안내).
+- 같은 계정은 5분에 한 통 · 하루 3통, IP 하나는 하루 10번까지 요청할 수 있습니다. 데모 · 관리자 계정은 보내지 않습니다.
+- 링크는 30분짜리 일회용이고, 새로 받으면 예전 링크는 못 씁니다. DB에는 토큰 원문 대신 SHA-256 값만 저장합니다.
+- 로컬에서는 `MAIL_PROVIDER=log`로 켜면 메일 대신 링크가 백엔드 로그에 찍힙니다.
 
 ## 구성
 
@@ -98,6 +107,9 @@ http://localhost:5173/herofactory/ 로 접속합니다.
 | `AI_INTERNAL_KEY` | backend, ai | 백엔드와 ai 서버가 같은 값을 써야 합니다 |
 | `LIMIT_USER_DAILY` | backend | 회원 한 명의 하루 생성 횟수 (기본 5) |
 | `LIMIT_IP_DAILY`, `LIMIT_GLOBAL_DAILY` | backend | IP 하나 · 사이트 전체의 하루 생성 횟수 |
+| `MAIL_PROVIDER` | backend | 비밀번호 찾기 메일: `none`(기본, 끔) · `log`(로그에만) · `smtp` |
+| `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | backend | `smtp`일 때 보내는 계정(Gmail이면 앱 비밀번호). `MAIL_HOST` 기본 smtp.gmail.com |
+| `PUBLIC_URL` | backend | 메일 속 링크의 사이트 주소 (예: `https://kgjdev.com/herofactory`) |
 | `AI_PROVIDER` | ai | `mock` 또는 `gemini` |
 | `GEMINI_API_KEY` | ai | `gemini`를 쓸 때만 필요 |
 | `GEMINI_IMAGE_MODEL`, `GEMINI_TEXT_MODEL` | ai | 모델 이름 (위 표가 기본값) |

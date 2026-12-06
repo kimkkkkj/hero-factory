@@ -81,6 +81,14 @@ public class UsageLimitService {
     }
 
     /** 상한이 음수(-1 등)면 무제한: 세지도 막지도 않는다. */
+    /** 오늘 상한 미만이면 1 올리고 true. 다 썼으면 false(예외 없이) */
+    @Transactional
+    public boolean tryTake(DailyUsage.Scope scope, String key, int limit) {
+        LocalDate date = today();
+        rowCreator.ensure(scope, key, date);
+        return repository.incrementIfBelow(scope, key, date, limit) > 0;
+    }
+
     private void take(DailyUsage.Scope scope, String key, LocalDate date, int limit, String code, String message) {
         if (limit < 0) return;
         rowCreator.ensure(scope, key, date);

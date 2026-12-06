@@ -466,3 +466,41 @@
     animation: none;
   }
 }
+
+/* ---------- 비밀번호 찾기 ---------- */
+/* 로그인 화면: 비밀번호 칸 바로 아래 오른쪽에 작게 */
+.auth-forgot {
+  align-self: flex-end;
+  margin-top: -6px;
+  color: var(--a-muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.auth-forgot:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 메일 보냄 · 링크 오류 안내 */
+.auth-done {
+  margin: 14px 0 28px;
+  color: var(--a-muted);
+  font-size: 15px;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
+.auth-done p {
+  margin: 0 0 6px;
+}
+
+.auth-done b {
+  color: #fff;
+  font-weight: 600;
+}
+
+.auth-primary.is-link {
+  text-decoration: none;
+}

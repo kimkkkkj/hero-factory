@@ -10,6 +10,8 @@ const HistoryPage = lazy(() => import('./pages/create/HistoryPage'))
 const SharePage = lazy(() => import('./pages/share/SharePage'))
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'))
 const SignupPage = lazy(() => import('./pages/auth/SignupPage'))
+const ForgotPage = lazy(() => import('./pages/auth/ForgotPage'))
+const ResetPage = lazy(() => import('./pages/auth/ResetPage'))
 const MyPage = lazy(() => import('./pages/mypage/MyPage'))
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'))
 const NotFound = lazy(() => import('./pages/NotFound'))
@@ -46,6 +48,8 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
+          <Route path="/forgot-password" element={<ForgotPage />} />
+          <Route path="/reset-password" element={<ResetPage />} />
           <Route path="/create" element={<CreatePage />} />
           <Route path="/create/history" element={<RequireAuth><HistoryPage /></RequireAuth>} />
           <Route path="/share/:token" element={<SharePage />} />

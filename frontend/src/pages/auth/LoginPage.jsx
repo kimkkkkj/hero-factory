@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { authApi } from '../../api'
 import { useAuth } from '../../store/auth'
@@ -14,6 +14,14 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const next = params.get('next')?.startsWith('/') ? params.get('next') : '/create'
+  // 비밀번호 찾기는 서버에 메일 설정이 있을 때만 보인다
+  const [canReset, setCanReset] = useState(false)
+  useEffect(() => {
+    authApi
+      .resetStatus()
+      .then((r) => setCanReset(!!r.enabled))
+      .catch(() => setCanReset(false))
+  }, [])
 
   const done = (session) => {
     setSession(session)
@@ -51,6 +59,11 @@ export default function LoginPage() {
       <form className="auth-form" onSubmit={submit} noValidate>
         <AuthField id="email" label="이메일" type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
         <AuthField id="password" label="비밀번호" type="password" autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+        {canReset && (
+          <Link to="/forgot-password" className="auth-forgot">
+            비밀번호를 잊으셨나요?
+          </Link>
+        )}
         {error && (
           <p className="auth-alert" role="alert">
             {error}
