@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import logo from '../../assets/legacy/logo.png'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { LOGO_SRC as logo } from '../../components/Logo'
+import Icon from '../../components/Icon'
 import LearnMore from '../../components/LearnMore'
 import NotificationBell from '../../components/NotificationBell'
 import { roleLabel, useAuth } from '../../store/auth'
@@ -52,7 +53,8 @@ function Profile({ user }) {
   )
 }
 
-export default function CreateHeader() {
+/** cta = 오른쪽 위 이동 버튼. 생성 페이지는 내 작업함으로, 다른 페이지는 생성 페이지로 보낸다. */
+export default function CreateHeader({ cta = { to: '/create/history', label: '내 작업함으로 이동하기' } }) {
   const user = useAuth((s) => s.user)
   const usage = user?.usage
   return (
@@ -70,7 +72,7 @@ export default function CreateHeader() {
               {usage?.unlimited ? '생성 무제한' : `오늘 ${usage?.remaining ?? '-'}/${usage?.limit ?? '-'}회`}
             </span>
             <NotificationBell />
-            <LearnMore to="/create/history">내 작업함으로 이동하기</LearnMore>
+            <LearnMore to={cta.to}>{cta.label}</LearnMore>
           </>
         ) : (
           <>
@@ -84,7 +86,10 @@ export default function CreateHeader() {
   )
 }
 
-/** 원본 .text-sidebar: 홈 / 모드 4개 / (여백) / 인포 / 로그아웃. 선택된 항목은 파란 글자 + 왼쪽 파란 선. */
+/**
+ * 원본 .text-sidebar: 홈 / 모드 4개 / 내 작업함 · 마이페이지 / (여백) / 인포 / 로그아웃.
+ * 선택된 항목은 파란 글자 + 왼쪽 파란 선. onModeChange 가 없으면(내 작업함 · 마이페이지) 모드는 생성 페이지로 가는 링크가 된다.
+ */
 export function Sidebar({ mode, onModeChange, onGuide, busy }) {
   const user = useAuth((s) => s.user)
   const logout = useAuth((s) => s.logout)
@@ -106,6 +111,17 @@ export function Sidebar({ mode, onModeChange, onGuide, busy }) {
       <Link to="/" className="sidebar-button">
         <LegacyIcon name="home" className="sidebar-icon" />홈
       </Link>
+      {!onModeChange && (
+        <div className="sidebar-modes">
+          {MODES.map((m) => (
+            <Link key={m.key} to={`/create?mode=${m.key}`} className="sidebar-button" title={m.desc}>
+              <LegacyIcon name={MODE_ICONS[m.key]} className="sidebar-icon" />
+              {m.label}
+            </Link>
+          ))}
+        </div>
+      )}
+      {onModeChange && (
       <div className="sidebar-modes" role="tablist" aria-label="생성 모드" aria-orientation="vertical" data-guide="modes">
         {MODES.map((m, i) => (
           <button
@@ -128,10 +144,23 @@ export function Sidebar({ mode, onModeChange, onGuide, busy }) {
           </button>
         ))}
       </div>
+      )}
+      {user && (
+        <div className="sidebar-mine">
+          <NavLink to="/create/history" className={({ isActive }) => `sidebar-button ${isActive ? 'active' : ''}`}>
+            <Icon name="folder" size={18} className="sidebar-icon" />내 작업함
+          </NavLink>
+          <NavLink to="/mypage" className={({ isActive }) => `sidebar-button ${isActive ? 'active' : ''}`}>
+            <Icon name="user" size={18} className="sidebar-icon" />마이페이지
+          </NavLink>
+        </div>
+      )}
       <div className="flex-grow" />
-      <button type="button" className="sidebar-button" onClick={onGuide}>
-        <LegacyIcon name="info" className="sidebar-icon" />인포
-      </button>
+      {onGuide && (
+        <button type="button" className="sidebar-button" onClick={onGuide}>
+          <LegacyIcon name="info" className="sidebar-icon" />인포
+        </button>
+      )}
       {user && (
         <button type="button" className="sidebar-button logout" onClick={() => { logout(); navigate('/') }}>
           <LegacyIcon name="logout" className="sidebar-icon" />로그아웃

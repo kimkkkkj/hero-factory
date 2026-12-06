@@ -6,7 +6,7 @@ import { MODE_LABEL, fmtDateTime } from '../../utils/format'
 import Icon from '../../components/Icon'
 import Logo from '../../components/Logo'
 import { toast } from '../../store/ui'
-import '../mypage/mypage.css'
+import './admin-base.css'
 import './admin.css'
 
 const SECTIONS = [

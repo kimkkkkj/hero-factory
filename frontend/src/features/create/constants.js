@@ -39,7 +39,7 @@ export const STYLES = [
   { key: 'pixel', label: '픽셀아트', desc: '적은 색과 또렷한 도트', swatch: 'conic-gradient(#3a86ff 0 25%,#8338ec 0 50%,#ffbe0b 0 75%,#0d1321 0)' },
   { key: 'cartoon', label: '카툰', desc: '굵은 외곽선과 밝은 색', swatch: 'linear-gradient(135deg,#ff6b6b,#ffe66d,#4ecdc4)' },
   { key: 'dark_fantasy', label: '다크 판타지', desc: '가라앉은 색과 극적인 빛', swatch: 'linear-gradient(135deg,#0c0a10,#6e283c,#c8a05a)' },
-  { key: 'chibi', label: '치비', desc: '큰 머리 · 작은 몸, 부드러운 색', swatch: 'linear-gradient(135deg,#ffa0c8,#fff0f5,#82c8ff)' },
+  { key: 'chibi', label: '치비', desc: '2~3등신 SD · 큰 머리, 작은 몸', swatch: 'linear-gradient(135deg,#ffa0c8,#fff0f5,#82c8ff)' },
   { key: 'watercolor', label: '수채화', desc: '번지는 물감과 종이 질감', swatch: 'radial-gradient(circle at 30% 30%,#c8e1d2,#6eaac8 60%,#f0b48c)' },
   { key: 'cel_shading', label: '셀 셰이딩', desc: '평평한 색면과 두 단계 그림자', swatch: 'linear-gradient(135deg,#2ec4b6 50%,#0e2a2a 50%)' },
 ]

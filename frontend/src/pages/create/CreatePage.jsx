@@ -11,6 +11,7 @@ import Inspector from '../../features/create/Inspector'
 import PromptPanel from '../../features/create/PromptPanel'
 import DrawingCanvas from '../../features/create/canvas/DrawingCanvas'
 import ToolBar, { ZoomControl } from '../../features/create/canvas/ToolBar'
+import LineIcon from '../../features/create/LineIcon'
 import useBoardView from '../../features/create/canvas/useBoardView'
 import Guide from '../../features/create/guide/Guide'
 import ResultActions from '../../features/create/output/ResultActions'
@@ -251,7 +252,8 @@ export default function CreatePage() {
   const boardRef = useRef(null)
   const hudRef = useRef(null)
   // 결과를 보는 동안에는 보기가 잠긴다: 결과는 가운데에 맞춰 고정, 확대 · 옮기기는 스케치에서만
-  const board = useBoardView(boardRef, hudRef, tool === 'hand', showResult)
+  // 기준 캐릭터를 쓰는 동안에는 스케치판이 덮여 있으니 확대 · 옮기기도 멈춘다
+  const board = useBoardView(boardRef, hudRef, tool === 'hand', showResult || usesBase)
   const fitView = useCallback(() => !showResult && board.fitTo(canvasRef.current?.getBounds()), [board, showResult])
   // 손 도구는 결과를 보면서도 쓸 수 있어 보기를 스케치로 돌리지 않는다
   // 손 도구도 다른 도구처럼 고르면 스케치 보기로 돌아간다(결과 보기는 움직이지 않으므로)
@@ -292,7 +294,10 @@ export default function CreatePage() {
     setTheme(next)
   }
   const resultReady = phase === 'done' && generation?.status === 'SUCCEEDED'
-  const canvasDisabledText = usesBase ? '직전 Object 결과를 기준 캐릭터로 사용해요. 위 체크를 풀면 직접 그릴 수 있어요.' : null
+  const canvasDisabledText = usesBase ? '기준 캐릭터' : null
+  // 기준 캐릭터 카드 문장: '이 캐릭터가 걷는 모습을 만들어요'(오른쪽에서 동작을 바꾸면 같이 바뀐다)
+  const ACTION_DOING = { walk: '걷는', run: '달리는', attack: '공격하는', jump: '점프하는', idle: '가만히 서 있는' }
+  const actionDoing = ACTION_DOING[anim.action] ?? `${ACTIONS.find((a) => a.key === anim.action)?.label ?? ''}하는`
 
   const onUpload = async (file) => {
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
@@ -420,7 +425,7 @@ export default function CreatePage() {
           )}
           {panTip && (
             <div className="st-tip" role="status">
-              <Icon name="hand" size={16} />
+              <LineIcon name="hand" size={16} />
               <span>
                 <b>손 도구(H)</b>나 <kbd>Space</kbd>+끌기로 화면을 옮겨요. 그림을 놓치면 <b>화면 맞춤</b>
               </span>
@@ -443,8 +448,16 @@ export default function CreatePage() {
           <DrawingCanvas ref={canvasRef} tool={tool} size={penSize} color={color} disabled={!!canvasDisabledText || busy || showResult} onHistoryChange={setHist} label="스케치 캔버스" view={board.view} getFocus={getFocus} background={CANVAS[theme]} />
           {!showResult && canvasDisabledText && (
             <div className="st-overlay">
-              <AuthImage id={baseId} variant="thumb" alt="기준 캐릭터" className="st-base" />
-              <p>{canvasDisabledText}</p>
+              <figure className="st-base-card">
+                <AuthImage id={baseId} variant="thumb" alt="기준 캐릭터" className="st-base" />
+                <figcaption>
+                  <strong>이 캐릭터가 {actionDoing} 모습을 만들어요</strong>
+                  <span>방금 만든 캐릭터로 {anim.frames}컷</span>
+                </figcaption>
+                <button type="button" className="st-base-off" onClick={() => setUseBase(false)}>
+                  <LineIcon name="pencil" size={15} /> 직접 그리기
+                </button>
+              </figure>
             </div>
           )}
 
@@ -462,7 +475,7 @@ export default function CreatePage() {
         <div ref={hudRef} className="st-hud" data-guide="draw" aria-busy={busy}>
           {/* 오른쪽 위 모서리: 스케치를 볼 때는 배율, 결과를 볼 때는 애니메이션으로 · 내보내기 · 공유 */}
           <div className="st-corner">
-            {!showResult && <ZoomControl zoom={board.view.z} onZoom={board.setZoom} onFit={fitView} />}
+            {!showResult && !usesBase && <ZoomControl zoom={board.view.z} onZoom={board.setZoom} onFit={fitView} />}
             {showResult && resultReady && generation.mode === 'OBJECT' && (
               <button
                 type="button"
@@ -494,10 +507,13 @@ export default function CreatePage() {
               </div>
             ) : null}
             {mode === 'ANIMATION' && baseId && !showResult && (
-              <label className="st-check">
-                <input type="checkbox" checked={useBase} onChange={(e) => setUseBase(e.target.checked)} />
-                <span>직전 Object 결과를 기준 캐릭터로</span>
-              </label>
+              // 직접 그리는 중: 기준 캐릭터로 돌아가는 단추(썸네일 + 글자)
+              !useBase && (
+                <button type="button" className="st-base-on" onClick={() => setUseBase(true)}>
+                  <AuthImage id={baseId} variant="thumb" alt="" className="st-base-mini" />
+                  기준 캐릭터로 만들기
+                </button>
+              )
             )}
           </div>
 

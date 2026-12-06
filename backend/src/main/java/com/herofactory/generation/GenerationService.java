@@ -22,6 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.security.SecureRandom;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -100,11 +101,29 @@ public class GenerationService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<GenerationDto> list(AuthUser me, String mode, int page, int size) {
+    public PageResponse<GenerationDto> list(AuthUser me, String mode, String query, int page, int size) {
         Generation.Mode m = mode == null || mode.isBlank() || "ALL".equalsIgnoreCase(mode) ? null : parseMode(mode);
-        var p = repository.findMine(me.id(), m,
+        String raw = query == null ? "" : query.strip().toLowerCase();
+        String q = raw.isEmpty() ? null : "%" + likeEscape(raw) + "%";
+        // 설명 없는 스케치 결과의 화면 이름('캐릭터 스케치' 등)에 검색어가 들어가는 모드
+        List<Generation.Mode> sketchModes = raw.isEmpty() ? List.of() : SKETCH_NAME.entrySet().stream()
+                .filter(e -> e.getValue().toLowerCase().contains(raw)).map(Map.Entry::getKey).toList();
+        var p = repository.findMine(me.id(), m, q, !sketchModes.isEmpty(),
+                sketchModes.isEmpty() ? List.of(Generation.Mode.OBJECT) : sketchModes,
                 PageRequest.of(Math.max(0, page), Math.min(Math.max(1, size), 60), Sort.by(Sort.Direction.DESC, "createdAt")));
         return PageResponse.of(p, this::toDto);
+    }
+
+    /** 프런트 작업함이 설명 없는 결과에 붙이는 이름(workItem.js 의 sketchTitle 과 같게) */
+    private static final Map<Generation.Mode, String> SKETCH_NAME = Map.of(
+            Generation.Mode.OBJECT, "캐릭터 스케치",
+            Generation.Mode.SPRITE, "스프라이트 스케치",
+            Generation.Mode.UI, "UI 스케치",
+            Generation.Mode.ANIMATION, "애니메이션 스케치");
+
+    /** like 의 와일드카드(% _)를 글자 그대로 찾도록 지운다(검색어에 들어 있어도 아무 글자나 맞지 않게) */
+    private static String likeEscape(String s) {
+        return s.replace("%", "").replace("_", "");
     }
 
     @Transactional

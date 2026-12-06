@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { authApi } from '../../api'
 import { useAuth } from '../../store/auth'
 import { toast } from '../../store/ui'
+import Icon from '../../components/Icon'
 import { AuthField, AuthShell } from './AuthShell'
 
 export default function LoginPage() {
@@ -46,7 +47,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthShell title="다시 만나서 반가워요." sub="지난번에 만든 리소스는 생성 기록에 그대로 남아 있어요.">
+    <AuthShell mode="login" title="로그인" sub="다시 만나서 반가워요. 지난번에 만든 리소스는 내 작업함에 그대로 있어요.">
       <form className="auth-form" onSubmit={submit} noValidate>
         <AuthField id="email" label="이메일" type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
         <AuthField id="password" label="비밀번호" type="password" autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
@@ -62,7 +63,9 @@ export default function LoginPage() {
       <div className="auth-guest">
         <p className="auth-or">또는</p>
         <button type="button" className="auth-demo" onClick={demo} disabled={busy}>
+          <span className="auth-demo-badge">방문자용</span>
           데모 계정으로 둘러보기
+          <Icon name="right" size={16} />
         </button>
         <p className="auth-demo-hint">
           포트폴리오 방문자용 일반회원 계정이에요.

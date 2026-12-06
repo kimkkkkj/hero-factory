@@ -175,6 +175,21 @@ class GenerationFlowTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.items[0].id").value(id));
         mvc.perform(auth(get("/api/generations").param("mode", "OBJECT"), token))
                 .andExpect(jsonPath("$.data.totalElements").value(0));
+        // 설명으로 찾기: 대소문자 · 앞뒤 공백 무시, 없는 말이면 0건, 와일드카드(%)는 아무 글자로 맞지 않는다
+        mvc.perform(auth(get("/api/generations").param("q", " 슬롯 "), token))
+                .andExpect(jsonPath("$.data.items[0].id").value(id));
+        mvc.perform(auth(get("/api/generations").param("q", "드래곤"), token))
+                .andExpect(jsonPath("$.data.totalElements").value(0));
+        mvc.perform(auth(get("/api/generations").param("q", "인%롯"), token))
+                .andExpect(jsonPath("$.data.totalElements").value(0));
+        // 설명 없이 스케치로 만든 것은 화면 이름('캐릭터 스케치')으로 찾힌다
+        long sk = json(mvc.perform(generation(token, "OBJECT", null).file(sketch()))).at("/data/id").asLong();
+        waitDone(token, sk);
+        mvc.perform(auth(get("/api/generations").param("q", "캐릭터 스케치"), token))
+                .andExpect(jsonPath("$.data.totalElements").value(1))
+                .andExpect(jsonPath("$.data.items[0].id").value(sk));
+        mvc.perform(auth(get("/api/generations").param("q", "스케치"), token))
+                .andExpect(jsonPath("$.data.totalElements").value(1));
         mvc.perform(auth(delete("/api/generations/" + id), token)).andExpect(status().isOk());
         mvc.perform(auth(get("/api/generations/" + id), token)).andExpect(status().isNotFound());
     }

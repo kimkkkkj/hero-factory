@@ -54,9 +54,10 @@ public class GenerationController {
     @GetMapping
     public ApiResponse<PageResponse<GenerationDto>> list(@AuthenticationPrincipal AuthUser me,
                                                          @RequestParam(required = false) String mode,
+                                                         @RequestParam(required = false) String q,
                                                          @RequestParam(defaultValue = "0") int page,
                                                          @RequestParam(defaultValue = "12") int size) {
-        return ApiResponse.ok(service.list(me, mode, page, size));
+        return ApiResponse.ok(service.list(me, mode, q, page, size));
     }
 
     @GetMapping("/usage")

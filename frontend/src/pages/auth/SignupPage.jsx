@@ -49,7 +49,7 @@ export default function SignupPage() {
   const err = (k) => (touched[k] ? errors[k] : undefined)
 
   return (
-    <AuthShell title="회원가입" sub="가입하면 하루 5회 무료로 리소스를 만들 수 있어요.">
+    <AuthShell mode="signup" title="회원가입" sub="이메일로 1분이면 가입할 수 있어요.">
       <form className="auth-form" onSubmit={submit} noValidate>
         <AuthField id="su-email" label="이메일" type="email" autoComplete="email" value={form.email} onChange={set('email')} onBlur={blur('email')} error={err('email')} />
         <AuthField id="su-nick" label="닉네임" autoComplete="nickname" maxLength={12} value={form.nickname} onChange={set('nickname')} onBlur={blur('nickname')} error={err('nickname')} />
@@ -76,7 +76,7 @@ export default function SignupPage() {
       </form>
       <p className="auth-switch">
         이미 회원이신가요?
-        <Link to="/login">로그인</Link>
+        <Link to={`/login${params.get('next') ? `?next=${encodeURIComponent(next)}` : ''}`}>로그인</Link>
       </p>
     </AuthShell>
   )

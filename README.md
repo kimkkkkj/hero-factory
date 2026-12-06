@@ -12,7 +12,7 @@
 | `frontend` | 홈, 생성 페이지, 로그인/회원가입, 마이페이지, 관리자 | React 19, Vite |
 | `backend` | 회원(JWT), 생성 요청·기록, 하루 사용량 제한, 관리자 API | Spring Boot 3, Java 17, JPA, Flyway |
 | `ai` | 이미지 생성 서버 (`mock` 또는 `gemini`) | FastAPI, Python |
-| `db` | 스키마, 초기 데이터, ERD | MySQL 8 |
+| `db` | 스키마, 초기 데이터, ERD | MySQL 8 (로컬은 H2) |
 
 흐름은 `frontend → backend → ai` 순서입니다. 프론트는 백엔드만 부르고, 백엔드가 내부 키를 붙여 ai 서버를 부릅니다.
 
@@ -20,11 +20,8 @@
 
 **1. DB**
 
-```bash
-mysql -u root -p < db/init.sql
-```
-
-테이블은 백엔드가 처음 뜰 때 Flyway로 만들어집니다.
+따로 설치할 필요 없습니다. `DB_URL`이 없으면 백엔드가 `backend/data/`에 H2 파일 DB를 만들고, 테이블은 Flyway가 만듭니다.
+MySQL을 쓰려면 `db/init.sql`을 실행하고 `DB_URL` 등을 지정하세요.
 
 **2. ai 서버** (기본값은 `mock`이라 API 키 없이 돌아갑니다)
 
@@ -59,7 +56,7 @@ http://localhost:5173/herofactory/ 로 접속합니다.
 
 | 이름 | 쓰는 곳 | 설명 |
 | --- | --- | --- |
-| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | backend | MySQL 접속 정보 |
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | backend | MySQL 접속 정보 (없으면 H2) |
 | `JWT_SECRET` | backend | 로그인 토큰 서명 키 |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | backend | 처음 만들어지는 관리자 계정 |
 | `AI_SERVER_URL` | backend | ai 서버 주소 (기본 `http://localhost:8000`) |

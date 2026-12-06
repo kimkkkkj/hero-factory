@@ -10,15 +10,16 @@ import { roleLabel, useAuth } from '../../store/auth'
 import { toast } from '../../store/ui'
 import { MODE_LABEL } from '../../utils/format'
 import { MODES } from './constants'
+import { STATUS_TEXT, ago, sketchTitle } from './workItem'
+import LineIcon from './LineIcon'
 
 /** 모드 아이콘: 가는 선으로 직접 그린 것(테마 토글 · 접기 아이콘과 같은 선 굵기) */
 const MODE_PATHS = {
-  // 캐릭터·오브젝트: 사람 실루엣(머리 · 어깨) + 작은 반짝임
+  // 캐릭터·오브젝트: 모서리가 둥근 입체 정육면체(세 면이 보이는 상자). 다른 아이콘보다 살짝(1px쯤) 크게 그린다
   OBJECT: (
     <>
-      <circle cx="11" cy="8.5" r="3.6" />
-      <path d="M4.5 20c.7-3.7 3.2-5.8 6.5-5.8s5.8 2.1 6.5 5.8" />
-      <path d="M19 3v3.2M17.4 4.6h3.2" />
+      <path d="M13.31 3.74 18.69 6.77Q20 7.5 20 9v6Q20 16.5 18.69 17.24L13.31 20.27Q12 21 10.69 20.27L5.31 17.24Q4 16.5 4 15V9Q4 7.5 5.31 6.77L10.69 3.74Q12 3 13.31 3.74z" />
+      <path d="M4.5 7.8 12 12l7.5-4.2M12 12v8.6" />
     </>
   ),
   // 스프라이트 시트: 3 × 3 칸으로 나뉜 한 장
@@ -28,21 +29,21 @@ const MODE_PATHS = {
       <path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17" />
     </>
   ),
-  // 게임 UI: 켜진 스위치와 슬라이더
+  // 게임 UI: 게임 패드(십자 키 + 버튼 둘)
   UI: (
     <>
-      <rect x="3.5" y="4.5" width="17" height="7" rx="3.5" />
-      <circle cx="16.8" cy="8" r="1.6" fill="currentColor" />
-      <path d="M4 17.5h2.8M11.2 17.5H20" />
-      <circle cx="9" cy="17.5" r="2.2" />
+      <path d="M7 7.5h10a4.5 4.5 0 0 1 4.4 5.4l-.9 4.4a2.3 2.3 0 0 1-3.9 1.1L14.5 16h-5l-2.1 2.4a2.3 2.3 0 0 1-3.9-1.1l-.9-4.4A4.5 4.5 0 0 1 7 7.5z" />
+      <path d="M8 10.4v3.2M6.4 12h3.2" />
+      <circle cx="15.6" cy="11" r="0.9" fill="currentColor" stroke="none" />
+      <circle cx="17.6" cy="13" r="0.9" fill="currentColor" stroke="none" />
     </>
   ),
-  // 애니메이션: 튀어 오르는 공과 움직임 선
+  // 애니메이션: 필름 한 토막(가운데 장면 칸 + 양옆 구멍 줄)
   ANIMATION: (
     <>
-      <circle cx="15.5" cy="9.5" r="4.5" />
-      <path d="M3.5 7.5h4M2.5 11.5h5M4 15.5h4.5" />
-      <path d="M11 20.5h9" />
+      <rect x="4" y="3.5" width="16" height="17" rx="2.6" />
+      <path d="M8 3.5v17M16 3.5v17" />
+      <path d="M4 8h4M4 12h4M4 16h4M16 8h4M16 12h4M16 16h4" />
     </>
   ),
 }
@@ -50,7 +51,7 @@ const MODE_PATHS = {
 /** 목록에서 이름 옆에 붙는 짧은 한국어 이름(한 줄에 들어가도록) */
 const MODE_KO = { OBJECT: '캐릭터·오브젝트', SPRITE: '스프라이트', UI: '게임 UI', ANIMATION: '애니메이션' }
 
-function ModeIcon({ mode, size = 18 }) {
+export function ModeIcon({ mode, size = 18 }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       {MODE_PATHS[mode]}
@@ -81,7 +82,7 @@ function ModeList({ mode, onModeChange, busy, rail }) {
           id={`tab-${m.key}`}
           aria-selected={mode === m.key}
           aria-controls="create-workspace"
-          tabIndex={mode === m.key ? 0 : -1}
+          tabIndex={mode === m.key || (!MODES.some((x) => x.key === mode) && i === 0) ? 0 : -1}
           className={`lp-mode ${mode === m.key ? 'is-on' : ''}`}
           onClick={() => onModeChange(m.key)}
           onKeyDown={(e) => onKey(e, i)}
@@ -104,41 +105,12 @@ function ModeList({ mode, onModeChange, busy, rail }) {
   )
 }
 
-/** "방금 전 · 5분 전 · 3시간 전 · 2일 전 · 12월 1일". short 면 '전'을 뺀다(목록 오른쪽 칸용) */
-function ago(iso, short = false) {
-  const s = agoText(iso)
-  return short ? s.replace(/ 전$/, '') : s
-}
-
-function agoText(iso) {
-  const t = new Date(iso).getTime()
-  if (Number.isNaN(t)) return ''
-  const m = Math.floor((Date.now() - t) / 60000)
-  if (m < 1) return '방금 전'
-  if (m < 60) return `${m}분 전`
-  if (m < 60 * 24) return `${Math.floor(m / 60)}시간 전`
-  if (m < 60 * 24 * 7) return `${Math.floor(m / 1440)}일 전`
-  return new Date(t).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })
-}
-
-const STATUS_TEXT = { PENDING: '대기 중', RUNNING: '만드는 중', FAILED: '실패' }
-
-/** 최근에 만든 결과 16개를 글 목록으로: 상태 점 · 설명 · 모드와 시간. 누르면 그 작업을 다시 연다 */
-const MODE_NOUN = { OBJECT: '캐릭터', SPRITE: '스프라이트', UI: 'UI', ANIMATION: '애니메이션' }
-
-/** 설명 없이 스케치로만 만든 결과의 이름: '캐릭터 스케치 · 오후 3:12'(오늘이 아니면 '12/5 오후 3:12') */
-function sketchTitle(g) {
-  const d = new Date(g.createdAt)
-  const time = d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })
-  const today = new Date().toDateString() === d.toDateString()
-  return `${MODE_NOUN[g.mode] ?? ''} 스케치 · ${today ? time : `${d.getMonth() + 1}/${d.getDate()} ${time}`}`
-}
-
 /**
  * 지우기 확인 창: 스케치판 한가운데 뜬다. 무엇을 지우는지(설명) 보여 주고 '되돌릴 수 없다'를 알린다.
  * 생성 화면의 색(라이트 · 다크)을 그대로 쓰도록 .studio 안에 띄운다.
  */
-function ConfirmDelete({ item, busy, onCancel, onConfirm }) {
+/** title · label 을 주면 여러 개를 지울 때도 쓴다(label: 무엇을 지우는지 한 줄) */
+export function ConfirmDelete({ item, busy, onCancel, onConfirm, title = '이 결과를 지울까요?', label }) {
   const ref = useRef(null)
   useFocusTrap(!!item, ref, busy ? undefined : onCancel)
   const host = typeof document !== 'undefined' ? document.querySelector('.studio') : null
@@ -146,9 +118,9 @@ function ConfirmDelete({ item, busy, onCancel, onConfirm }) {
   return createPortal(
     <div className="cd-backdrop" onMouseDown={(e) => e.target === e.currentTarget && !busy && onCancel()}>
       <div ref={ref} className="cd" role="alertdialog" aria-modal="true" aria-labelledby="cd-title" aria-describedby="cd-desc">
-        <h2 id="cd-title">이 결과를 지울까요?</h2>
-        <p className="cd-item" title={item.prompt || ''}>
-          {item.prompt || sketchTitle(item)}
+        <h2 id="cd-title">{title}</h2>
+        <p className="cd-item" title={label ?? item.prompt ?? ''}>
+          {label ?? (item.prompt || sketchTitle(item))}
         </p>
         <p id="cd-desc" className="cd-desc">
           지운 결과는 되돌릴 수 없어요. 공유 링크도 더 이상 열리지 않아요.
@@ -158,6 +130,7 @@ function ConfirmDelete({ item, busy, onCancel, onConfirm }) {
             취소
           </button>
           <button type="button" className="cd-btn is-danger" onClick={onConfirm} disabled={busy} data-autofocus>
+            {!busy && <LineIcon name="trash" size={15} stroke={2} />}
             {busy ? '지우는 중…' : '지우기'}
           </button>
         </div>
@@ -166,6 +139,9 @@ function ConfirmDelete({ item, busy, onCancel, onConfirm }) {
     host,
   )
 }
+
+/** 왼쪽에는 최근 10개만. 더 있으면 목록 끝에 '나머지는 작업함에' 한 줄 */
+const RECENT_MAX = 10
 
 function Recent({ reloadKey, currentId, onDeleted }) {
   const user = useAuth((s) => s.user)
@@ -193,7 +169,7 @@ function Recent({ reloadKey, currentId, onDeleted }) {
     if (!user) return undefined
     let alive = true
     generationApi
-      .list({ page: 0, size: 16 })
+      .list({ page: 0, size: RECENT_MAX })
       .then((d) => alive && (setData(d), setError('')))
       .catch((e) => alive && setError(e.message))
     return () => {
@@ -219,7 +195,7 @@ function Recent({ reloadKey, currentId, onDeleted }) {
       {data.items.map((g) => (
           <div key={g.id} className={`lp-row ${g.id === currentId ? 'is-on' : ''}`}>
             <button type="button" className="lp-row-main" onClick={() => navigate(`/create?open=${g.id}`)} title={`${MODE_LABEL[g.mode]} · ${g.prompt || '스케치만 사용'}`}>
-              <span className="lp-row-title">{g.prompt || sketchTitle(g)}</span>
+              <span className="lp-row-title">{g.prompt || sketchTitle(g, false)}</span>
               <span className={`lp-row-when s-${g.status}`}>{STATUS_TEXT[g.status] ?? ago(g.createdAt, true)}</span>
             </button>
             {/* 마우스를 올리면 시간 자리에 휴지통이 나타난다 */}
@@ -230,6 +206,13 @@ function Recent({ reloadKey, currentId, onDeleted }) {
             </button>
           </div>
       ))}
+      {data.totalElements > RECENT_MAX && (
+        <p className="lp-recent-note">
+          최근 {RECENT_MAX}개만 보여요.
+          <br />
+          <Link to="/create/history">나머지 {data.totalElements - RECENT_MAX}개는 작업함에</Link>
+        </p>
+      )}
       <ConfirmDelete item={data.items.find((x) => x.id === asking)} busy={removing !== null} onCancel={() => setAsking(null)} onConfirm={() => remove(asking)} />
     </div>
   )
@@ -330,7 +313,9 @@ function SidebarIcon({ open }) {
  * 생성 화면 왼쪽 패널: 로고 · 접기 버튼 · 남은 횟수 · [모드 | 내역] 탭 · 계정.
  * 접으면 아이콘만 있는 좁은 띠가 되고, 그 자리만큼 작업대가 넓어진다.
  */
-export default function StudioSide({ theme, onToggleTheme, mode, onModeChange, busy, reloadKey, currentId, collapsed, onToggle, onDeleted }) {
+export default function StudioSide({ theme, onToggleTheme, mode, onModeChange, busy, reloadKey, currentId, collapsed, onToggle, onDeleted, place }) {
+  // place === 'work': 작업함 화면. 최근 목록 대신 '작업함' 줄을 고른 상태로 보여 준다
+  const atWork = place === 'work'
   const user = useAuth((s) => s.user)
   const usage = user?.usage
   const empty = usage && !usage.unlimited && usage.remaining === 0
@@ -361,9 +346,15 @@ export default function StudioSide({ theme, onToggleTheme, mode, onModeChange, b
             </button>
           ))}
         </div>
-        <button type="button" className="rl-btn" onClick={onToggle} aria-label="최근 작업 보기(패널 펼치기)" data-tip="최근 작업">
-          <Icon name="clock" size={17} />
-        </button>
+        {atWork ? (
+          <Link to="/create/history" className="rl-btn is-on" aria-label="작업함" aria-current="page" data-tip="작업함">
+            <LineIcon name="folder" size={19} stroke={2} />
+          </Link>
+        ) : (
+          <button type="button" className="rl-btn" onClick={onToggle} aria-label="최근 작업 보기(패널 펼치기)" data-tip="최근 작업">
+            <Icon name="clock" size={17} />
+          </button>
+        )}
         <div className="rl-foot">
           {user && <NotificationBell placement="up" />}
           {user && <Account user={user} compact />}
@@ -389,12 +380,15 @@ export default function StudioSide({ theme, onToggleTheme, mode, onModeChange, b
         <div className="lp-sec-row">
           <h3 className="lp-sec">최근</h3>
           {user && (
-            <Link to="/create/history" className="lp-more" title="내 작업함에서 전부 보기">
+            <Link to="/create/history" className={`lp-more ${atWork ? 'is-on' : ''}`} title="내 작업함에서 전부 보기" aria-current={atWork ? 'page' : undefined}>
               작업함 <Icon name="right" size={11} />
             </Link>
           )}
         </div>
-        <Recent reloadKey={reloadKey} currentId={currentId} onDeleted={onDeleted} />
+        {/* 스크롤은 최근 목록에만: 모드 · 제목 줄은 제자리에 둔다 */}
+        <div className="lp-recent">
+          <Recent reloadKey={reloadKey} currentId={currentId} onDeleted={onDeleted} />
+        </div>
       </div>
 
       <div className="lp-foot">

@@ -1,198 +1,159 @@
-.mypage {
-  min-height: 100vh;
-  background: var(--c-bg-soft);
+/* 마이페이지: 내 작업함과 같은 틀(history.css)을 쓰고, 여기엔 마이페이지에만 있는 판만 둔다. */
+.mp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
 }
 
-.my-header {
-  background: var(--c-white);
-  border-bottom: 1px solid var(--c-line);
+.mp-panel {
+  padding: 22px 24px;
+  border: 1px solid #1d2029;
+  border-radius: 10px;
+  background: #0f1014;
 }
 
-.my-header-row {
-  display: flex;
+.mp-panel h2,
+.mp-recent h2 {
+  margin: 0;
+  color: #c2d5ec;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 내 정보: 아바타 + 이름, 아래에 이메일 · 가입일 */
+.mp-profile {
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  height: var(--header-h);
+  column-gap: 16px;
 }
 
-.my-header nav {
-  display: flex;
-  gap: var(--sp-4);
-  font-size: var(--fs-14);
-  color: var(--c-text-2);
-}
-
-.my-header nav a:hover,
-.my-header nav button:hover {
-  color: var(--c-text-1);
-}
-
-.my-main {
-  padding-top: var(--sp-8);
-  padding-bottom: var(--sp-16);
-}
-
-.my-hello {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-4);
-  margin-bottom: var(--sp-6);
-}
-
-.my-avatar {
+.mp-avatar {
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  background: var(--g-blue);
-  color: var(--c-white);
-  font-size: var(--fs-24);
-  font-weight: var(--fw-black);
+  background: #1a1f2b;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px #0262ef;
 }
 
-.my-hello h1 {
-  font-size: var(--fs-24);
-  font-weight: var(--fw-black);
+.mp-name {
+  margin: 0;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
 }
 
-.my-hello p {
-  color: var(--c-text-3);
-  font-size: var(--fs-14);
+.mp-role {
+  margin: 4px 0 0;
+  color: #8796ad;
+  font-size: 13px;
 }
 
-.my-cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-4);
+.mp-kv {
+  grid-column: 1 / -1;
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid #1d2029;
 }
 
-.my-card {
-  padding: var(--sp-6);
-  border-radius: var(--r-xl);
-  background: var(--c-white);
-  border: 1px solid var(--c-line);
+.mp-kv div {
+  display: flex;
+  gap: 16px;
+  padding: 5px 0;
+  font-size: 14px;
 }
 
-.my-card h2 {
-  margin-bottom: var(--sp-4);
-  font-size: var(--fs-18);
-  font-weight: var(--fw-bold);
+.mp-kv dt {
+  width: 56px;
+  flex-shrink: 0;
+  color: #6f7c90;
 }
 
-.tier-pill {
-  padding: 2px var(--sp-3);
-  border-radius: var(--r-pill);
-  background: var(--c-bg-soft);
-  font-size: var(--fs-13);
-  font-weight: var(--fw-bold);
+.mp-kv dd {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  color: #e6edf7;
+  text-overflow: ellipsis;
 }
 
-.usage-big {
-  font-size: var(--fs-40);
-  font-weight: var(--fw-black);
+/* 남은 횟수: 숫자 + 한 회에 한 칸 */
+.mp-usage-num {
+  margin: 14px 0 12px;
+  color: #fff;
+  font-size: 36px;
+  font-weight: 800;
   line-height: 1;
 }
 
-.usage-big span {
-  font-size: var(--fs-18);
-  color: var(--c-text-3);
+.mp-usage-num span {
+  color: #6f7c90;
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.usage-bar {
-  height: 10px;
-  margin: var(--sp-4) 0 var(--sp-2);
-  border-radius: var(--r-pill);
-  background: var(--c-bg-soft);
-  overflow: hidden;
-}
-
-.usage-bar span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--g-blue);
-}
-
-.my-links {
+.mp-cells {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-  margin-top: var(--sp-4);
+  gap: 6px;
 }
 
-.my-card .kv {
-  margin-bottom: var(--sp-4);
+.mp-cells span {
+  flex: 1;
+  height: 12px;
+  border-radius: 3px;
+  background: #1d2029;
 }
 
-.my-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--fs-14);
+.mp-cells span.is-on {
+  background: #0262ef;
 }
 
-.my-table th {
-  padding: var(--sp-2);
-  border-bottom: 1px solid var(--c-line);
-  text-align: left;
-  font-weight: var(--fw-semibold);
-  color: var(--c-text-3);
-  white-space: nowrap;
+.mp-hint {
+  margin: 14px 0 0;
+  color: #6f7c90;
+  font-size: 12.5px;
+  line-height: 1.5;
 }
 
-.my-table td {
-  padding: var(--sp-3) var(--sp-2);
-  border-bottom: 1px solid var(--c-bg-soft);
+.mp-recent {
+  margin-top: 28px;
 }
 
-@media (max-width: 768px) {
-  .my-cards {
+.mp-recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.mp-recent-head a {
+  color: #8796ad;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.mp-recent-head a:hover {
+  color: #fff;
+}
+
+.mp-recent .hs-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.hs-empty.is-small {
+  min-height: 200px;
+}
+
+@media (max-width: 900px) {
+  .mp-grid {
     grid-template-columns: 1fr;
   }
-
-  .my-card {
-    padding: var(--sp-4);
-    overflow-x: auto;
+  .mp-recent .hs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .my-header nav {
-    gap: var(--sp-3);
-    font-size: var(--fs-13);
-  }
-}
-
-/* ---------- 공용: 키-값 목록, 상태 배지 (관리자 페이지와 함께 씀) ---------- */
-.kv {
-  display: grid;
-  gap: var(--sp-2);
-  margin: 0;
-}
-
-.kv > div {
-  display: grid;
-  grid-template-columns: 110px 1fr;
-  font-size: var(--fs-14);
-}
-
-.kv dt {
-  color: var(--c-text-3);
-}
-
-.kv dd {
-  margin: 0;
-  word-break: break-all;
-}
-
-.status-pill {
-  padding: 2px var(--sp-2);
-  border-radius: var(--r-sm);
-  background: var(--c-bg-soft);
-  color: var(--c-text-3);
-  font-size: var(--fs-12);
-  font-weight: var(--fw-bold);
-}
-
-.status-pill.ok {
-  background: var(--c-blue-100);
-  color: var(--c-blue);
 }

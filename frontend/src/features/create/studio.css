@@ -15,8 +15,15 @@
   --s-text: #ececef;
   --s-muted: #9a9aa3;
   --s-faint: #63636c;
-  --s-focus: #6eb1ff;
-  --s-danger: #ff7b72;
+  --s-focus: #ff7fa3;
+  /* 위험(지우기 · 오류)은 주조색 핑크와 헷갈리지 않게 주황 쪽 빨강 */
+  --s-danger: #ff8552;
+  /* 지우기 단추: 약간 다홍 */
+  --s-del: #f2583e;
+  /* 주조색: 라즈베리 핑크(다크에서는 한 톤 밝게) */
+  --s-accent: #f0527f;
+  --s-accent-hover: #e2416f;
+  --s-accent-soft: rgba(240, 82, 127, 0.14);
   --s-raise-3: #303036;
   --s-line-3: rgba(255, 255, 255, 0.28);
   --s-line-strong: rgba(255, 255, 255, 0.5);
@@ -77,8 +84,12 @@
   --s-text: #17171a;
   --s-muted: #5c5c66;
   --s-faint: #8d8d97;
-  --s-focus: #2f7de1;
-  --s-danger: #d33a2f;
+  --s-focus: #d63366;
+  --s-danger: #d9480f;
+  --s-del: #e8452b;
+  --s-accent: #e5396f;
+  --s-accent-hover: #d02c60;
+  --s-accent-soft: rgba(229, 57, 111, 0.12);
   --s-ink: #141417;
   --s-on-ink: #ffffff;
   --s-ink-hover: #2c2c32;
@@ -198,7 +209,7 @@
   height: 7px;
   padding: 0;
   border-radius: 50%;
-  background: #ff5a4f;
+  background: var(--s-accent);
   box-shadow: 0 0 0 2px var(--s-panel);
 }
 
@@ -249,7 +260,7 @@
 }
 
 .studio .bell-readall {
-  color: var(--s-accent, #2f7bff);
+  color: var(--s-accent);
   font-size: 12px;
   font-weight: 500;
 }
@@ -291,11 +302,11 @@
 }
 
 .studio .bell-item.unread .bell-mark {
-  background: var(--s-accent, #2f7bff);
+  background: var(--s-accent);
 }
 
 .studio .bell-item.unread.is-fail .bell-mark {
-  background: #ff5a4f;
+  background: var(--s-danger);
 }
 
 .studio .bell-body {
@@ -1855,8 +1866,8 @@
   justify-content: center;
   overflow: hidden;
   border-radius: 11px;
-  background: #2f7bff;
-  box-shadow: 0 6px 18px -6px rgba(47, 123, 255, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  background: var(--s-accent);
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--s-accent) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22);
   color: #fff;
   font-size: 14px;
   font-weight: 700;
@@ -1864,15 +1875,21 @@
   transition: background-color 0.15s ease, box-shadow 0.2s ease, transform 0.1s ease, opacity 0.2s ease;
 }
 
-/* 아직 그린 것도 설명도 없을 때: 파랑은 그대로, 조금 옅게 */
+/* 아직 그린 것도 설명도 없을 때: 탁한 분홍 대신 무채색. 준비되면 그때 주조색이 켜진다 */
 .studio .cp-go:not(.is-ready):not(:disabled) {
-  opacity: 0.6;
+  background: var(--s-raise-2);
+  box-shadow: none;
+  color: var(--s-faint);
+}
+
+.studio .cp-go:not(.is-ready):not(:disabled):hover {
+  background: var(--s-raise-2);
   box-shadow: none;
 }
 
 .studio .cp-go:hover:not(:disabled) {
-  background: #1f6af0;
-  box-shadow: 0 8px 22px -6px rgba(47, 123, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  background: var(--s-accent-hover);
+  box-shadow: 0 8px 22px -6px color-mix(in srgb, var(--s-accent) 85%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .studio .cp-go:active:not(:disabled) {
@@ -2729,8 +2746,6 @@
 
 .studio.ps-contrast .lp,
 .studio.ps-contrast .in {
-  --s-accent: #2f7bff;
-  --s-accent-soft: rgba(47, 123, 255, 0.12);
   background: var(--s-panel);
 }
 
@@ -3216,14 +3231,17 @@
 }
 
 .studio .cd-btn.is-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border-color: transparent;
-  background: #e5484d;
+  background: var(--s-del);
   color: #fff;
   font-weight: 600;
 }
 
 .studio .cd-btn.is-danger:hover:not(:disabled) {
-  background: #e5484d;
+  background: var(--s-del);
   filter: brightness(0.94);
 }
 
@@ -3491,7 +3509,7 @@
 
 .studio .in-select-btn.is-open,
 .studio .in-select-btn:focus-visible {
-  border-color: var(--s-accent, #2f7bff);
+  border-color: var(--s-accent);
   outline: none;
 }
 
@@ -3580,7 +3598,7 @@
 
 .studio .in-menu-opt.is-on .in-menu-txt b,
 .studio .in-menu-check {
-  color: var(--s-accent, #2f7bff);
+  color: var(--s-accent);
 }
 
 .studio .in-menu-check {
@@ -3627,7 +3645,7 @@
 }
 
 .studio .in-field:focus-within {
-  border-color: var(--s-accent, #2f7bff);
+  border-color: var(--s-accent);
 }
 
 .studio .in-field .in-input {
@@ -3680,14 +3698,15 @@
   bottom: 0;
   left: 0;
   width: calc(var(--p) * 100%);
-  background: color-mix(in srgb, var(--s-accent, #2f7bff) 17%, transparent);
+  /* 핑크로 칠하면 다크에서 탁한 자주색이 돼서, 채움은 무채색으로(핑크는 버튼 · 체크 같은 포인트에만) */
+  background: color-mix(in srgb, var(--s-text) 11%, transparent);
   transition: width 0.06s linear;
 }
 
 /* 끝 손잡이 선은 두지 않는다(값이 작을 때 이름 글자를 가로지르기 때문). 끄는 중에는 채움이 조금 진해진다 */
 .studio .in-bar:hover .in-bar-fill,
 .studio .in-bar:focus-within .in-bar-fill {
-  background: color-mix(in srgb, var(--s-accent, #2f7bff) 26%, transparent);
+  background: color-mix(in srgb, var(--s-text) 16%, transparent);
 }
 
 .studio .in-bar-label,
@@ -3731,7 +3750,7 @@
 }
 
 .studio .in-bar:focus-within {
-  border-color: var(--s-accent, #2f7bff);
+  border-color: var(--s-accent);
 }
 
 .studio .in-bar.is-disabled {
@@ -3782,7 +3801,7 @@
 }
 
 .studio .in-field .in-lock.is-on {
-  color: var(--s-accent, #2f7bff);
+  color: var(--s-accent);
 }
 
 /* 묶음(세로 flex) 바로 아래에 둔 칸은 늘거나 줄지 않게: 다른 칸과 같은 38px */
@@ -3856,14 +3875,18 @@
   color: var(--s-muted);
 }
 
-.studio .in-select-btn .in-style-ic,
-.studio .in-menu-opt.is-on .in-style-ic {
+.studio .in-select-btn .in-style-ic {
   color: var(--s-text);
 }
 
+/* 목록에서 고른 그림체: 이름 · 체크와 같이 아이콘도 주조색 */
+.studio .in-menu-opt.is-on .in-style-ic {
+  color: var(--s-accent);
+}
+
 .studio .in-menu-opt .in-style-ic {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
 }
 
 /* 추천 창: 상자 없는 줄 목록, 마우스를 올리면 옅게 */
@@ -3903,4 +3926,166 @@
   bottom: calc(100% + 8px);
   padding: 5px;
   border-radius: 12px;
+}
+
+/* 동작(걷기 · 달리기 …): 다섯 글자 칸이라 1px 작게 */
+.studio .in-seg.is-words button {
+  font-size: 11.5px;
+}
+
+.studio .in-field .in-lock {
+  width: 30px;
+  height: 30px;
+}
+
+/* 기준 캐릭터를 쓰는 동안: 스케치판을 완전히 덮는다(아래 그림이 비치거나 같이 움직이지 않게) */
+.studio .st-overlay {
+  background-color: var(--s-canvas);
+  background-image: radial-gradient(circle, var(--s-dot) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+}
+
+.studio .st-base-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 16px 16px 18px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 18px;
+  background: var(--s-panel);
+  box-shadow: 0 18px 44px -20px rgba(0, 0, 0, 0.55);
+}
+
+.studio .st-base-card .st-base {
+  height: auto;
+  /* 툴바 · 입력창과 겹치지 않는 선에서 최대한 크게(화면 높이에서 위아래 자리 470px 를 뺀 만큼, 200~440px) */
+  width: min(440px, max(200px, calc(100vh - 470px)));
+  border-radius: 12px;
+}
+
+.studio .st-base-card figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.studio .st-base-card strong {
+  color: var(--s-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.studio .st-base-card figcaption span {
+  color: var(--s-muted);
+  font-size: 12.5px;
+}
+
+.studio .st-base-off,
+.studio .st-base-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--s-line-2);
+  border-radius: 10px;
+  background: var(--s-raise);
+  color: var(--s-text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.studio .st-base-off:hover,
+.studio .st-base-on:hover {
+  background: var(--s-raise-2);
+}
+
+/* 직접 그리는 중 왼쪽 위: 썸네일 + 기준 캐릭터로 만들기 */
+.studio .st-base-on {
+  padding-left: 4px;
+}
+
+.studio .st-base-mini {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  object-fit: cover;
+  background: var(--s-raise-2);
+}
+
+/* 생성하기: 별빛 아이콘 왼쪽에 빈 칸(약 2.5px)이 있어 왼쪽 여백이 커 보인다. 그만큼 당겨 양쪽 여백을 맞춘다 */
+.studio .cp-go > svg {
+  margin-left: -2.5px;
+}
+
+/* 왼쪽 패널: 모드 · '최근' 제목은 고정, 스크롤바는 최근 목록에만 */
+.studio .lp .lp-scroll {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+.studio .lp .lp-scroll > * {
+  flex-shrink: 0;
+}
+
+.studio .lp .lp-recent {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin-right: -4px;
+  padding: 0 4px 12px 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--s-scroll) transparent;
+}
+
+/* 작업함 화면에서는 '작업함 ›' 글자를 진하게(지금 여기) */
+.studio .lp-more.is-on {
+  color: var(--s-text);
+  font-weight: 600;
+}
+
+/* 최근 목록 끝: 10개만 보인다는 안내 */
+.studio .lp-recent-note {
+  margin: 10px 6px 0;
+  color: var(--s-faint);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.studio .lp-recent-note a {
+  color: var(--s-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.studio .lp-recent-note a:hover {
+  color: var(--s-text);
+}
+
+/* 그림체 목록: 이름과 설명 사이를 2px 좁힌다(1px 띄움 → -1px) */
+.studio .in-menu-txt {
+  gap: 0;
+}
+
+.studio .in-menu-txt small {
+  margin-top: -1px;
+}
+
+/* 시트 가로(2~6)는 세로(1~6)보다 한 칸 적다: 한 칸만큼 오른쪽에서 시작해 같은 숫자끼리 위아래로 줄을 맞춘다 */
+.studio .in-seg.is-from2 {
+  margin-left: calc((100% - 6px) / 6);
+}
+
+/* 배율 막대: 위 도구 막대와 같은 줄(가운데 높이)에 둔다. 좁은 화면에서는 도구 막대와 겹치지 않게 원래 자리 */
+@media (min-width: 1280px) {
+  .studio .st-corner:has(> .tb-mini) {
+    top: -57px;
+  }
 }

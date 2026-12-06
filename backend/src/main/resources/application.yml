@@ -14,9 +14,11 @@ spring:
   autoconfigure:
     exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3306/hero_factory?serverTimezone=Asia/Seoul&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true}
-    username: ${DB_USERNAME:hero}
-    password: ${DB_PASSWORD:hero_local_pw}
+    # DB_URL이 없으면 backend/data/ 아래 H2 파일 DB로 실행됩니다 (MySQL 설치 불필요).
+    # 서버에서는 DB_URL, DB_USERNAME, DB_PASSWORD로 MySQL을 지정하세요.
+    url: ${DB_URL:jdbc:h2:file:./data/herofactory;MODE=MySQL;DATABASE_TO_LOWER=TRUE;NON_KEYWORDS=VALUE,MODE;AUTO_SERVER=TRUE}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
     hikari:
       maximum-pool-size: 8
   jpa:
