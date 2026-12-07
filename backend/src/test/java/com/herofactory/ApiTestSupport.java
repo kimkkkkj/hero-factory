@@ -47,7 +47,7 @@ public abstract class ApiTestSupport {
         b.param("mode", mode);
         if (prompt != null) b.param("prompt", prompt);
         b.header("Authorization", "Bearer " + token);
-        b.header("X-Real-IP", "10.0." + (int) (Math.random() * 250) + "." + (int) (Math.random() * 250));
+        b.header("X-Forwarded-For", "10.0." + (int) (Math.random() * 250) + "." + (int) (Math.random() * 250));
         return b;
     }
 

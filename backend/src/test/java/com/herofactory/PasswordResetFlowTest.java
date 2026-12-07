@@ -56,7 +56,7 @@ class PasswordResetFlowTest extends ApiTestSupport {
 
     private MockHttpServletRequestBuilder ask(String email, String ip) throws Exception {
         return post("/api/auth/password-reset").contentType(MediaType.APPLICATION_JSON)
-                .header("X-Real-IP", ip).content(body(Map.of("email", email)));
+                .header("X-Forwarded-For", ip).content(body(Map.of("email", email)));
     }
 
     private static String tokenIn(String mail) {
@@ -118,6 +118,19 @@ class PasswordResetFlowTest extends ApiTestSupport {
             mvc.perform(ask("x" + i + "-" + UUID.randomUUID() + "@test.dev", ip)).andExpect(status().isOk());
         }
         mvc.perform(ask("one-more@test.dev", ip))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.error.code").value("LIMIT_RESET"));
+    }
+
+    @Test
+    void forgedXRealIpDoesNotDodgeTheIpCap() throws Exception {
+        String ip = "10.8.1." + (int) (Math.random() * 250);
+        for (int i = 0; i < 10; i++) {
+            mvc.perform(ask("y" + i + "-" + UUID.randomUUID() + "@test.dev", ip)
+                            .header("X-Real-IP", "203.0.113." + i))
+                    .andExpect(status().isOk());
+        }
+        mvc.perform(ask("forged@test.dev", ip).header("X-Real-IP", "198.51.100.7"))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.error.code").value("LIMIT_RESET"));
     }
